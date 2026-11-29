@@ -76,12 +76,23 @@ const easeOutBack = t => { const c = 1.4; return 1 + (c + 1) * Math.pow(t - 1, 3
 const now = () => performance.now() / 1000;
 
 // ---------------- 畫布小工具 ----------------
-function canvasFor(w, h) {
-  const c = document.createElement('canvas');
-  c.width = Math.round(w * PX); c.height = Math.round(h * PX);
-  return [c, c.getContext('2d')];
+// 畫布：實際用 res 倍的像素畫（手機螢幕很細，字和照片才不會糊），畫的程式照原本的尺寸寫就好
+//   回傳的 c 只有 width／height（原本的尺寸）和 real（真正的畫布）
+const RES = 2;
+function canvasFor(w, h, res = RES) {
+  const real = document.createElement('canvas');
+  const cw = Math.round(w * PX), ch = Math.round(h * PX);
+  real.width = cw * res; real.height = ch * res;
+  const g = real.getContext('2d');
+  g.scale(res, res);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';   // 照片縮小時用高品質
+  return [{ width: cw, height: ch, real }, g];
 }
-function toTexture(c) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+function toTexture(c) {
+  const t = new THREE.CanvasTexture(c.real || c);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return t;
+}
 
 // 透明玻璃：淡淡的白、上面亮一點，加一圈細邊
 function glass(g, w, h, r, tint = 'rgba(255,255,255,0.10)', edge = 'rgba(255,255,255,0.55)') {
@@ -132,7 +143,7 @@ function drawBack(p) {
 }
 
 function drawAvatar(p, img) {
-  const [c, g] = canvasFor(0.3, 0.3);
+  const [c, g] = canvasFor(0.3, 0.3, 4);                   // 頭像用更多像素畫：照片放大後也清楚
   const s = c.width, r = s / 2 - 8;
   g.save(); g.beginPath(); g.arc(s / 2, s / 2, r, 0, Math.PI * 2); g.closePath();
   g.fillStyle = 'rgba(255,255,255,0.08)'; g.fill();
