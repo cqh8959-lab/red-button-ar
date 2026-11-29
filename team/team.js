@@ -131,14 +131,28 @@ function label(g, text, x, y, color = 'rgba(255,255,255,0.5)') {
   g.restore();
 }
 
+// 成員的兩個顏色；畫在某個範圍上時，從左上漸到右下
+function colorsOf(p) { return p.colors && p.colors.length >= 2 ? p.colors : [p.accent, p.accent]; }
+function accentGrad(g, p, x, y, w, h) {
+  const [a, b] = colorsOf(p);
+  const grad = g.createLinearGradient(x, y, x + w, y + h);
+  grad.addColorStop(0, a); grad.addColorStop(1, b);
+  return grad;
+}
+// 顏色很淺（例如粉彩色）時，上面的字改用深色才看得清楚
+function isLight(hex) {
+  const n = parseInt(hex.replace('#', ''), 16);
+  const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.62;
+}
+
 function drawBack(p) {
   const [c, g] = canvasFor(PLATE_W, PLATE_H);
   glass(g, c.width, c.height, 40, 'rgba(18,20,48,0.42)', 'rgba(255,255,255,0.32)');
-  // 兩色漸層：從左上漸到右下（每個人的 colors 可以自己換），疊在深色玻璃上，字一樣看得清楚
-  const [from, to] = p.colors || [p.accent, p.accent];
-  const grad = g.createLinearGradient(0, 0, c.width, c.height);
-  grad.addColorStop(0, from + '8c'); grad.addColorStop(1, to + '8c');     // 8c ≈ 55% 不透明
-  g.beginPath(); g.roundRect(3, 3, c.width - 6, c.height - 6, 40); g.fillStyle = grad; g.fill();
+  // 上緣一道很淡的成員代表色光（不是發光邊框，是玻璃裡透出來的顏色）
+  const top = g.createLinearGradient(0, 0, 0, c.height * 0.35);
+  top.addColorStop(0, colorsOf(p)[0] + '33'); top.addColorStop(1, colorsOf(p)[0] + '00');
+  g.beginPath(); g.roundRect(3, 3, c.width - 6, c.height * 0.35, 40); g.fillStyle = top; g.fill();
   // 頭像區下面的細分隔線
   g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(PAD * PX, c.height - 0.98 * PX, INNER * PX, 2);
   return c;
@@ -161,7 +175,7 @@ function drawAvatar(p, img) {
   }
   g.restore();
   g.beginPath(); g.arc(s / 2, s / 2, r, 0, Math.PI * 2);
-  g.lineWidth = 5; g.strokeStyle = p.accent;
+  g.lineWidth = 5; g.strokeStyle = accentGrad(g, p, s / 2 - r, s / 2 - r, r * 2, r * 2);
   if (!img) g.setLineDash([12, 9]);
   g.stroke(); g.setLineDash([]);
   if (!img) {
@@ -175,7 +189,7 @@ function drawName(p) {
   const [c, g] = canvasFor(0.56, 0.3);
   g.textBaseline = 'alphabetic';
   g.fillStyle = '#ffffff'; g.font = `900 66px ${FONT}`; g.fillText(p.name, 4, 104);
-  g.fillStyle = p.accent; g.fillRect(6, 128, 44, 5);
+  g.fillStyle = accentGrad(g, p, 6, 128, 44, 5); g.fillRect(6, 128, 44, 5);
   g.fillStyle = 'rgba(255,255,255,0.75)'; g.font = `500 27px ${FONT}`;
   wrapLines(g, p.role, c.width - 10, 1).forEach(l => g.fillText(l, 4, 178));
   return c;
@@ -213,13 +227,13 @@ function drawSectionLabel(text) {
 
 function drawTrait(p, t, back) {
   const [c, g] = canvasFor(0.27, 0.2);
-  glass(g, c.width, c.height, 20, back ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.07)', back ? p.accent : 'rgba(255,255,255,0.28)');
+  glass(g, c.width, c.height, 20, back ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.07)', back ? accentGrad(g, p, 0, 0, c.width, c.height) : 'rgba(255,255,255,0.28)');
   g.textAlign = 'center'; g.textBaseline = 'middle';
   if (!back) {
     g.fillStyle = '#ffffff'; g.font = `800 34px ${FONT}`; g.fillText(t.word, c.width / 2, c.height / 2 - 6);
     // 右下角一個小小的翻頁角（程式畫的三角形）
     g.beginPath(); g.moveTo(c.width - 14, c.height - 38); g.lineTo(c.width - 14, c.height - 14); g.lineTo(c.width - 38, c.height - 14); g.closePath();
-    g.fillStyle = p.accent; g.fill();
+    g.fillStyle = accentGrad(g, p, c.width - 38, c.height - 38, 24, 24); g.fill();
   } else {
     g.fillStyle = '#ffffff'; g.font = `400 20px ${FONT}`;
     const lines = wrapLines(g, t.example, c.width - 34, 3);
@@ -245,12 +259,14 @@ function drawContact(p) {
   return c;
 }
 
-function drawButton(label, fill, solid) {
+// 按鈕：p 有給的話，用那個人的兩色漸層（左上到右下）；顏色很淺時字改成深色
+function drawButton(label, fill, solid, p) {
   const [c, g] = canvasFor(0.41, 0.11);
   g.beginPath(); g.roundRect(3, 3, c.width - 6, c.height - 6, (c.height - 6) / 2);
-  g.fillStyle = fill; g.fill();
+  g.fillStyle = p ? accentGrad(g, p, 0, 0, c.width, c.height) : fill; g.fill();
   if (!solid) { g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,0.6)'; g.stroke(); }
-  g.fillStyle = '#ffffff'; g.font = `700 28px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const light = p && colorsOf(p).every(isLight);
+  g.fillStyle = light ? '#1b1830' : '#ffffff'; g.font = `700 28px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.fillText(label, c.width / 2, c.height / 2 + 1);
   return c;
 }
@@ -325,7 +341,7 @@ async function build(index) {
     tappables.push(it); traits.push(it);
   });
   const bw = 0.41, gap = INNER - bw * 2;
-  const work = addPiece(drawButton('代表作', p.accent, true), bw, 0.11, left + bw / 2, 0.13, 0.05, 0.58, 4);
+  const work = addPiece(drawButton('代表作', null, true, p), bw, 0.11, left + bw / 2, 0.13, 0.05, 0.58, 4);
   work.onTap = () => setTimeout(() => { location.href = p.work || WORK_LINK; }, 220);   // 每個人的代表作不一樣
   const chat = addPiece(drawContact(p), bw, 0.11, left + bw + gap + bw / 2, 0.13, 0.05, 0.64, 4);
   chat.onTap = () => {
@@ -402,7 +418,7 @@ function buildBar() {
     const b = document.createElement('button'); b.className = 'member';
     b.setAttribute('aria-label', p.name);
     b.style.setProperty('--accent', p.accent);
-    b.innerHTML = portraitSVG(p.accent);                            // 先畫一個簡單的人像
+    b.innerHTML = portraitSVG(colorsOf(p));                            // 先畫一個簡單的人像
     loadPhoto(p.photo).then(img => {                                 // 照片真的找得到，才換成照片
       if (!img) return;
       b.innerHTML = ''; b.classList.add('has-photo'); b.style.backgroundImage = `url(${p.photo})`;
@@ -418,10 +434,11 @@ function buildBar() {
   setActiveChip(current);
 }
 // 頭像預設圖：成員代表色的底＋白色的頭和肩膀（用程式畫，不用文字符號）
-function portraitSVG(accent) {
+function portraitSVG(colors) {
+  const id = 'g' + colors.join('').replace(/#/g, '');
   return `<svg viewBox="0 0 60 60" aria-hidden="true">
-    <defs><linearGradient id="g${accent.slice(1)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${accent}" stop-opacity=".95"/><stop offset="1" stop-color="${accent}" stop-opacity=".55"/></linearGradient></defs>
-    <circle cx="30" cy="30" r="30" fill="url(#g${accent.slice(1)})"/>
+    <defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${colors[0]}"/><stop offset="1" stop-color="${colors[1]}"/></linearGradient></defs>
+    <circle cx="30" cy="30" r="30" fill="url(#${id})"/>
     <circle cx="30" cy="24" r="10" fill="rgba(255,255,255,.92)"/>
     <path d="M12 54c2-11 9-16 18-16s16 5 18 16a30 30 0 0 1-36 0z" fill="rgba(255,255,255,.92)"/>
   </svg>`;
