@@ -21,14 +21,14 @@ window.TEAM = [
     ],
   },
   {
-    name: '劉怡萱', role: '美術・角色設計', accent: '#ffb020', colors: ['#A4DEFF', '#E8C9EE', '#FEBFE6'], stops: [0, 0.75, 1], photo: 'member2.jpg', contact: '',
+    name: '劉怡萱', role: '介面設計/互動製作', accent: '#ffb020', colors: ['#A4DEFF', '#E8C9EE', '#FEBFE6'], stops: [0, 0.75, 1], photo: 'member2.jpg', contact: 'mm20090106@gmail.com',
     work: '',
-    intro: '這裡放一句自我介紹，大約二十個字左右就好。',
-    skills: ['技能一', '技能二', '技能三'],
+    intro: '將創意轉化為具有互動性與議題性的作品。',
+    skills: ['UI/UX', '視覺整合', '流程規劃', '數位實作'],
     traits: [
-      { word: '特質一', example: '一句小例子，說明這個特質。' },
-      { word: '特質二', example: '一句小例子，說明這個特質。' },
-      { word: '特質三', example: '一句小例子，說明這個特質。' },
+      { word: '邏輯思考', example: '善於分析問題讓設計更具合理性。' },
+      { word: '注重細節', example: '重視每個細節追求更完善的設計。' },
+      { word: '主動探索', example: '勇於嘗試新技術探索設計可能性。' },
     ],
   },
   {
