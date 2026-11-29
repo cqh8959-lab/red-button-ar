@@ -26,7 +26,7 @@ const TEAM = [
     ],
   },
   {
-    name: '成員二', role: '美術・角色設計', accent: '#ffb020', colors: ['#ffb020', '#e5283c'], photo: 'member2.jpg', contact: '',
+    name: '成員二', role: '美術・角色設計', accent: '#ffb020', colors: ['#CFDDF6', '#F0B9D6'], photo: 'member2.jpg', contact: '',
     work: '',
     intro: '這裡放一句自我介紹，大約二十個字左右就好。',
     skills: ['技能一', '技能二', '技能三'],
