@@ -7,10 +7,10 @@ import * as THREE from 'three';
 
 // ---------------- 成員資料（改這裡就好；目前都是假文） ----------------
 //   photo：頭像圖片的路徑，例如 'img/member1.png'（放在 team/img/ 裡）。留空 = 顯示頭像框
-//   group：群聊邀請連結。留空 = 按了會提示「還沒填」
+//   contact：聯絡方式（例如信箱），直接用文字顯示在右下角；點一下會複製。留空 = 顯示「之後填上」
 const TEAM = [
   {
-    name: '成員一', role: '遊戲企劃・程式', accent: '#e5283c', photo: '', group: '',
+    name: '成員一', role: '遊戲企劃・程式', accent: '#e5283c', photo: '', contact: '',
     intro: '這裡放一句自我介紹，大約二十個字左右就好。',
     skills: ['技能一', '技能二', '技能三', '技能四'],
     traits: [
@@ -20,7 +20,7 @@ const TEAM = [
     ],
   },
   {
-    name: '成員二', role: '美術・角色設計', accent: '#ffb020', photo: '', group: '',
+    name: '成員二', role: '美術・角色設計', accent: '#ffb020', photo: '', contact: '',
     intro: '這裡放一句自我介紹，大約二十個字左右就好。',
     skills: ['技能一', '技能二', '技能三'],
     traits: [
@@ -30,17 +30,17 @@ const TEAM = [
     ],
   },
   {
-    name: '成員三', role: '劇本・敘事設計', accent: '#3fc7e8', photo: '', group: '',
-    intro: '這裡放一句自我介紹，大約二十個字左右就好。',
-    skills: ['技能一', '技能二', '技能三', '技能四'],
+    name: '成員三', role: '遊戲機制・UI／程式開發', accent: '#3fc7e8', photo: '', contact: '',
+    intro: '用視覺與程式寫故事，打造有溫度的互動體驗。',
+    skills: ['UI/UX', '互動介面', 'AI協作', 'Unity原型'],
     traits: [
-      { word: '特質一', example: '一句小例子，說明這個特質。' },
-      { word: '特質二', example: '一句小例子，說明這個特質。' },
-      { word: '特質三', example: '一句小例子，說明這個特質。' },
+      { word: '跨域整合', example: '串聯視覺美感與互動程式邏輯' },
+      { word: '細節控', example: '反覆打磨介面動線與操作回饋' },
+      { word: '問題拆解', example: '善用工具除錯，把想法落地實作' },
     ],
   },
   {
-    name: '成員四', role: '音效・介面設計', accent: '#9b7bff', photo: '', group: '',
+    name: '成員四', role: '音效・介面設計', accent: '#9b7bff', photo: '', contact: '',
     intro: '這裡放一句自我介紹，大約二十個字左右就好。',
     skills: ['技能一', '技能二', '技能三'],
     traits: [
@@ -204,6 +204,22 @@ function drawTrait(p, t, back) {
   return c;
 }
 
+// 聯絡方式：直接用文字顯示（小標題＋信箱），字太長會自動縮小，不會超出框
+function drawContact(p) {
+  const [c, g] = canvasFor(0.41, 0.11);
+  g.beginPath(); g.roundRect(3, 3, c.width - 6, c.height - 6, 20);
+  g.fillStyle = 'rgba(255,255,255,0.08)'; g.fill();
+  g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,0.45)'; g.stroke();
+  g.textBaseline = 'middle';
+  g.fillStyle = 'rgba(255,255,255,0.6)'; g.font = `700 20px ${FONT}`; g.fillText('聯絡方式', 20, 20);
+  const text = p.contact || '之後填上信箱';
+  let size = 28;
+  do { g.font = `600 ${size}px ${FONT}`; size--; } while (g.measureText(text).width > c.width - 36 && size > 12);
+  g.fillStyle = p.contact ? '#ffffff' : 'rgba(255,255,255,0.5)';
+  g.fillText(text, 20, 50);
+  return c;
+}
+
 function drawButton(label, fill, solid) {
   const [c, g] = canvasFor(0.41, 0.11);
   g.beginPath(); g.roundRect(3, 3, c.width - 6, c.height - 6, (c.height - 6) / 2);
@@ -286,10 +302,12 @@ async function build(index) {
   const bw = 0.41, gap = INNER - bw * 2;
   const work = addPiece(drawButton('代表作', p.accent, true), bw, 0.11, left + bw / 2, 0.13, 0.05, 0.58, 4);
   work.onTap = () => setTimeout(() => { location.href = WORK_LINK; }, 220);
-  const chat = addPiece(drawButton('加入群聊', 'rgba(255,255,255,0.08)', false), bw, 0.11, left + bw + gap + bw / 2, 0.13, 0.05, 0.64, 4);
+  const chat = addPiece(drawContact(p), bw, 0.11, left + bw + gap + bw / 2, 0.13, 0.05, 0.64, 4);
   chat.onTap = () => {
-    if (p.group) setTimeout(() => { location.href = p.group; }, 220);
-    else toast('群聊連結還沒填（在 team.js 的 group 填上）');
+    if (!p.contact) { toast('聯絡方式還沒填（在 team.js 的 contact 填上）'); return; }
+    const done = () => toast('已複製：' + p.contact);
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(p.contact).then(done, () => toast('聯絡方式：' + p.contact));
+    else toast('聯絡方式：' + p.contact);
   };
   tappables.push(work, chat);
   shownAt = now();
