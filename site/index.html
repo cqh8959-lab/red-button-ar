@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=20261129">
+<link rel="stylesheet" href="site.css?v=20261201">
 </head>
 <body>
 
@@ -23,6 +23,7 @@
       <a href="#people">角色</a>
       <a href="#lens">濾鏡明信片</a>
       <a href="#quiz">測你是哪個角色</a>
+      <a href="#team">製作團隊</a>
     </nav>
   </header>
   <div class="ticker" aria-hidden="true"><div class="ticker-track" id="tickerTrack"></div></div>
@@ -226,16 +227,23 @@
     </div>
   </section>
 
-  <!-- ================= 我們想說的事＋團隊 ================= -->
+  <!-- ================= 製作團隊（資料來自 ../team/members.js，跟 AR 名片同一份） ================= -->
+  <section id="team" class="band">
+    <div class="wrap">
+      <p class="kicker reveal">製作團隊</p>
+      <h2 class="reveal">做這款遊戲的人</h2>
+      <p class="muted reveal">每個人都有一張 AR 名片。用手機掃紙本名片上的 QR code，或點「預覽 AR 名片」直接看。</p>
+      <div class="team-grid" id="teamGrid" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- ================= 我們想說的事 ================= -->
   <section class="band">
     <div class="wrap narrow reveal">
       <p class="kicker">我們想說的事</p>
       <h2>一則標題只要幾秒鐘</h2>
       <p>卻可能跟著一個人很多年。這款遊戲想讓玩家站在編輯的位置，親手體會「流量」和「良心」之間的拉扯。</p>
       <p class="help">如果你或身邊的人正因為網路上的言論感到痛苦，可以撥打安心專線 <b>1925</b>（24 小時，免付費）。</p>
-      <!-- 製作團隊：之後再放（組員名字、分工、學校或課程）
-      <h3 class="team-title">製作團隊</h3>
-      -->
     </div>
   </section>
 
@@ -251,5 +259,7 @@
 <script src="lens.js?v=20261130"></script>
 <script src="quiz.js?v=20261130"></script>
 <script src="transition.js?v=20261129"></script>
+<script>document.write('<script src="../team/members.js?t=' + Date.now() + '"><\/script>');</script>
+<script src="team.js?v=20261201"></script>
 </body>
 </html>

@@ -49,7 +49,8 @@
     <span>回到正面</span>
   </button>
 
-  <!-- 每次都抓最新的 team.js（網址後面加上現在的時間）：在 GitHub 改了資料，重新整理就看得到，不會卡在舊版本 -->
+  <!-- 每次都抓最新的 members.js 和 team.js（網址後面加上現在的時間）：在 GitHub 改了資料，重新整理就看得到，不會卡在舊版本 -->
+  <script>document.write('<script src="members.js?t=' + Date.now() + '"><\/script>');</script>
   <script type="module">import('./team.js?t=' + Date.now());</script>
 </body>
 </html>
