@@ -6,11 +6,14 @@
 import * as THREE from 'three';
 
 // ---------------- 成員資料（改這裡就好；目前都是假文） ----------------
-//   photo：頭像圖片的路徑，例如 'img/member1.png'（放在 team/img/ 裡）。留空 = 顯示頭像框
+//   photo：頭像照片的檔名。照片直接上傳到 team 資料夾，檔名照這裡取（member1.jpg～member4.jpg）
+//          還沒上傳也沒關係：找不到照片就自動顯示頭像框
+//   work：這個人的「代表作」網址（作品集、itch.io、網站…）。留空 = 打開遊戲的宣傳網站
 //   contact：聯絡方式（例如信箱），直接用文字顯示在右下角；點一下會複製。留空 = 顯示「之後填上」
 const TEAM = [
   {
-    name: '成員一', role: '遊戲企劃・程式', accent: '#e5283c', photo: '', contact: '',
+    name: '成員一', role: '遊戲企劃・程式', accent: '#e5283c', photo: 'member1.jpg', contact: '',
+    work: '',
     intro: '這裡放一句自我介紹，大約二十個字左右就好。',
     skills: ['技能一', '技能二', '技能三', '技能四'],
     traits: [
@@ -20,7 +23,8 @@ const TEAM = [
     ],
   },
   {
-    name: '成員二', role: '美術・角色設計', accent: '#ffb020', photo: '', contact: '',
+    name: '成員二', role: '美術・角色設計', accent: '#ffb020', photo: 'member2.jpg', contact: '',
+    work: '',
     intro: '這裡放一句自我介紹，大約二十個字左右就好。',
     skills: ['技能一', '技能二', '技能三'],
     traits: [
@@ -30,7 +34,8 @@ const TEAM = [
     ],
   },
   {
-    name: '成員三', role: '遊戲機制・UI／程式開發', accent: '#3fc7e8', photo: '', contact: 'nhao19953@gmail.com',
+    name: '成員三', role: '遊戲機制・UI／程式開發', accent: '#3fc7e8', photo: 'member3.jpg', contact: 'nhao19953@gmail.com',
+    work: '',
     intro: '用視覺與程式寫故事，打造有溫度的互動體驗。',
     skills: ['UI/UX', '互動介面', 'AI協作', 'Unity原型'],
     traits: [
@@ -40,7 +45,8 @@ const TEAM = [
     ],
   },
   {
-    name: '成員四', role: '音效・介面設計', accent: '#9b7bff', photo: '', contact: '',
+    name: '成員四', role: '音效・介面設計', accent: '#9b7bff', photo: 'member4.jpg', contact: '',
+    work: '',
     intro: '這裡放一句自我介紹，大約二十個字左右就好。',
     skills: ['技能一', '技能二', '技能三'],
     traits: [
@@ -50,7 +56,7 @@ const TEAM = [
     ],
   },
 ];
-const WORK_LINK = '../site/';                  // 「代表作」按鈕打開的網址（之後可以換成 itch.io 頁面）
+const WORK_LINK = '../site/';                  // 「代表作」沒填的人，按了會打開遊戲的宣傳網站
 const CARD_ASPECT = 591 / 1063;               // 名片（辨識圖）的高 ÷ 寬
 const PX = 640;                                // 每 1 單位（名片寬）畫多少像素，越大字越清楚
 const FONT = '"Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
@@ -301,7 +307,7 @@ async function build(index) {
   });
   const bw = 0.41, gap = INNER - bw * 2;
   const work = addPiece(drawButton('代表作', p.accent, true), bw, 0.11, left + bw / 2, 0.13, 0.05, 0.58, 4);
-  work.onTap = () => setTimeout(() => { location.href = WORK_LINK; }, 220);
+  work.onTap = () => setTimeout(() => { location.href = p.work || WORK_LINK; }, 220);   // 每個人的代表作不一樣
   const chat = addPiece(drawContact(p), bw, 0.11, left + bw + gap + bw / 2, 0.13, 0.05, 0.64, 4);
   chat.onTap = () => {
     if (!p.contact) { toast('聯絡方式還沒填（在 team.js 的 contact 填上）'); return; }
@@ -377,8 +383,11 @@ function buildBar() {
     const b = document.createElement('button'); b.className = 'member';
     b.setAttribute('aria-label', p.name);
     b.style.setProperty('--accent', p.accent);
-    if (p.photo) { b.classList.add('has-photo'); b.style.backgroundImage = `url(${p.photo})`; }
-    else b.innerHTML = portraitSVG(p.accent);                       // 還沒放頭像：先畫一個簡單的人像
+    b.innerHTML = portraitSVG(p.accent);                            // 先畫一個簡單的人像
+    loadPhoto(p.photo).then(img => {                                 // 照片真的找得到，才換成照片
+      if (!img) return;
+      b.innerHTML = ''; b.classList.add('has-photo'); b.style.backgroundImage = `url(${p.photo})`;
+    });
     b.onclick = () => switchTo(i);
     const l = document.createElement('label'); l.textContent = p.name;
     chip.append(b, l); bar.appendChild(chip);
