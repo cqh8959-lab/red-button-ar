@@ -8,6 +8,8 @@ import * as THREE from 'three';
 // ---------------- 成員資料（改這裡就好；目前都是假文） ----------------
 //   photo：頭像照片的檔名。照片直接上傳到 team 資料夾，檔名照這裡取（member1.jpg～member4.jpg）
 //          還沒上傳也沒關係：找不到照片就自動顯示頭像框
+//   photoZoom：照片放大幾倍（1 = 剛好填滿圓形，1.5 = 放大一點五倍，臉會比較大）。不寫 = 1
+//   photoX／photoY：照片往哪邊移，-1 ～ 1（photoX 負數往左、正數往右；photoY 負數往上、正數往下）。不寫 = 置中
 //   work：這個人的「代表作」網址（作品集、itch.io、網站…）。留空 = 打開遊戲的宣傳網站
 //   contact：聯絡方式（例如信箱），直接用文字顯示在右下角；點一下會複製。留空 = 顯示「之後填上」
 const TEAM = [
@@ -34,7 +36,7 @@ const TEAM = [
     ],
   },
   {
-    name: '成員三', role: '遊戲機制・UI／程式開發', accent: '#3fc7e8', photo: 'member3.jpeg', contact: 'nhao19953@gmail.com',
+    name: '成員三', role: '遊戲機制・UI／程式開發', accent: '#3fc7e8', photo: 'member3.jpeg', photoZoom: 1, photoX: 0, photoY: 0, contact: 'nhao19953@gmail.com',
     work: '',
     intro: '用視覺與程式寫故事，打造有溫度的互動體驗。',
     skills: ['UI/UX', '互動介面', 'AI協作', 'Unity原型'],
@@ -136,9 +138,13 @@ function drawAvatar(p, img) {
   g.fillStyle = 'rgba(255,255,255,0.08)'; g.fill();
   if (img) {
     g.clip();                                              // 頭像：等比例放大填滿圓形（不變形，多的裁掉）
-    const k = Math.max((r * 2) / img.width, (r * 2) / img.height);
+    const zoom = Math.max(1, p.photoZoom || 1);            // 放大倍數（1 = 剛好填滿圓形）
+    const k = Math.max((r * 2) / img.width, (r * 2) / img.height) * zoom;
     const w = img.width * k, h = img.height * k;
-    g.drawImage(img, s / 2 - w / 2, s / 2 - h / 2, w, h);
+    // 往左右／上下移：-1 ～ 1（0 = 置中），只在多出來的範圍裡移動，圓形裡永遠不會露出空白
+    const dx = (w - r * 2) / 2 * Math.max(-1, Math.min(1, p.photoX || 0));
+    const dy = (h - r * 2) / 2 * Math.max(-1, Math.min(1, p.photoY || 0));
+    g.drawImage(img, s / 2 - w / 2 - dx, s / 2 - h / 2 - dy, w, h);
   }
   g.restore();
   g.beginPath(); g.arc(s / 2, s / 2, r, 0, Math.PI * 2);
@@ -387,6 +393,9 @@ function buildBar() {
     loadPhoto(p.photo).then(img => {                                 // 照片真的找得到，才換成照片
       if (!img) return;
       b.innerHTML = ''; b.classList.add('has-photo'); b.style.backgroundImage = `url(${p.photo})`;
+      const zoom = Math.max(1, p.photoZoom || 1) * 100;               // 上方圓形按鈕也照同樣的放大和位置
+      b.style.backgroundSize = img.height >= img.width ? `${zoom}% auto` : `auto ${zoom}%`;
+      b.style.backgroundPosition = `${50 + 50 * (p.photoX || 0)}% ${50 + 50 * (p.photoY || 0)}%`;
     });
     b.onclick = () => switchTo(i);
     const l = document.createElement('label'); l.textContent = p.name;
