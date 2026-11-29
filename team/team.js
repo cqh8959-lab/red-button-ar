@@ -8,13 +8,14 @@ import * as THREE from 'three';
 // ---------------- 成員資料（改這裡就好；目前都是假文） ----------------
 //   photo：頭像照片的檔名。照片直接上傳到 team 資料夾，檔名照這裡取（member1.jpg～member4.jpg）
 //          還沒上傳也沒關係：找不到照片就自動顯示頭像框
+//   colors：名片的兩個漸層顏色 ['左上的顏色', '右下的顏色']（用 # 開頭的六碼色碼，例如 '#e5283c'）
 //   photoZoom：照片放大幾倍（1 = 剛好填滿圓形，1.5 = 放大一點五倍，臉會比較大）。不寫 = 1
 //   photoX／photoY：照片往哪邊移，-1 ～ 1（photoX 負數往左、正數往右；photoY 負數往上、正數往下）。不寫 = 置中
 //   work：這個人的「代表作」網址（作品集、itch.io、網站…）。留空 = 打開遊戲的宣傳網站
 //   contact：聯絡方式（例如信箱），直接用文字顯示在右下角；點一下會複製。留空 = 顯示「之後填上」
 const TEAM = [
   {
-    name: '成員一', role: '遊戲企劃・程式', accent: '#e5283c', photo: 'member1.jpg', contact: '',
+    name: '成員一', role: '遊戲企劃・程式', accent: '#e5283c', colors: ['#e5283c', '#7b2ff7'], photo: 'member1.jpg', contact: '',
     work: '',
     intro: '這裡放一句自我介紹，大約二十個字左右就好。',
     skills: ['技能一', '技能二', '技能三', '技能四'],
@@ -25,7 +26,7 @@ const TEAM = [
     ],
   },
   {
-    name: '成員二', role: '美術・角色設計', accent: '#ffb020', photo: 'member2.jpg', contact: '',
+    name: '成員二', role: '美術・角色設計', accent: '#ffb020', colors: ['#ffb020', '#e5283c'], photo: 'member2.jpg', contact: '',
     work: '',
     intro: '這裡放一句自我介紹，大約二十個字左右就好。',
     skills: ['技能一', '技能二', '技能三'],
@@ -36,7 +37,7 @@ const TEAM = [
     ],
   },
   {
-    name: '成員三', role: '遊戲機制・UI／程式開發', accent: '#3fc7e8', photo: 'member3.jpeg', photoZoom: 1.2, photoX: 0, photoY: -0.4, contact: 'nhao19953@gmail.com',
+    name: '成員三', role: '遊戲機制・UI／程式開發', accent: '#3fc7e8', colors: ['#3fc7e8', '#5b5bf0'], photo: 'member3.jpeg', photoZoom: 1.2, photoX: 0, photoY: -0.4, contact: 'nhao19953@gmail.com',
     work: '',
     intro: '用視覺與程式寫故事，打造有溫度的互動體驗。',
     skills: ['UI/UX', '互動介面', 'AI協作', 'Unity原型'],
@@ -47,7 +48,7 @@ const TEAM = [
     ],
   },
   {
-    name: '成員四', role: '音效・介面設計', accent: '#9b7bff', photo: 'member4.jpg', contact: '',
+    name: '成員四', role: '音效・介面設計', accent: '#9b7bff', colors: ['#9b7bff', '#ff6fb1'], photo: 'member4.jpg', contact: '',
     work: '',
     intro: '這裡放一句自我介紹，大約二十個字左右就好。',
     skills: ['技能一', '技能二', '技能三'],
@@ -133,10 +134,11 @@ function label(g, text, x, y, color = 'rgba(255,255,255,0.5)') {
 function drawBack(p) {
   const [c, g] = canvasFor(PLATE_W, PLATE_H);
   glass(g, c.width, c.height, 40, 'rgba(18,20,48,0.42)', 'rgba(255,255,255,0.32)');
-  // 上緣一道很淡的成員代表色光（不是發光邊框，是玻璃裡透出來的顏色）
-  const top = g.createLinearGradient(0, 0, 0, c.height * 0.35);
-  top.addColorStop(0, p.accent + '33'); top.addColorStop(1, p.accent + '00');
-  g.beginPath(); g.roundRect(3, 3, c.width - 6, c.height * 0.35, 40); g.fillStyle = top; g.fill();
+  // 兩色漸層：從左上漸到右下（每個人的 colors 可以自己換），疊在深色玻璃上，字一樣看得清楚
+  const [from, to] = p.colors || [p.accent, p.accent];
+  const grad = g.createLinearGradient(0, 0, c.width, c.height);
+  grad.addColorStop(0, from + '8c'); grad.addColorStop(1, to + '8c');     // 8c ≈ 55% 不透明
+  g.beginPath(); g.roundRect(3, 3, c.width - 6, c.height - 6, 40); g.fillStyle = grad; g.fill();
   // 頭像區下面的細分隔線
   g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(PAD * PX, c.height - 0.98 * PX, INNER * PX, 2);
   return c;
