@@ -7,10 +7,19 @@
   if (!grid || !team.length) return;
 
   function colorsOf(p) { return p.colors && p.colors.length >= 2 ? p.colors : [p.accent, p.accent]; }
-  function portrait(c) {   // 還沒放照片：程式畫的人像（成員代表色漸層底）
+  function stopsOf(p) {   // 每個顏色在漸層的位置（0～1）：有寫 stops 就照寫的，沒寫就平均分配
+    var c = colorsOf(p);
+    if (p.stops && p.stops.length === c.length) return p.stops;
+    return c.map(function (_, i) { return i / (c.length - 1); });
+  }
+  function cssGradient(p) {
+    var c = colorsOf(p), s = stopsOf(p);
+    return 'linear-gradient(135deg, ' + c.map(function (col, i) { return col + ' ' + Math.round(s[i] * 100) + '%'; }).join(', ') + ')';
+  }
+  function portrait(c, s) {   // 還沒放照片：程式畫的人像（成員代表色漸層底）
     var id = 'tg' + c.join('').replace(/#/g, '');
     return '<svg viewBox="0 0 60 60" aria-hidden="true"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1">' +
-      '<stop offset="0" stop-color="' + c[0] + '"/><stop offset="1" stop-color="' + c[1] + '"/></linearGradient></defs>' +
+      c.map(function (col, i) { return '<stop offset="' + s[i] + '" stop-color="' + col + '"/>'; }).join('') + '</linearGradient></defs>' +
       '<circle cx="30" cy="30" r="30" fill="url(#' + id + ')"/><circle cx="30" cy="24" r="10" fill="rgba(255,255,255,.92)"/>' +
       '<path d="M12 54c2-11 9-16 18-16s16 5 18 16a30 30 0 0 1-36 0z" fill="rgba(255,255,255,.92)"/></svg>';
   }
@@ -24,12 +33,12 @@
     var c = colorsOf(p);
     var card = document.createElement('article');
     card.className = 'member reveal';
-    card.style.setProperty('--c1', c[0]); card.style.setProperty('--c2', c[1]);
+    card.style.setProperty('--c1', c[0]); card.style.setProperty('--grad', cssGradient(p));
     card.style.transitionDelay = (i * 0.08) + 's';
 
     var face = document.createElement('div');
     face.className = 'member-face';
-    face.innerHTML = portrait(c);
+    face.innerHTML = portrait(c, stopsOf(p));
     if (p.photo) {   // 照片找得到才換上（找不到就留著人像）；跟 AR 名片一樣可以放大、移動
       var img = new Image();
       img.onload = function () {

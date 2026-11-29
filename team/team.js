@@ -81,10 +81,16 @@ function label(g, text, x, y, color = 'rgba(255,255,255,0.5)') {
 
 // 成員的兩個顏色；畫在某個範圍上時，從左上漸到右下
 function colorsOf(p) { return p.colors && p.colors.length >= 2 ? p.colors : [p.accent, p.accent]; }
+// 每個顏色在漸層的位置（0～1）：有寫 stops 就照寫的，沒寫就平均分配
+function stopsOf(p) {
+  const c = colorsOf(p);
+  if (p.stops && p.stops.length === c.length) return p.stops;
+  return c.map((_, i) => c.length === 1 ? 0 : i / (c.length - 1));
+}
 function accentGrad(g, p, x, y, w, h) {
-  const [a, b] = colorsOf(p);
+  const c = colorsOf(p), s = stopsOf(p);
   const grad = g.createLinearGradient(x, y, x + w, y + h);
-  grad.addColorStop(0, a); grad.addColorStop(1, b);
+  c.forEach((col, i) => grad.addColorStop(Math.min(1, Math.max(0, s[i])), col));
   return grad;
 }
 // 顏色很淺（例如粉彩色）時，上面的字改用深色才看得清楚
@@ -366,7 +372,7 @@ function buildBar() {
     const b = document.createElement('button'); b.className = 'member';
     b.setAttribute('aria-label', p.name);
     b.style.setProperty('--accent', p.accent);
-    b.innerHTML = portraitSVG(colorsOf(p));                            // 先畫一個簡單的人像
+    b.innerHTML = portraitSVG(colorsOf(p), stopsOf(p));                            // 先畫一個簡單的人像
     loadPhoto(p.photo).then(img => {                                 // 照片真的找得到，才換成照片
       if (!img) return;
       b.innerHTML = ''; b.classList.add('has-photo'); b.style.backgroundImage = `url(${p.photo})`;
@@ -382,10 +388,11 @@ function buildBar() {
   setActiveChip(current);
 }
 // 頭像預設圖：成員代表色的底＋白色的頭和肩膀（用程式畫，不用文字符號）
-function portraitSVG(colors) {
+function portraitSVG(colors, stops) {
   const id = 'g' + colors.join('').replace(/#/g, '');
+  const stopTags = colors.map((c, i) => `<stop offset="${stops[i]}" stop-color="${c}"/>`).join('');
   return `<svg viewBox="0 0 60 60" aria-hidden="true">
-    <defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${colors[0]}"/><stop offset="1" stop-color="${colors[1]}"/></linearGradient></defs>
+    <defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">${stopTags}</linearGradient></defs>
     <circle cx="30" cy="30" r="30" fill="url(#${id})"/>
     <circle cx="30" cy="24" r="10" fill="rgba(255,255,255,.92)"/>
     <path d="M12 54c2-11 9-16 18-16s16 5 18 16a30 30 0 0 1-36 0z" fill="rgba(255,255,255,.92)"/>
