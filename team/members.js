@@ -21,7 +21,7 @@ window.TEAM = [
     ],
   },
   {
-    name: '劉怡萱', role: '介面設計/互動製作', accent: '#ffb020', colors: ['#A4DEFF', '#E8C9EE', '#FEBFE6'], stops: [0, 0.75, 1], photo: 'member2.jpg', contact: 'mm20090106@gmail.com',
+    name: '劉怡萱', role: '介面設計/互動製作', accent: '#ffb020', colors: ['#A4DEFF', '#E8C9EE', '#FEBFE6'], stops: [0, 0.75, 1], photo: 'member3.jpeg', contact: 'mm20090106@gmail.com',
     work: '',
     intro: '將創意轉化為具有互動性與議題性的作品。',
     skills: ['UI/UX', '視覺整合', '流程規劃', '數位實作'],
