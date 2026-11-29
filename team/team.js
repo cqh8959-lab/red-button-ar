@@ -26,7 +26,7 @@ const TEAM = [
     ],
   },
   {
-    name: '成員二', role: '美術・角色設計', accent: '#ffb020', colors: ['#CFDDF6', '#F0B9D6'], photo: 'member2.jpg', contact: '',
+    name: '劉怡萱', role: '美術・角色設計', accent: '#ffb020', colors: ['#CFDDF6', '#F0B9D6'], photo: 'member2.jpg', contact: '',
     work: '',
     intro: '這裡放一句自我介紹，大約二十個字左右就好。',
     skills: ['技能一', '技能二', '技能三'],
@@ -37,7 +37,7 @@ const TEAM = [
     ],
   },
   {
-    name: '成員三', role: '遊戲機制・UI／程式開發', accent: '#3fc7e8', colors: ['#3fc7e8', '#5b5bf0'], photo: 'member3.jpeg', photoZoom: 1.2, photoX: 0, photoY: -0.4, contact: 'nhao19953@gmail.com',
+    name: '趙暐文', role: '遊戲機制・UI／程式開發', accent: '#3fc7e8', colors: ['#3fc7e8', '#5b5bf0'], photo: 'member3.jpeg', photoZoom: 1.2, photoX: 0, photoY: -0.4, contact: 'nhao19953@gmail.com',
     work: '',
     intro: '用視覺與程式寫故事，打造有溫度的互動體驗。',
     skills: ['UI/UX', '互動介面', 'AI協作', 'Unity原型'],
