@@ -1,13 +1,13 @@
 // 濾鏡明信片：拖著圓形鏡片移動（鏡片會「緩緩跟上」手指），鏡片裡面是戴上濾鏡看到的樣子
-//   紅色鏡片：只看得到人　藍色鏡片：看得到全部（換鏡片時顏色慢慢淡入淡出）
+//   同一張簽名會照片、兩個相反的故事：紅色鏡片＝被裁過的特寫（她像在甩開粉絲）、藍色鏡片＝完整畫面（她是被強拉的人）
 (function () {
   var stage = document.getElementById('lensStage');
   if (!stage) return;
   var red = document.getElementById('lensRed'), blue = document.getElementById('lensBlue'), ring = document.getElementById('lensRing');
   var caption = document.getElementById('lensCaption');
   var CAPTIONS = {
-    red: '紅色鏡片：只看得到人。少了前後，看起來就像另一件事。',
-    blue: '藍色鏡片：看見全部，才知道發生了什麼。'
+    red: '紅色鏡片的頭條：「宋羽晴當場甩開粉絲！」——只看得到她收回手的那一瞬間。',
+    blue: '藍色鏡片的頭條：「私生飯強拉女星，她嚇得往後退。」——看見全部，故事完全相反。'
   };
   var target = { x: 0.5, y: 0.5 }, cur = { x: 0.5, y: 0.5 }, dragging = false, touched = false;
 
