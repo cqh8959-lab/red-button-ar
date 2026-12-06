@@ -10,14 +10,14 @@
 //   contact：聯絡方式（例如信箱），直接用文字顯示在右下角；點一下會複製。留空 = 顯示「之後填上」
 window.TEAM = [
   {
-    name: '成員一', role: '遊戲企劃・程式', accent: '#e5283c', colors: ['#e5283c', '#7b2ff7'], photo: 'member1.jpg', contact: '',
+    name: '馮貽婕', role: '劇情企劃/美術設計', accent: '#ff934c', colors: ['#ff934c', '#fa8bb4'], photo: 'member1.jpg', photoZoom: 1.6, photoX: 0.32, photoY: -0.89, contact: 'dontanminato@gmail.com',
     work: '',
-    intro: '這裡放一句自我介紹，大約二十個字左右就好。',
-    skills: ['技能一', '技能二', '技能三', '技能四'],
+    intro: '用畫面訴說著故事，讓遊戲有更多的驚喜。',
+    skills: ['美術', '周邊設計', '劇本大綱'],
     traits: [
-      { word: '特質一', example: '一句小例子，說明這個特質。' },
-      { word: '特質二', example: '一句小例子，說明這個特質。' },
-      { word: '特質三', example: '一句小例子，說明這個特質。' },
+      { word: '天馬行空', example: '創意迸發而出，有各種不同的想法。' },
+      { word: '好學', example: '願意嘗試不同新事物，突破自我。' },
+      { word: '彈性', example: '能伸能縮，能配合他人共同合作。' },
     ],
   },
   {
@@ -43,14 +43,14 @@ window.TEAM = [
     ],
   },
   {
-    name: '成員四', role: '音效・介面設計', accent: '#9b7bff', colors: ['#9b7bff', '#ff6fb1'], photo: 'member4.jpg', contact: '',
+    name: '張曼妮', role: '美術設計/平面設計', accent: '#6a92cb', colors: ['#c2d1ec', '#6a92cb'], photo: 'member4.jpg', photoZoom: 1.6, photoX: -0.19, photoY: -0.72, contact: 'bni62256@gmail.com',
     work: '',
-    intro: '這裡放一句自我介紹，大約二十個字左右就好。',
-    skills: ['技能一', '技能二', '技能三'],
+    intro: '享受創作過程，從日常觀察汲取靈感，並在嘗試中累積經驗。',
+    skills: ['平面設計', '插畫繪製', '影片剪輯'],
     traits: [
-      { word: '特質一', example: '一句小例子，說明這個特質。' },
-      { word: '特質二', example: '一句小例子，說明這個特質。' },
-      { word: '特質三', example: '一句小例子，說明這個特質。' },
+      { word: '具有耐心', example: '能夠細心完成每一項任務。' },
+      { word: '樂於嘗試', example: '勇於接觸不同事物與挑戰。' },
+      { word: '善於觀察', example: '擅長從細節中發現新想法。' },
     ],
   },
 ];
