@@ -1,5 +1,6 @@
 // 團隊 AR 名片（4 位成員）
-//   手機掃名片正面 → 名片上立起一片透明的玻璃介紹：頭像、名字、自我介紹、擅長、三個特質、聯絡按鈕
+//   手機掃名片背面 → 掃到誰的名片，就在那張名片上立起誰的透明玻璃介紹：頭像、名字、自我介紹、擅長、三個特質、聯絡按鈕
+//   辨識檔 backs/backs.mind：四張背面的「照片區塊」（四張的版型一樣，只有照片每個人都不同，所以只拿照片來認人）
 //   上方四顆圓形按鈕可以切換成員；網址加 ?p=2 會直接打開第 2 位（每個人的名片 QR Code 指向自己的號碼）
 //   ?preview：不用相機，直接在畫面上看（電腦也能看）
 //   全部動作都有緩動：玻璃片一片一片浮上來、特質卡翻面、按鈕按下去會彈一下
@@ -8,7 +9,9 @@ import * as THREE from 'three';
 // 成員資料在 members.js（AR 名片和宣傳網站共用）
 const TEAM = window.TEAM || [];
 const WORK_LINK = '../site/';                  // 「代表作」沒填的人，按了會打開遊戲的宣傳網站
-const CARD_ASPECT = 591 / 1063;               // 名片（辨識圖）的高 ÷ 寬
+const CARD_W = 1134, CARD_H = 709;            // 名片背面圖的大小（backs/back1.jpg～back4.jpg）
+const CARD_ASPECT = CARD_H / CARD_W;          // 名片的高 ÷ 寬
+const PHOTO = { x: 127, y: 161, w: 284, h: 386 };   // 背面照片在圖上的位置（辨識用的就是這一塊）
 const PX = 640;                                // 每 1 單位（名片寬）畫多少像素，越大字越清楚
 const FONT = '"Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
 
@@ -308,11 +311,21 @@ async function build(index) {
   shownAt = now();
 }
 
+// 預覽模式：桌上那張名片換成這個人的背面
+let previewCard = null;
+const cardTextures = [];
+function showPreviewCard(i) {
+  if (!previewCard) return;
+  if (!cardTextures[i]) { const t = new THREE.TextureLoader().load(`backs/back${i + 1}.jpg`); t.colorSpace = THREE.SRGBColorSpace; cardTextures[i] = t; }
+  previewCard.material.map = cardTextures[i]; previewCard.material.needsUpdate = true;
+}
+
 // 切換成員：舊的淡出縮小 → 新的一片一片浮上來
 function switchTo(index) {
   if (index === current && items.length) { shownAt = now(); return; }    // 同一位：重播出場
   current = index;
   setActiveChip(index);
+  showPreviewCard(index);
   hiding = { start: now(), then: () => build(index) };
   history.replaceState(null, '', `?${PREVIEW ? 'preview&' : ''}p=${index + 1}`);
 }
@@ -410,7 +423,7 @@ function toast(text) {
 }
 
 // 開始畫面：看得出是誰的名片
-document.getElementById('who').innerHTML = `${TEAM[current].name} 的名片<br>把手機鏡頭對準名片正面，名片上會浮出介紹。`;
+document.getElementById('who').innerHTML = '把手機鏡頭對準名片背面（有照片的那一面），<br>掃到誰的名片，就會浮出誰的介紹。';
 document.getElementById('btnPreview').href = `?preview&p=${current + 1}`;
 
 // ---------------- 「回到正面」按鈕（像地圖的「回到目前位置」） ----------------
@@ -463,8 +476,9 @@ async function startPreview() {
   controls.target.copy(HOME_TARGET); controls.enableDamping = true; controls.update();
   previewCam = { camera, controls };
 
-  const cardTex = new THREE.TextureLoader().load('../assets/card_front.jpg'); cardTex.colorSpace = THREE.SRGBColorSpace;
-  scene.add(new THREE.Mesh(new THREE.PlaneGeometry(1, CARD_ASPECT), new THREE.MeshBasicMaterial({ map: cardTex })));
+  previewCard = new THREE.Mesh(new THREE.PlaneGeometry(1, CARD_ASPECT), new THREE.MeshBasicMaterial());
+  scene.add(previewCard);
+  showPreviewCard(current);
   const table = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.MeshBasicMaterial({ color: 0x14102e }));
   table.position.z = -0.01; scene.add(table);
   scene.add(root);
@@ -484,21 +498,32 @@ async function startAR() {
     const { MindARThree } = await import('../vendor/mindar/mindar-image-three.prod.js');
     const mindar = new MindARThree({
       container: document.getElementById('ar'),
-      imageTargetSrc: '../assets/card.mind',          // 目前先用遊戲名片正面當掃描目標（之後換成你們自己的名片設計）
+      imageTargetSrc: 'backs/backs.mind',             // 四張名片背面（第 1～4 個 = 1～4 號成員）
       uiLoading: 'no', uiScanning: 'no', uiError: 'no',
       filterMinCF: 0.0001, filterBeta: 0.001,
     });
     const { renderer, scene, camera } = mindar;
-    const anchor = mindar.addAnchor(0);
-    anchor.group.add(root);
     const scan = document.getElementById('scan');
-    let lostTimer = null, visible = false;
-    anchor.onTargetFound = () => {
-      clearTimeout(lostTimer);
-      scan.classList.add('hidden');
-      if (!visible) { visible = true; build(current); }               // 對到名片：重新一片一片浮上來
-    };
-    anchor.onTargetLost = () => { lostTimer = setTimeout(() => { scan.classList.remove('hidden'); visible = false; }, 600); };
+    let lostTimer = null, visible = false, showing = -1;
+    TEAM.forEach((p, i) => {
+      const anchor = mindar.addAnchor(i);
+      // 辨識的是照片那一塊（寬 = 1）：把座標換回整張名片（寬 = 1、中心在名片中間）
+      const holder = new THREE.Group();
+      holder.scale.setScalar(CARD_W / PHOTO.w);
+      holder.position.set((CARD_W / 2 - (PHOTO.x + PHOTO.w / 2)) / PHOTO.w, ((PHOTO.y + PHOTO.h / 2) - CARD_H / 2) / PHOTO.w, 0);
+      anchor.group.add(holder);
+      anchor.onTargetFound = () => {
+        clearTimeout(lostTimer);
+        scan.classList.add('hidden');
+        if (showing !== i) { holder.add(root); showing = i; }          // 介紹跟著這張名片走
+        if (!visible || current !== i) {                                // 對到名片：這個人的介紹一片一片浮上來
+          visible = true;
+          if (current !== i) { current = i; setActiveChip(i); history.replaceState(null, '', `?p=${i + 1}`); }
+          build(i);
+        }
+      };
+      anchor.onTargetLost = () => { lostTimer = setTimeout(() => { scan.classList.remove('hidden'); visible = false; }, 600); };
+    });
     await mindar.start();
     document.getElementById('start').classList.add('hidden');
     scan.classList.remove('hidden');

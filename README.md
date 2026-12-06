@@ -39,3 +39,12 @@
 ## 授權
 - MindAR（`vendor/mindar`）：MIT License
 - three.js（`vendor/three`）：MIT License
+
+## 團隊 AR 名片（掃名片背面）
+- 網址：https://cqh8959-lab.github.io/red-button-ar/team/（QR Code：`team/qr_team.png`，印在名片正面右下角）
+- 掃到誰的名片背面，就浮出誰的介紹。四張背面圖在 `team/backs/back1.jpg`～`back4.jpg`（1～4 號成員的順序跟 `team/members.js` 一樣）。
+- 辨識檔 `team/backs/backs.mind` 只用每張背面的「照片那一塊」（四張的版型一樣，整張拿來認會認錯人）。
+- 換了背面的照片或排版，要重新產生辨識檔：
+  1. 把四張背面的照片區塊各裁成一張圖（順序 1～4 號）。
+  2. 到 MindAR 的編譯工具（https://hiukim.github.io/mind-ar-js-doc/tools/compile），四張一起上傳 → Start → Download，取代 `team/backs/backs.mind`。
+  3. 照片在背面圖上的位置如果變了，改 `team/team.js` 最上面的 `PHOTO`。
