@@ -8,6 +8,10 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
+  // ---------- 立即試玩：有填遊戲網址就開新分頁；沒有就捲到下面的故事介紹 ----------
+  var play = document.getElementById('playBtn');
+  if (play && play.dataset.playUrl) { play.href = play.dataset.playUrl; play.target = '_blank'; play.rel = 'noopener noreferrer'; }
+
   // ---------- 捲動到才出現 ----------
   var items = document.querySelectorAll('.reveal');
   if ('IntersectionObserver' in window) {

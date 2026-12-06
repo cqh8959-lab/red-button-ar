@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=20261202">
+<link rel="stylesheet" href="site.css?v=20261206">
 </head>
 <body>
 
@@ -49,7 +49,13 @@
     <p class="console-label">按下去</p>
   </aside>
 
-  <p class="hint" id="stageHint">按住角色可以拿起來、搖一搖</p>
+  <!-- 一句話說清楚這是什麼遊戲＋立即試玩（老師的回饋：首頁要有一句話、主視覺、立即試玩按鈕） -->
+  <div class="hero-copy">
+    <h1 class="hero-line">為了流量，你會剪掉多少真相？</h1>
+    <!-- 遊戲的下載／試玩網址貼在 data-play-url 裡（例如 itch.io 頁面）；還沒有網址時，按了會捲到下面的故事介紹 -->
+    <a class="play-btn" id="playBtn" href="#desk" data-play-url="">立即試玩</a>
+    <p class="hint" id="stageHint">按住角色可以拿起來、搖一搖</p>
+  </div>
 
   <div class="flooded" id="flooded" aria-live="polite">
     <p>螢幕的另一邊，是一個真實的人。</p>
@@ -255,7 +261,7 @@
 </footer>
 
 <script src="stage.js?v=20261129"></script>
-<script src="site.js?v=20261129"></script>
+<script src="site.js?v=20261206"></script>
 <script src="lens.js?v=20261130"></script>
 <script src="quiz.js?v=20261130"></script>
 <script src="transition.js?v=20261129"></script>
