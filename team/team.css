@@ -16,3 +16,6 @@
   transition: opacity .3s cubic-bezier(.2, .8, .2, 1), transform .3s cubic-bezier(.2, .8, .2, 1);
 }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
+/* AR：對到名片時，上方頭像列往上收起來，不跟浮出來的介紹疊在一起；沒對到時再滑下來 */
+#bar { transition: transform .45s cubic-bezier(.22,.8,.25,1), opacity .45s cubic-bezier(.22,.8,.25,1); }
+#bar.tucked { transform: translateY(-140%); opacity: 0; pointer-events: none; }

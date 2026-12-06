@@ -11,6 +11,7 @@ const TEAM = window.TEAM || [];
 const WORK_LINK = '../site/';                  // 「代表作」沒填的人，按了會打開遊戲的宣傳網站
 const CARD_W = 1134, CARD_H = 709;            // 名片背面圖的大小（backs/back1.jpg～back4.jpg）
 const CARD_ASPECT = CARD_H / CARD_W;          // 名片的高 ÷ 寬
+const AR_SCALE = 0.6;                          // 相機模式裡介紹的大小（1 = 跟名片一樣寬；太大就調小）
 const PHOTO = { x: 127, y: 161, w: 284, h: 386 };   // 背面照片在圖上的位置（辨識用的就是這一塊）
 const PX = 640;                                // 每 1 單位（名片寬）畫多少像素，越大字越清楚
 const FONT = '"Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
@@ -505,6 +506,7 @@ async function startAR() {
     const { renderer, scene, camera } = mindar;
     const scan = document.getElementById('scan');
     let lostTimer = null, visible = false, showing = -1;
+    root.scale.setScalar(AR_SCALE);                   // 相機畫面裡縮小一點，整片介紹才放得進螢幕
     TEAM.forEach((p, i) => {
       const anchor = mindar.addAnchor(i);
       // 辨識的是照片那一塊（寬 = 1）：把座標換回整張名片（寬 = 1、中心在名片中間）
@@ -515,6 +517,7 @@ async function startAR() {
       anchor.onTargetFound = () => {
         clearTimeout(lostTimer);
         scan.classList.add('hidden');
+        bar.classList.add('tucked');                                    // 頭像列收起來，不蓋到介紹
         if (showing !== i) { holder.add(root); showing = i; }          // 介紹跟著這張名片走
         if (!visible || current !== i) {                                // 對到名片：這個人的介紹一片一片浮上來
           visible = true;
@@ -522,7 +525,7 @@ async function startAR() {
           build(i);
         }
       };
-      anchor.onTargetLost = () => { lostTimer = setTimeout(() => { scan.classList.remove('hidden'); visible = false; }, 600); };
+      anchor.onTargetLost = () => { lostTimer = setTimeout(() => { scan.classList.remove('hidden'); bar.classList.remove('tucked'); visible = false; }, 600); };
     });
     await mindar.start();
     document.getElementById('start').classList.add('hidden');
