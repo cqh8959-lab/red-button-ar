@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=20261206">
+<link rel="stylesheet" href="site.css?v=20261206b">
 </head>
 <body>
 
@@ -23,6 +23,7 @@
       <a href="#people">角色</a>
       <a href="#lens">濾鏡明信片</a>
       <a href="#quiz">測你是哪個角色</a>
+      <a href="#survey">問卷與建議</a>
       <a href="#team">製作團隊</a>
     </nav>
   </header>
@@ -220,6 +221,36 @@
     </div>
   </section>
 
+  <!-- ================= 問卷與建議（網址在 site/forms.js） ================= -->
+  <section id="survey" class="band">
+    <div class="wrap">
+      <p class="kicker reveal">問卷與建議</p>
+      <h2 class="reveal">幫我們把遊戲做得更好</h2>
+      <p class="muted reveal">玩之前、玩之後各填一份問卷（匿名），我們會比較大家玩完之後的想法有沒有改變。</p>
+      <div class="survey-steps">
+        <a class="survey-card reveal" data-form="pre" href="#survey">
+          <span class="step">1</span>
+          <b>玩前問卷</b><span>還沒玩之前填，約 3 分鐘。</span><em>開始填寫</em></a>
+        <div class="survey-arrow reveal" aria-hidden="true"><i></i></div>
+        <a class="survey-card reveal" data-form="post" href="#survey">
+          <span class="step">2</span>
+          <b>玩後問卷</b><span>玩完三關和結局之後馬上填，約 5 分鐘。</span><em>開始填寫</em></a>
+      </div>
+      <p class="survey-tip reveal">兩份的第一題都是「配對碼」：手機號碼最後 4 碼＋生日的日期（例如 567814），玩前、玩後填一樣的。</p>
+
+      <div class="feedback reveal">
+        <div class="feedback-head">
+          <h3>評論區：哪裡可以改得更好？</h3>
+          <p class="muted">老師、評審、玩家都歡迎留言，匿名也可以。每一則我們都會看。</p>
+        </div>
+        <div class="feedback-body" id="feedbackBody">
+          <p class="feedback-empty">評論表單準備中，很快就會開放。</p>
+        </div>
+        <a class="pill feedback-open" data-form="feedback" href="#survey">在新分頁開啟評論表單</a>
+      </div>
+    </div>
+  </section>
+
   <!-- ================= AR 名片 ================= -->
   <section id="ar" class="band dark">
     <div class="wrap two">
@@ -261,7 +292,8 @@
 </footer>
 
 <script src="stage.js?v=20261129"></script>
-<script src="site.js?v=20261206"></script>
+<script src="forms.js?v=20261206b"></script>
+<script src="site.js?v=20261206b"></script>
 <script src="lens.js?v=20261130"></script>
 <script src="quiz.js?v=20261130"></script>
 <script src="transition.js?v=20261129"></script>

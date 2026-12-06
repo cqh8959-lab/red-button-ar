@@ -334,3 +334,34 @@ footer { text-align: center; padding: 32px 16px; color: var(--muted); font-size:
 
 /* 滑過去輕輕放大要有緩動 */
 .choice, .lp, .member-btn { transition: transform .3s var(--ease), background-color .3s var(--ease), color .3s var(--ease), border-color .3s var(--ease), opacity .3s var(--ease); }
+
+/* ---------- 問卷與建議 ---------- */
+.survey-steps { display: grid; grid-template-columns: 1fr 56px 1fr; align-items: stretch; gap: 0; margin-top: 18px; }
+.survey-card { position: relative; display: grid; gap: 6px; align-content: start; background: var(--paper); color: var(--paper-ink); text-decoration: none; border-radius: 12px; padding: 22px 22px 18px 76px; box-shadow: 0 12px 24px rgba(0,0,0,.35); transition: transform .35s var(--ease), opacity .35s var(--ease); }
+.survey-card:hover { transform: scale(1.03); }
+.survey-card .step { position: absolute; left: 20px; top: 20px; width: 40px; height: 40px; border-radius: 50%; background: var(--red); color: #fff; font-weight: 900; font-size: 20px; display: grid; place-items: center; }
+.survey-card b { font-size: 22px; }
+.survey-card span { font-size: 15px; line-height: 1.7; }
+.survey-card em { font-style: normal; justify-self: start; background: var(--red); color: #fff; font-weight: 700; font-size: 13px; border-radius: 99px; padding: 3px 14px; margin-top: 6px; }
+.survey-card.soon { opacity: .7; cursor: default; }
+.survey-card.soon:hover { transform: none; }
+.survey-card.soon em { background: #8a8499; }
+/* 兩張卡中間的箭頭：用 CSS 畫三角形 */
+.survey-arrow { display: grid; place-items: center; }
+.survey-arrow i { width: 0; height: 0; border-top: 12px solid transparent; border-bottom: 12px solid transparent; border-left: 16px solid var(--muted); }
+.survey-tip { margin: 16px 0 0; color: var(--muted); font-size: 14px; }
+.feedback { margin-top: 56px; background: var(--night2); border-radius: 16px; padding: 28px 24px; display: grid; gap: 16px; }
+.feedback-head h3 { margin: 0 0 4px; font-size: 24px; }
+.feedback-head p { margin: 0; }
+.feedback-body { background: #fff; border-radius: 12px; overflow: hidden; }
+.feedback-body iframe { display: block; width: 100%; height: 1100px; border: 0; opacity: 0; transition: opacity .6s var(--ease); }
+.feedback-body iframe.ready { opacity: 1; }
+.feedback-empty { margin: 0; padding: 36px 20px; text-align: center; color: #6b6478; background: var(--paper); }
+.feedback-open { justify-self: start; }
+@media (max-width: 860px) {
+  .survey-steps { grid-template-columns: 1fr; grid-template-rows: auto 40px auto; }
+  .survey-arrow i { transform: rotate(90deg); }
+  .feedback { padding: 20px 14px; }
+  .feedback-body iframe { height: 1300px; }
+}
+.feedback-open[hidden] { display: none; }

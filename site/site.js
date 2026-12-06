@@ -12,6 +12,33 @@
   var play = document.getElementById('playBtn');
   if (play && play.dataset.playUrl) { play.href = play.dataset.playUrl; play.target = '_blank'; play.rel = 'noopener noreferrer'; }
 
+  // ---------- 問卷與評論表單（網址在 forms.js） ----------
+  var forms = window.RB_FORMS || {};
+  document.querySelectorAll('[data-form]').forEach(function (a) {
+    var url = forms[a.dataset.form];
+    if (url) { a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+    else {
+      a.classList.add('soon');
+      a.setAttribute('aria-disabled', 'true');
+      var em = a.querySelector('em');
+      if (em) em.textContent = '準備中';
+      if (a.classList.contains('feedback-open')) a.hidden = true;
+      a.addEventListener('click', function (e) { e.preventDefault(); });
+    }
+  });
+  var fbBody = document.getElementById('feedbackBody');
+  if (fbBody && forms.feedback) {
+    var src = forms.feedback;
+    if (/docs\.google\.com\/forms/.test(src)) src += (src.indexOf('?') < 0 ? '?' : '&') + 'embedded=true';
+    var frame = document.createElement('iframe');
+    frame.src = src;
+    frame.title = '給我們的建議';
+    frame.loading = 'lazy';
+    frame.addEventListener('load', function () { frame.classList.add('ready'); });
+    fbBody.innerHTML = '';
+    fbBody.appendChild(frame);
+  }
+
   // ---------- 捲動到才出現 ----------
   var items = document.querySelectorAll('.reveal');
   if ('IntersectionObserver' in window) {
