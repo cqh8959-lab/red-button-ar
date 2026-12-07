@@ -43,7 +43,7 @@ window.TEAM = [
     ],
   },
   {
-    name: '張曼妮', role: '美術設計/平面設計', accent: '#6a92cb', colors: ['#c2d1ec', '#6a92cb'], photo: 'member4.jpg', photoZoom: 1.05, photoX: 0, photoY: -0.15, contact: 'bni62256@gmail.com',
+    name: '張曼妮', role: '美術設計/平面設計', accent: '#c02d61', colors: ['#c02d61', '#f7a8b8'], photo: 'member4.jpg', photoZoom: 1.05, photoX: 0, photoY: -0.15, contact: 'bni62256@gmail.com',
     work: '',
     intro: '享受創作過程，從日常觀察汲取靈感，並在嘗試中累積經驗。',
     skills: ['平面設計', '插畫繪製', '影片剪輯'],
