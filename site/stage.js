@@ -4,7 +4,7 @@
 //   角色可以按住拿起來、搖一搖（液體會晃、冒泡泡），放開會彈回原位
 //   左邊的便利貼換角色：舊的沉下去、新的浮上來
 (function () {
-  var stage = document.getElementById('top');
+  var stage = document.getElementById('press');
   if (!stage) return;
   var canvas = document.getElementById('liquid');
   var ctx = canvas.getContext('2d');

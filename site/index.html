@@ -9,17 +9,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=20261206b">
+<link rel="stylesheet" href="site.css?v=20261207">
 </head>
 <body>
 
-<!-- ================= 開場：深夜的發布台 ================= -->
-<section class="stage" id="top">
+  <div class="ticker" id="top" aria-hidden="true"><div class="ticker-track" id="tickerTrack"></div></div>
   <header class="topbar">
     <a class="logo" href="#top"><img src="img/wordmark_small.png" alt="主編的紅色按鈕" draggable="false" width="95" height="46" style="height:46px;width:auto"></a>
     <nav>
-      <a href="#desk">編輯台</a>
+      <a href="#desk">故事</a>
       <a href="#nights">三個晚上</a>
+      <a href="#press">發布台</a>
       <a href="#people">角色</a>
       <a href="#lens">濾鏡明信片</a>
       <a href="#quiz">測你是哪個角色</a>
@@ -27,42 +27,7 @@
       <a href="#team">製作團隊</a>
     </nav>
   </header>
-  <div class="ticker" aria-hidden="true"><div class="ticker-track" id="tickerTrack"></div></div>
 
-  <div class="counter" aria-live="polite">
-    <span class="counter-num" id="viewNum">0</span>
-    <span class="counter-unit">萬次點閱</span>
-  </div>
-
-  <div class="notes" role="tablist" aria-label="選角色">
-    <button class="note on" data-i="0" role="tab" aria-selected="true"><img src="img/char1.png" alt="" draggable="false"><span>你</span></button>
-    <button class="note" data-i="1" role="tab" aria-selected="false"><img src="img/char2.png" alt="" draggable="false"><span>主編</span></button>
-    <button class="note" data-i="2" role="tab" aria-selected="false"><img src="img/char3.png" alt="" draggable="false"><span>老闆</span></button>
-  </div>
-
-  <img class="hero-char" id="heroChar" src="img/char1.png" alt="你，實像媒體新進編輯" draggable="false">
-  <canvas id="liquid" aria-hidden="true"></canvas>
-
-  <aside class="console" aria-label="發布台">
-    <p class="console-head"><span>發布台</span><span id="pubCount">第 1 則</span></p>
-    <p class="console-headline" id="nextHeadline">女星宋羽晴深夜現身</p>
-    <button class="red-btn" id="redBtn" aria-label="按下去，發布這則標題"><span class="cap"></span></button>
-    <p class="console-label">按下去</p>
-  </aside>
-
-  <!-- 一句話說清楚這是什麼遊戲＋立即試玩（老師的回饋：首頁要有一句話、主視覺、立即試玩按鈕） -->
-  <div class="hero-copy">
-    <h1 class="hero-line">為了流量，你會剪掉多少真相？</h1>
-    <!-- 遊戲的下載／試玩網址貼在 data-play-url 裡（例如 itch.io 頁面）；還沒有網址時，按了會捲到下面的故事介紹 -->
-    <a class="play-btn" id="playBtn" href="#desk" data-play-url="">立即試玩</a>
-    <p class="hint" id="stageHint">按住角色可以拿起來、搖一搖</p>
-  </div>
-
-  <div class="flooded" id="flooded" aria-live="polite">
-    <p>螢幕的另一邊，是一個真實的人。</p>
-    <button class="pill" id="drainBtn">讓流量退潮</button>
-  </div>
-</section>
 
 <main>
 
@@ -71,10 +36,13 @@
     <div class="wrap two">
       <div class="reveal">
         <p class="kicker">故事</p>
+        <h1 class="story-line">為了流量，你會剪掉多少真相？</h1>
         <h2>你是實像媒體的新進編輯</h2>
         <p>桌上有一顆紅色按鈕。按下去，新聞就發出去；發出去，點閱就往上跳。</p>
         <p>總編只在乎一個數字。三個晚上，你要把一位女演員的新聞送上發燒榜第一名。</p>
         <p class="muted">試試看：右邊的編輯台，換一個標題。</p>
+        <!-- 遊戲的下載／試玩網址貼在 data-play-url 裡（例如 itch.io 頁面）；還沒有網址時，按了會捲到「三個晚上」 -->
+        <a class="play-btn story-play" id="playBtn" href="#nights" data-play-url="">立即試玩</a>
       </div>
       <div class="paper reveal" id="draft">
         <div class="paper-top"><span>草稿</span><span class="mono">23:10</span></div>
@@ -117,6 +85,41 @@
     </div>
   </section>
 
+  <!-- ================= 發布台：按下去，點閱往上跳 ================= -->
+  <section class="stage" id="press">
+  
+    <div class="counter" aria-live="polite">
+      <span class="counter-num" id="viewNum">0</span>
+      <span class="counter-unit">萬次點閱</span>
+    </div>
+  
+    <div class="notes" role="tablist" aria-label="選角色">
+      <button class="note on" data-i="0" role="tab" aria-selected="true"><img src="img/char1.png" alt="" draggable="false"><span>你</span></button>
+      <button class="note" data-i="1" role="tab" aria-selected="false"><img src="img/char2.png" alt="" draggable="false"><span>主編</span></button>
+      <button class="note" data-i="2" role="tab" aria-selected="false"><img src="img/char3.png" alt="" draggable="false"><span>老闆</span></button>
+    </div>
+  
+    <img class="hero-char" id="heroChar" src="img/char1.png" alt="你，實像媒體新進編輯" draggable="false">
+    <canvas id="liquid" aria-hidden="true"></canvas>
+  
+    <aside class="console" aria-label="發布台">
+      <p class="console-head"><span>發布台</span><span id="pubCount">第 1 則</span></p>
+      <p class="console-headline" id="nextHeadline">女星宋羽晴深夜現身</p>
+      <button class="red-btn" id="redBtn" aria-label="按下去，發布這則標題"><span class="cap"></span></button>
+      <p class="console-label">按下去</p>
+    </aside>
+  
+    <div class="hero-copy">
+      <p class="hero-line">按下紅色按鈕，看點閱怎麼往上跳</p>
+      <p class="hint" id="stageHint">按住角色可以拿起來、搖一搖</p>
+    </div>
+  
+    <div class="flooded" id="flooded" aria-live="polite">
+      <p>螢幕的另一邊，是一個真實的人。</p>
+      <button class="pill" id="drainBtn">讓流量退潮</button>
+    </div>
+  </section>
+
   <!-- ================= 角色（滑鼠傾斜、點了說話） ================= -->
   <section id="people" class="band">
     <div class="wrap">
@@ -150,16 +153,24 @@
     <div class="wrap">
       <p class="kicker reveal">濾鏡明信片</p>
       <h2 class="reveal">直接看，只是一團亂</h2>
-      <p class="muted reveal">同一張照片，換一片鏡片就是另一個故事。拖著鏡片在明信片上移動，換換看紅色和藍色。</p>
+      <p class="muted reveal">同一張照片，換一片鏡片就是另一個故事。拖著鏡片在明信片上移動，或直接按下面的按鈕看完整畫面。</p>
       <div class="lens-stage reveal" id="lensStage">
         <img class="lens-base" src="img/postcard.jpg?v=2" alt="濾鏡明信片：肉眼看是交疊的洋紅色圖案" draggable="false">
         <img class="lens-view" id="lensRed" src="img/postcard_red.jpg?v=2" alt="" draggable="false">
         <img class="lens-view" id="lensBlue" src="img/postcard_blue.jpg?v=2" alt="" draggable="false">
         <div class="lens-ring" id="lensRing" aria-hidden="true"></div>
+        <span class="lens-tag r">紅色鏡片</span>
+        <span class="lens-tag b">藍色鏡片</span>
       </div>
       <div class="lens-pick" role="tablist" aria-label="選鏡片">
         <button class="lp on" data-lens="red" role="tab" aria-selected="true"><i class="dot r"></i>紅色鏡片</button>
         <button class="lp" data-lens="blue" role="tab" aria-selected="false"><i class="dot b"></i>藍色鏡片</button>
+      </div>
+      <div class="lens-full" aria-label="看完整畫面">
+        <span class="lens-full-label">看完整畫面</span>
+        <button class="lf" data-full="red"><i class="dot r"></i>全部紅色</button>
+        <button class="lf" data-full="blue"><i class="dot b"></i>全部藍色</button>
+        <button class="lf" data-full="both"><i class="dot r"></i><i class="dot b"></i>兩張一起看</button>
       </div>
       <p class="lens-caption" id="lensCaption">紅色鏡片的頭條：「宋羽晴當場甩開粉絲！」——只看得到她收回手的那一瞬間。</p>
     </div>
@@ -171,11 +182,28 @@
       <p class="kicker reveal">媒體識讀小測驗・測測你像哪個角色</p>
       <h2 class="reveal">你最像遊戲裡的哪一個角色？</h2>
       <p class="reveal">換你當讀者：8 個滑手機時會遇到的情境，每題選一個你最直覺的做法。<b>全部答完，就會知道你的處事風格最像下面哪一個角色。</b></p>
-      <div class="who reveal" aria-label="可能的結果">
-        <figure><img src="img/chibi_song.png" alt="" draggable="false"><figcaption>宋羽晴</figcaption></figure>
-        <figure><img src="img/chibi_player.png" alt="" draggable="false"><figcaption>劉煦睿</figcaption></figure>
-        <figure><img src="img/chibi_editor.png" alt="" draggable="false"><figcaption>李蔓緹</figcaption></figure>
-        <figure><img src="img/chibi_boss.png" alt="" draggable="false"><figcaption>沈崇德</figcaption></figure>
+      <div class="who reveal" role="tablist" aria-label="四個角色：點一下看介紹">
+        <button class="who-btn" data-who="宋羽晴" role="tab" aria-selected="false"><img src="img/chibi_song.png" alt="" draggable="false"><span>宋羽晴</span></button>
+        <button class="who-btn" data-who="劉煦睿" role="tab" aria-selected="false"><img src="img/chibi_player.png" alt="" draggable="false"><span>劉煦睿</span></button>
+        <button class="who-btn" data-who="李蔓緹" role="tab" aria-selected="false"><img src="img/chibi_editor.png" alt="" draggable="false"><span>李蔓緹</span></button>
+        <button class="who-btn" data-who="沈崇德" role="tab" aria-selected="false"><img src="img/chibi_boss.png" alt="" draggable="false"><span>沈崇德</span></button>
+      </div>
+      <p class="who-hint reveal">點角色，看看他們是什麼樣的人</p>
+      <!-- 點了角色：下面慢慢展開這個角色的介紹（換角色時內容淡出再淡入） -->
+      <div class="who-detail" id="whoDetail" aria-live="polite">
+        <div class="who-detail-inner">
+          <div class="who-card" id="whoCard">
+            <p class="who-mine" id="whoMine">你的測驗結果</p>
+            <h3 id="whoName"></h3>
+            <p class="who-role" id="whoRole"></p>
+            <div class="who-mbti"><span class="mbti-code" id="whoMbti"></span><span class="mbti-name" id="whoMbtiName"></span></div>
+            <ul class="who-tags" id="whoTags"></ul>
+            <p id="whoDesc"></p>
+            <p class="who-when"><b>看到爆料時，你通常會：</b><span id="whoWhen"></span></p>
+            <p class="who-tip"><b>給你的小提醒：</b><span id="whoTip"></span></p>
+            <p class="who-note">MBTI 是依照角色個性做的好玩猜測，不是心理測驗的結果。</p>
+          </div>
+        </div>
       </div>
       <div class="quiz reveal" id="quizBox">
         <div class="quiz-top"><span id="qIndex">第 1 題 / 8</span><div class="quiz-progress"><i id="qBar"></i></div></div>
@@ -189,7 +217,9 @@
           <p class="q-ask">你的處事風格，最像遊戲裡的哪一個角色？</p>
           <img class="q-chibi" id="qChibi" src="img/chibi_player.png" alt="" draggable="false">
           <h3 id="qType"></h3>
+          <p class="q-mbti" id="qMbti"></p>
           <p id="qAdvice"></p>
+          <p class="q-see"><a href="#whoDetail" id="qSee">看完整的角色介紹</a></p>
           <button class="pill" id="qRetry">再玩一次</button>
           <p class="q-more"><a href="#check">想查證消息？看看下面的查證工具箱</a></p>
         </div>
@@ -291,11 +321,11 @@
   <p>主編的紅色按鈕　|　遊戲中的媒體、人物與平台皆為虛構</p>
 </footer>
 
-<script src="stage.js?v=20261129"></script>
+<script src="stage.js?v=20261207"></script>
 <script src="forms.js?v=20261206b"></script>
-<script src="site.js?v=20261206b"></script>
-<script src="lens.js?v=20261130"></script>
-<script src="quiz.js?v=20261130"></script>
+<script src="site.js?v=20261207"></script>
+<script src="lens.js?v=20261207"></script>
+<script src="quiz.js?v=20261207"></script>
 <script src="transition.js?v=20261129"></script>
 <script>document.write('<script src="../team/members.js?t=' + Date.now() + '"><\/script>');</script>
 <script src="team.js?v=20261202"></script>

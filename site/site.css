@@ -272,7 +272,7 @@ footer { text-align: center; padding: 32px 16px; color: var(--muted); font-size:
 .who { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 6px 0 22px; }
 .who figure { margin: 0; text-align: center; }
 .who img { height: 120px; width: auto; margin: 0 auto; filter: drop-shadow(0 6px 10px rgba(0,0,0,.4)); transition: transform .45s var(--ease-back); }
-.who figure:hover img { transform: translateY(-8px) rotate(-3deg); }
+.who-btn:hover img { transform: scale(1.06); }   /* 輕輕放大（不左右搖） */
 .who figcaption { font-weight: 700; font-size: 14px; color: var(--muted); margin-top: 4px; }
 @media (max-width: 860px) { .who img { height: 84px; } }
 
@@ -365,3 +365,68 @@ footer { text-align: center; padding: 32px 16px; color: var(--muted); font-size:
   .feedback-body iframe { height: 1300px; }
 }
 .feedback-open[hidden] { display: none; }
+
+/* ---------- 一打開就是故事：一句話＋立即試玩在故事的最上面 ---------- */
+#desk { padding-top: 150px; }
+.story-line { margin: 0 0 14px; font-size: clamp(30px, 4.2vw, 52px); font-weight: 900; line-height: 1.25; color: #fff; }
+.story-play { margin-top: 18px; }
+/* 發布台搬到中間：一句說明＋提示 */
+.stage .hero-copy .hero-line { font-size: clamp(20px, 2.4vw, 30px); }
+@media (max-width: 860px) { #desk { padding-top: 130px; } }
+
+/* ---------- 濾鏡明信片：看完整畫面 ---------- */
+.lens-full { display: flex; gap: 10px; justify-content: center; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+.lens-full-label { color: var(--muted); font-size: 14px; font-weight: 700; }
+.lf { border: 2px solid rgba(255,255,255,.25); background: transparent; font-weight: 700; padding: 8px 18px; border-radius: 99px; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: transform .3s var(--ease), background-color .3s var(--ease), border-color .3s var(--ease); }
+.lf:hover { transform: scale(1.04); }
+.lf.on { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.7); }
+.lf .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.lf .dot.r { background: var(--red); } .lf .dot.b { background: #2f5bd8; }
+.lens-stage { transition: opacity .26s var(--ease); }
+.lens-stage.fading { opacity: 0; }
+.lens-stage.full { cursor: default; }
+.lens-stage.full .lens-ring { opacity: 0; }
+.lens-ring { transition: border-color .45s var(--ease), opacity .45s var(--ease); }
+/* 兩張一起看：左紅右藍（手機：上紅下藍），每張都是完整的 16:9 */
+.lens-tag { position: absolute; top: 10px; z-index: 3; padding: 4px 12px; border-radius: 99px; color: #fff; font-size: 13px; font-weight: 700; display: none; }
+.lens-tag.r { left: 10px; background: #5a0b10; box-shadow: 0 0 0 2px #fff; }
+.lens-tag.b { left: calc(50% + 10px); background: #14215c; box-shadow: 0 0 0 2px #fff; }
+.lens-stage.both { aspect-ratio: 32 / 9; cursor: default; }
+.lens-stage.both .lens-base, .lens-stage.both .lens-ring { opacity: 0; }
+.lens-stage.both .lens-view { clip-path: none; opacity: 1 !important; }
+.lens-stage.both #lensRed { inset: auto; left: 0; top: 0; width: calc(50% - 3px); height: 100%; }
+.lens-stage.both #lensBlue { inset: auto; left: calc(50% + 3px); top: 0; width: calc(50% - 3px); height: 100%; }
+.lens-stage.both .lens-tag { display: block; }
+@media (max-width: 860px) {
+  .lens-stage.both { aspect-ratio: 16 / 18; }
+  .lens-stage.both #lensRed { left: 0; top: 0; width: 100%; height: calc(50% - 3px); }
+  .lens-stage.both #lensBlue { left: 0; top: calc(50% + 3px); width: 100%; height: calc(50% - 3px); }
+  .lens-tag.b { left: 10px; top: calc(50% + 13px); }
+}
+
+/* ---------- 測驗：角色按鈕＋展開的介紹框 ---------- */
+.who-btn { display: grid; justify-items: center; gap: 4px; background: transparent; border: 2px solid transparent; border-radius: 14px; padding: 8px 4px 6px; cursor: pointer; color: inherit; font: inherit; transition: background-color .3s var(--ease), border-color .3s var(--ease); }
+.who-btn span { font-weight: 700; font-size: 14px; color: var(--muted); transition: color .3s var(--ease); }
+.who-btn.on { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.5); }
+.who-btn.on span { color: var(--ink); }
+.who-btn.on img { transform: scale(1.08); }
+.who { margin-bottom: 6px; }
+.who-hint { text-align: center; color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+.who-detail { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .5s var(--ease), opacity .4s var(--ease), margin .5s var(--ease); margin-bottom: 0; }
+.who-detail.open { grid-template-rows: 1fr; opacity: 1; margin-bottom: 24px; }
+.who-detail-inner { overflow: hidden; min-height: 0; }
+.who-card { background: var(--paper); color: var(--paper-ink); border-radius: 14px; padding: 20px 22px; transition: opacity .22s var(--ease), transform .22s var(--ease); }
+.who-card.swap { opacity: 0; transform: translateY(6px); }
+.who-card h3 { margin: 0; font-size: 26px; font-weight: 900; }
+.who-card p { margin: 10px 0 0; line-height: 1.75; }
+.who-mine { display: inline-block; margin: 0 0 6px !important; background: var(--red); color: #fff; font-size: 12px; font-weight: 700; border-radius: 99px; padding: 2px 12px; }
+.who-role { color: #7a6a55; font-weight: 700; margin-top: 2px !important; }
+.who-mbti { display: flex; align-items: baseline; gap: 10px; margin-top: 12px; }
+.mbti-code { font-weight: 900; font-size: 30px; letter-spacing: .08em; color: var(--red); }
+.mbti-name { font-weight: 700; color: #7a6a55; }
+.who-tags { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 10px 0 0; }
+.who-tags li { background: rgba(0,0,0,.07); border-radius: 99px; padding: 3px 12px; font-size: 14px; font-weight: 700; }
+.who-when b, .who-tip b { display: block; font-size: 14px; color: #7a6a55; }
+.who-note { font-size: 12px; color: #8a7d6a; }
+.q-mbti { font-weight: 700; color: #7a6a55; margin: 4px 0 8px; }
+.q-see { margin: 6px 0 0; font-size: 14px; } .q-see a { color: var(--red); font-weight: 700; }

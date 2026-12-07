@@ -105,6 +105,10 @@
     chibi.src = type.img; chibi.alt = type.name + '（Q 版）';
     chibi.classList.remove('pop'); void chibi.offsetWidth; chibi.classList.add('pop');
     document.getElementById('qAdvice').textContent = type.advice;
+    var c = CHARS[type.name];
+    document.getElementById('qMbti').textContent = 'MBTI 猜測：' + c.mbti + '（' + c.mbtiName + '）・' + c.tags.join('、');
+    myType = type.name;
+    showWho(type.name);                                   // 上面的角色介紹也打開你的結果
     result.classList.add('show');
     idx.textContent = '完成';
   }
@@ -112,4 +116,58 @@
     i = 0; score = 0; result.classList.remove('show'); card.style.display = ''; render();
   });
   render();
+
+  // ---------- 角色介紹：點上面的角色，下面展開他的介紹 ----------
+  //   MBTI 是照角色個性做的好玩猜測，讓大家比較有「喔～我是這樣的人」的感覺
+  var CHARS = {
+    '宋羽晴': { role: '被新聞追著跑的女演員', mbti: 'INFJ', mbtiName: '提倡者', tags: ['同理心強', '先聽完再說', '在意真實'],
+      desc: '你看得見螢幕另一邊的人，知道一句話可能跟著一個人很多年。你相信每件事都有前因後果，不喜歡被貼標籤，也不會隨便替別人貼標籤。',
+      when: '先想「當事人會怎麼想？」，等雙方的說法都出來再下結論。',
+      tip: '你的溫柔很珍貴。也記得保護自己，不用回應每一則惡意留言。' },
+    '劉煦睿': { role: '實像媒體的新進編輯（你）', mbti: 'INFP', mbtiName: '調停者', tags: ['好奇心重', '會反省自己', '容易被氣氛帶著走'],
+      desc: '你心裡有一把尺，也真的想把事情做對；但當大家都在轉、主管在催，你也會猶豫、會動搖。你是最有機會改變結局的人。',
+      when: '會想查證，但看到大家都在轉的時候，手指也會想按下分享。',
+      tip: '分享前多做一步：找到原始出處，或看看查核網站怎麼說。' },
+    '李蔓緹': { role: '實像媒體的主編', mbti: 'ENTJ', mbtiName: '指揮官', tags: ['效率至上', '目標導向', '抓得住眼球'],
+      desc: '你反應快、有魄力，知道什麼東西會紅。你習慣用結果說話，但有時候會為了「快」和「夠狠」，忘了停下來確認。',
+      when: '先被聳動的標題吸住，想第一個知道、第一個說。',
+      tip: '最快的不一定是對的。先找完整的版本，再決定要不要相信。' },
+    '沈崇德': { role: '實像媒體的老闆', mbti: 'ESTJ', mbtiName: '總經理', tags: ['看數字', '重結果', '講求績效'],
+      desc: '你務實、會管理，能把一群人帶到目標。只是報表上的數字太好看，讓你很少去想：這些點閱是用什麼換來的。',
+      when: '先看它有多紅、多少人在討論，熱度高就覺得應該是真的。',
+      tip: '熱度不等於真相。數字背後，是一個真實的人。' }
+  };
+  var myType = null, whoOpen = null;
+  var detail = document.getElementById('whoDetail'), whoCard = document.getElementById('whoCard');
+  function fill(name) {
+    var c = CHARS[name];
+    document.getElementById('whoName').textContent = name;
+    document.getElementById('whoRole').textContent = c.role;
+    document.getElementById('whoMbti').textContent = c.mbti;
+    document.getElementById('whoMbtiName').textContent = c.mbtiName;
+    document.getElementById('whoTags').innerHTML = c.tags.map(function (t) { return '<li>' + t + '</li>'; }).join('');
+    document.getElementById('whoDesc').textContent = c.desc;
+    document.getElementById('whoWhen').textContent = c.when;
+    document.getElementById('whoTip').textContent = c.tip;
+    document.getElementById('whoMine').style.display = name === myType ? '' : 'none';
+  }
+  function showWho(name) {
+    document.querySelectorAll('.who-btn').forEach(function (b) {
+      var on = b.dataset.who === name;
+      b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    if (whoOpen === name) { detail.classList.remove('open'); whoOpen = null; return; }   // 再點一次同一個：收起來
+    if (!whoOpen) { fill(name); detail.classList.add('open'); }
+    else {                                                   // 換角色：先淡出 → 換內容 → 淡入
+      whoCard.classList.add('swap');
+      setTimeout(function () { fill(name); whoCard.classList.remove('swap'); }, 220);
+    }
+    whoOpen = name;
+  }
+  document.querySelectorAll('.who-btn').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (whoOpen === b.dataset.who) { b.classList.remove('on'); b.setAttribute('aria-selected', 'false'); }
+      showWho(b.dataset.who);
+    });
+  });
 })();
