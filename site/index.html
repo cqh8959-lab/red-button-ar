@@ -153,11 +153,16 @@
     <div class="wrap">
       <p class="kicker reveal">濾鏡明信片</p>
       <h2 class="reveal">直接看，只是一團亂</h2>
-      <p class="muted reveal">同一張照片，換一片鏡片就是另一個故事。拖著鏡片在明信片上移動，或直接按下面的按鈕看完整畫面。</p>
+      <p class="muted reveal">三張明信片，每張換一片鏡片就是另一個故事。先選一張，再拖著鏡片在明信片上移動，或直接按下面的按鈕看完整畫面。</p>
+      <div class="lens-cards reveal" role="tablist" aria-label="選明信片">
+        <button class="lc on" data-card="0" role="tab" aria-selected="true"><img src="img/postcard_a_blue.jpg?v=1" alt="" draggable="false"><span>1．拍攝現場</span></button>
+        <button class="lc" data-card="1" role="tab" aria-selected="false"><img src="img/postcard_blue.jpg?v=2" alt="" draggable="false"><span>2．簽名會</span></button>
+        <button class="lc" data-card="2" role="tab" aria-selected="false"><img src="img/postcard_c_blue.jpg?v=1" alt="" draggable="false"><span>3．後台休息室</span></button>
+      </div>
       <div class="lens-stage reveal" id="lensStage">
-        <img class="lens-base" src="img/postcard.jpg?v=2" alt="濾鏡明信片：肉眼看是交疊的洋紅色圖案" draggable="false">
-        <img class="lens-view" id="lensRed" src="img/postcard_red.jpg?v=2" alt="" draggable="false">
-        <img class="lens-view" id="lensBlue" src="img/postcard_blue.jpg?v=2" alt="" draggable="false">
+        <img class="lens-base" src="img/postcard_a.jpg?v=1" alt="濾鏡明信片：肉眼看是交疊的洋紅色圖案" draggable="false">
+        <img class="lens-view" id="lensRed" src="img/postcard_a_red.jpg?v=1" alt="" draggable="false">
+        <img class="lens-view" id="lensBlue" src="img/postcard_a_blue.jpg?v=1" alt="" draggable="false">
         <div class="lens-ring" id="lensRing" aria-hidden="true"></div>
         <span class="lens-tag r">紅色鏡片</span>
         <span class="lens-tag b">藍色鏡片</span>
@@ -172,7 +177,7 @@
         <button class="lf" data-full="blue"><i class="dot b"></i>全部藍色</button>
         <button class="lf" data-full="both"><i class="dot r"></i><i class="dot b"></i>兩張一起看</button>
       </div>
-      <p class="lens-caption" id="lensCaption">紅色鏡片的頭條：「宋羽晴當場甩開粉絲！」——只看得到她收回手的那一瞬間。</p>
+      <p class="lens-caption" id="lensCaption">紅色鏡片的頭條：「宋羽晴當眾指著新人飆罵！」——只看得到她伸手指人、新人低頭。</p>
     </div>
   </section>
 
@@ -324,7 +329,7 @@
 <script src="stage.js?v=20261207"></script>
 <script src="forms.js?v=20261206b"></script>
 <script src="site.js?v=20261207"></script>
-<script src="lens.js?v=20261207"></script>
+<script src="lens.js?v=20261207b"></script>
 <script src="quiz.js?v=20261207"></script>
 <script src="transition.js?v=20261129"></script>
 <script>document.write('<script src="../team/members.js?t=' + Date.now() + '"><\/script>');</script>
