@@ -1,6 +1,7 @@
 // 團隊 AR 名片（4 位成員）
-//   手機掃名片背面 → 掃到誰的名片，就在那張名片上立起誰的透明玻璃介紹：頭像、名字、自我介紹、擅長、三個特質、聯絡按鈕
-//   辨識檔 backs/backs.mind：四張背面的「照片區塊」（四張的版型一樣，只有照片每個人都不同，所以只拿照片來認人）
+//   手機掃名片背面 → 認出是誰 → 螢幕中間出現那個人的透明玻璃介紹：頭像、名字、自我介紹、擅長、三個特質、聯絡按鈕
+//   介紹固定在螢幕上（不黏在名片上，所以不會歪、不會跑出螢幕），一隻手指轉、兩隻手指放大
+//   辨識檔 backs/backs.mind：四張背面上的照片（用原始的高解析度照片做，比較好認；四張版型一樣，只有照片不同）
 //   上方四顆圓形按鈕可以切換成員；網址加 ?p=2 會直接打開第 2 位（每個人的名片 QR Code 指向自己的號碼）
 //   ?preview：不用相機，直接在畫面上看（電腦也能看）
 //   全部動作都有緩動：玻璃片一片一片浮上來、特質卡翻面、按鈕按下去會彈一下
@@ -11,8 +12,6 @@ const TEAM = window.TEAM || [];
 const WORK_LINK = '../site/';                  // 「代表作」沒填的人，按了會打開遊戲的宣傳網站
 const CARD_W = 1134, CARD_H = 709;            // 名片背面圖的大小（backs/back1.jpg～back4.jpg）
 const CARD_ASPECT = CARD_H / CARD_W;          // 名片的高 ÷ 寬
-const AR_SCALE = 0.6;                          // 相機模式裡介紹的大小（1 = 跟名片一樣寬；太大就調小）
-const PHOTO = { x: 127, y: 161, w: 284, h: 386 };   // 背面照片在圖上的位置（辨識用的就是這一塊）
 const PX = 640;                                // 每 1 單位（名片寬）畫多少像素，越大字越清楚
 const FONT = '"Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
 
@@ -394,7 +393,7 @@ function buildBar() {
       b.style.backgroundSize = img.height >= img.width ? `${zoom}% auto` : `auto ${zoom}%`;
       b.style.backgroundPosition = `${50 + 50 * (p.photoX || 0)}% ${50 + 50 * (p.photoY || 0)}%`;
     });
-    b.onclick = () => switchTo(i);
+    b.onclick = () => { if (arMode && !locked) lockOn(i); else switchTo(i); };
     const l = document.createElement('label'); l.textContent = p.name;
     chip.append(b, l); bar.appendChild(chip);
   });
@@ -430,7 +429,7 @@ document.getElementById('btnPreview').href = `?preview&p=${current + 1}`;
 // ---------------- 「回到正面」按鈕（像地圖的「回到目前位置」） ----------------
 //   轉了視角、翻了特質卡、不知道怎麼回到一開始的樣子時，右下角會浮出這顆按鈕
 //   按下去：鏡頭慢慢轉回正面、翻過的卡片翻回來、介紹重新一片一片浮上來
-const HOME_POS = new THREE.Vector3(0, -2.55, 1.6);
+const HOME_POS = new THREE.Vector3(0, -2.22, 1.39);       // 一開始的鏡頭位置（越近介紹越大）
 const HOME_TARGET = new THREE.Vector3(0, 0, 0.62);
 let previewCam = null, recenter = null;
 const homeBtn = document.getElementById('home');
@@ -459,39 +458,102 @@ function stepRecenter(t) {
 }
 homeBtn.onclick = goHome;
 
-// ---------------- 預覽模式（不用相機） ----------------
-async function startPreview() {
-  const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
-  document.getElementById('start').classList.add('hidden');
-  document.getElementById('preview-tip').classList.remove('hidden');
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(2, devicePixelRatio));
-  renderer.setSize(innerWidth, innerHeight);
-  document.getElementById('ar').appendChild(renderer.domElement);
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x0b0820);
-  const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.01, 50);
-  camera.up.set(0, 0, 1);
-  camera.position.copy(HOME_POS);              // 手機直拿也看得到整片
-  const controls = new OrbitControls(camera, renderer.domElement);
-  controls.target.copy(HOME_TARGET); controls.enableDamping = true; controls.update();
-  previewCam = { camera, controls };
+// ---------------- 3D 檢視器（預覽模式、掃到名片之後都用這個） ----------------
+//   介紹固定在螢幕中間，不會跟著手晃：一隻手指拖曳＝旋轉，兩隻手指捏開＝放大
+//   掃到名片時：從遠處慢慢飛近（有緩動），背後的相機畫面慢慢變暗
+let viewer = null, viewerOn = false;
+async function openViewer(overCamera) {
+  if (!viewer) {
+    const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: overCamera });
+    renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.domElement.id = 'viewer';
+    document.body.appendChild(renderer.domElement);
+    const scene = new THREE.Scene();
+    if (!overCamera) scene.background = new THREE.Color(0x0b0820);
+    const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.01, 50);
+    camera.up.set(0, 0, 1);
+    camera.position.copy(HOME_POS);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.copy(HOME_TARGET);
+    controls.enableDamping = true;
+    controls.enablePan = false;                     // 不能拖走，只能轉和放大縮小
+    controls.minDistance = 1.2;                     // 放大最多到這麼近
+    controls.maxDistance = 5.5;                     // 縮小最多到這麼遠
+    controls.update();
+    previewCam = { camera, controls };
 
-  previewCard = new THREE.Mesh(new THREE.PlaneGeometry(1, CARD_ASPECT), new THREE.MeshBasicMaterial());
-  scene.add(previewCard);
+    previewCard = new THREE.Mesh(new THREE.PlaneGeometry(1, CARD_ASPECT), new THREE.MeshBasicMaterial());
+    scene.add(previewCard);                         // 桌上那張是這個人的名片背面
+    if (!overCamera) {
+      const table = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.MeshBasicMaterial({ color: 0x14102e }));
+      table.position.z = -0.01; scene.add(table);
+    }
+    scene.add(root);
+
+    addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+    bindTap(renderer, camera);
+    renderer.setAnimationLoop(() => {
+      if (!viewerOn) return;                        // 收起來時不畫，省電
+      const t = now(); stepRecenter(t); controls.update(); update(t); checkDrift(); renderer.render(scene, camera);
+    });
+    viewer = { renderer, camera, controls };
+  }
+  viewerOn = true;
   showPreviewCard(current);
-  const table = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.MeshBasicMaterial({ color: 0x14102e }));
-  table.position.z = -0.01; scene.add(table);
-  scene.add(root);
-
-  addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
-  buildBar();
-  bindTap(renderer, camera);
   build(current);
-  renderer.setAnimationLoop(() => { const t = now(); stepRecenter(t); controls.update(); update(t); checkDrift(); renderer.render(scene, camera); });
+  // 從遠一點的地方飛近（用「回到正面」同一套緩動）
+  viewer.controls.target.copy(HOME_TARGET);
+  recenter = { start: now(), pos: HOME_POS.clone().multiplyScalar(1.9), target: HOME_TARGET.clone() };
+  viewer.camera.position.copy(recenter.pos);
+  requestAnimationFrame(() => viewer.renderer.domElement.classList.add('on'));
+  document.getElementById('preview-tip').classList.remove('hidden');
+}
+function closeViewer() {
+  if (!viewer) return;
+  viewer.renderer.domElement.classList.remove('on');
+  document.getElementById('preview-tip').classList.add('hidden');
+  homeBtn.classList.remove('show');
+  setTimeout(() => { if (!viewer.renderer.domElement.classList.contains('on')) viewerOn = false; }, 450);
 }
 
-// ---------------- AR 模式（相機＋辨識名片） ----------------
+// ---------------- 預覽模式（不用相機） ----------------
+async function startPreview() {
+  document.getElementById('start').classList.add('hidden');
+  buildBar();
+  await openViewer(false);
+}
+
+// ---------------- AR 模式（相機只用來「認人」） ----------------
+//   掃到誰的名片背面 → 相機停在那一刻、畫面變暗 → 那個人的介紹出現在螢幕中間，可以轉、可以放大
+//   按「再掃一張」→ 介紹淡出，回到相機繼續掃
+let arMode = false, locked = false, mindarRef = null;
+const dim = document.getElementById('dim');
+const rescan = document.getElementById('rescan');
+const scanEl = document.getElementById('scan');
+
+function lockOn(i) {
+  if (locked) return;
+  locked = true;
+  if (mindarRef) mindarRef.controller.stopProcessVideo();   // 停止辨識（相機畫面繼續），介紹就不會一直重來
+  current = i; setActiveChip(i);
+  history.replaceState(null, '', `?p=${i + 1}`);
+  scanEl.classList.add('hidden');
+  dim.classList.add('on');
+  rescan.classList.add('show');
+  openViewer(true);
+}
+function unlock() {
+  locked = false;
+  closeViewer();
+  dim.classList.remove('on');
+  rescan.classList.remove('show');
+  scanEl.classList.remove('hidden');
+  if (mindarRef) mindarRef.controller.processVideo(mindarRef.video);   // 重新開始辨識
+}
+rescan.onclick = unlock;
+
 async function startAR() {
   const btn = document.getElementById('btnCamera');
   btn.disabled = true; btn.textContent = '啟動相機中…';
@@ -499,40 +561,16 @@ async function startAR() {
     const { MindARThree } = await import('../vendor/mindar/mindar-image-three.prod.js');
     const mindar = new MindARThree({
       container: document.getElementById('ar'),
-      imageTargetSrc: 'backs/backs.mind',             // 四張名片背面（第 1～4 個 = 1～4 號成員）
+      imageTargetSrc: 'backs/backs.mind',             // 四張名片背面的照片（第 1～4 個 = 1～4 號成員）
       uiLoading: 'no', uiScanning: 'no', uiError: 'no',
-      filterMinCF: 0.0001, filterBeta: 0.001,
+      warmupTolerance: 2,                             // 連續認到 2 次就算數（比較快對到）
     });
-    const { renderer, scene, camera } = mindar;
-    const scan = document.getElementById('scan');
-    let lostTimer = null, visible = false, showing = -1;
-    root.scale.setScalar(AR_SCALE);                   // 相機畫面裡縮小一點，整片介紹才放得進螢幕
-    TEAM.forEach((p, i) => {
-      const anchor = mindar.addAnchor(i);
-      // 辨識的是照片那一塊（寬 = 1）：把座標換回整張名片（寬 = 1、中心在名片中間）
-      const holder = new THREE.Group();
-      holder.scale.setScalar(CARD_W / PHOTO.w);
-      holder.position.set((CARD_W / 2 - (PHOTO.x + PHOTO.w / 2)) / PHOTO.w, ((PHOTO.y + PHOTO.h / 2) - CARD_H / 2) / PHOTO.w, 0);
-      anchor.group.add(holder);
-      anchor.onTargetFound = () => {
-        clearTimeout(lostTimer);
-        scan.classList.add('hidden');
-        bar.classList.add('tucked');                                    // 頭像列收起來，不蓋到介紹
-        if (showing !== i) { holder.add(root); showing = i; }          // 介紹跟著這張名片走
-        if (!visible || current !== i) {                                // 對到名片：這個人的介紹一片一片浮上來
-          visible = true;
-          if (current !== i) { current = i; setActiveChip(i); history.replaceState(null, '', `?p=${i + 1}`); }
-          build(i);
-        }
-      };
-      anchor.onTargetLost = () => { lostTimer = setTimeout(() => { scan.classList.remove('hidden'); bar.classList.remove('tucked'); visible = false; }, 600); };
-    });
+    TEAM.forEach((p, i) => { mindar.addAnchor(i).onTargetFound = () => lockOn(i); });
     await mindar.start();
+    mindarRef = mindar; arMode = true;
     document.getElementById('start').classList.add('hidden');
-    scan.classList.remove('hidden');
-    buildBar();
-    bindTap(renderer, camera);
-    renderer.setAnimationLoop(() => { update(now()); checkDrift(); renderer.render(scene, camera); });
+    scanEl.classList.remove('hidden');
+    buildBar();                                       // 掃不到時，也可以直接點上面的頭像看介紹
   } catch (e) {
     console.error(e);
     btn.disabled = false; btn.textContent = '開啟相機，掃描名片';

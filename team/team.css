@@ -16,6 +16,21 @@
   transition: opacity .3s cubic-bezier(.2, .8, .2, 1), transform .3s cubic-bezier(.2, .8, .2, 1);
 }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
-/* AR：對到名片時，上方頭像列往上收起來，不跟浮出來的介紹疊在一起；沒對到時再滑下來 */
-#bar { transition: transform .45s cubic-bezier(.22,.8,.25,1), opacity .45s cubic-bezier(.22,.8,.25,1); }
-#bar.tucked { transform: translateY(-140%); opacity: 0; pointer-events: none; }
+/* 掃到名片後：相機畫面慢慢變暗，介紹（3D 檢視器）淡入在最上面 */
+#dim { position: fixed; inset: 0; z-index: 12; background: rgba(11, 8, 32, .82); opacity: 0; pointer-events: none; transition: opacity .5s cubic-bezier(.22,.8,.25,1); }
+#dim.on { opacity: 1; }
+#viewer { position: fixed; inset: 0; z-index: 14; opacity: 0; pointer-events: none; transition: opacity .45s cubic-bezier(.22,.8,.25,1); touch-action: none; }
+#viewer.on { opacity: 1; pointer-events: auto; }
+/* 再掃一張：左下角（右下角是「回到正面」），平常藏著，掃到名片後從下面浮上來 */
+#rescan {
+  position: fixed; z-index: 22;
+  left: max(16px, env(safe-area-inset-left));
+  bottom: max(64px, calc(env(safe-area-inset-bottom) + 56px));
+  border: 0; border-radius: 999px; padding: 11px 18px; font: inherit; font-size: 15px; font-weight: 700;
+  background: rgba(255, 255, 255, .92); color: #1b1830; box-shadow: 0 6px 16px rgba(0,0,0,.35);
+  opacity: 0; transform: translateY(16px); pointer-events: none;
+  transition: opacity .35s cubic-bezier(.22,.8,.25,1), transform .35s cubic-bezier(.22,.8,.25,1);
+}
+#rescan.show { opacity: 1; transform: none; pointer-events: auto; }
+#rescan:active { transform: scale(.94); }
+#preview-tip { white-space: nowrap; }

@@ -42,9 +42,9 @@
 
 ## 團隊 AR 名片（掃名片背面）
 - 網址：https://cqh8959-lab.github.io/red-button-ar/team/（QR Code：`team/qr_team.png`，印在名片正面右下角）
-- 掃到誰的名片背面，就浮出誰的介紹。四張背面圖在 `team/backs/back1.jpg`～`back4.jpg`（1～4 號成員的順序跟 `team/members.js` 一樣）。
-- 辨識檔 `team/backs/backs.mind` 只用每張背面的「照片那一塊」（四張的版型一樣，整張拿來認會認錯人）。
-- 換了背面的照片或排版，要重新產生辨識檔：
-  1. 把四張背面的照片區塊各裁成一張圖（順序 1～4 號）。
-  2. 到 MindAR 的編譯工具（https://hiukim.github.io/mind-ar-js-doc/tools/compile），四張一起上傳 → Start → Download，取代 `team/backs/backs.mind`。
-  3. 照片在背面圖上的位置如果變了，改 `team/team.js` 最上面的 `PHOTO`。
+- 相機只用來「認人」：掃到誰的名片背面，畫面變暗，那個人的介紹出現在螢幕中間（不黏在名片上，所以不會歪、不會跑出螢幕）。
+  一隻手指拖曳＝旋轉，兩隻手指＝放大縮小；「再掃一張」回到相機；掃不到時也可以直接點上面的頭像。
+- 辨識檔 `team/backs/backs.mind`：四張背面上的照片，用 `team/member1～4` 原始的高解析度照片裁出同一塊來做（照片越清楚越好認）。順序 1～4 號跟 `team/members.js` 一樣。
+- 換了背面的照片，要重新產生辨識檔：把四張照片（順序 1～4 號）上傳到 MindAR 的編譯工具
+  （https://hiukim.github.io/mind-ar-js-doc/tools/compile）→ Start → Download，取代 `team/backs/backs.mind`。
+- 介紹一開始的大小：`team/team.js` 的 `HOME_POS`（數字越小，鏡頭越近、介紹越大）。

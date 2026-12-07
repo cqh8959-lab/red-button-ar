@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0b0820">
 <title>團隊 AR 名片</title>
 <link rel="stylesheet" href="../style.css?v=20261130">
-<link rel="stylesheet" href="team.css?v=20261207">
+<link rel="stylesheet" href="team.css?v=20261207b">
 <script type="importmap">
 { "imports": {
     "three": "../vendor/three/three.module.js",
@@ -40,7 +40,11 @@
     <p>把鏡頭對準名片背面（有照片的那一面）</p>
   </div>
 
-  <div id="preview-tip" class="hidden">點特質卡翻面・拖曳轉動</div>
+  <!-- 掃到名片後：相機畫面變暗（介紹在上面） -->
+  <div id="dim"></div>
+  <button id="rescan" type="button">再掃一張</button>
+
+  <div id="preview-tip" class="hidden">拖曳旋轉・兩指放大</div>
   <div id="toast" class="hidden"></div>
 
   <!-- 回到正面（轉了視角或翻了卡片之後才出現） -->
