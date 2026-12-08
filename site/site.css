@@ -195,7 +195,7 @@ p { margin: 0 0 14px; }
 .opt.wrong { background: #f8d6d8; border-color: var(--red); animation: shake .45s var(--ease); }
 .opt.wrong .letter { background: var(--red); }
 .opt:disabled { cursor: default; }
-@keyframes shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-8px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(2px); } }
+@keyframes shake { 0%,100% { transform: none; } 40% { transform: scale(.97); } 70% { transform: scale(1.01); } }   /* 選完：輕輕縮放一下（不左右搖） */
 .quiz-explain { max-height: 0; overflow: hidden; opacity: 0; transition: max-height .5s var(--ease), opacity .4s var(--ease); }
 .quiz-explain.show { max-height: 300px; opacity: 1; }
 .quiz-explain b { display: block; margin-bottom: 4px; }
@@ -481,15 +481,38 @@ footer { text-align: center; padding: 32px 16px; color: var(--muted); font-size:
   #people .person .portrait { height: min(340px, calc(100svh - 380px)); min-height: 220px; }
 }
 
-/* 測驗：桌機左邊放標題、說明、四個角色；右邊放題目，整區一個畫面看完、置中 */
+/* 測驗：桌機左邊放標題、說明、四個角色；右邊是固定大小的面板，題目和角色介紹在同一個位置互相淡入淡出
+   → 選角色、答題、看結果，整區都留在同一個畫面 */
+.who-back { margin-top: 14px; }
 @media (min-width: 900px) {
-  #quiz { scroll-margin-top: 64px; min-height: calc(100svh - 64px); display: flex; flex-direction: column; justify-content: center; padding-top: 40px; padding-bottom: 40px; }   /* 從選單跳過來：整區剛好一個畫面高、內容上下置中 */
+  #quiz { --qh: clamp(480px, calc(100svh - 64px - 64px), 620px);   /* 右欄面板高度：一個畫面扣掉選單和上下留白 */
+    scroll-margin-top: 64px; min-height: calc(100svh - 64px); display: flex; flex-direction: column; justify-content: center; padding-top: 32px; padding-bottom: 32px; }
   #quiz .quiz-wrap { width: 100%; max-width: 1200px; }
   .quiz-layout { display: flex; gap: 56px; align-items: center; }
   .quiz-side { flex: 1 1 0; min-width: 0; }
-  .quiz-layout > .quiz { flex: 0 0 min(560px, 46%); align-self: center; }
   #quiz h2 { font-size: clamp(28px, 2.8vw, 40px); }
   #quiz .who { gap: 6px; }
-  #quiz .who img { height: min(120px, calc(100svh - 620px)); min-height: 84px; }
+  #quiz .who img { height: min(130px, calc(100svh - 600px)); min-height: 84px; }
+
+  .quiz-stack { flex: 0 0 min(560px, 46%); display: grid; height: var(--qh); }
+  .quiz-stack > * { grid-area: 1 / 1; min-height: 0; }
+  .quiz-stack > .quiz { height: 100%; overflow: auto; display: flex; flex-direction: column; transition: opacity .35s var(--ease), transform .35s var(--ease); }
+  .quiz-stack.who-on > .quiz { opacity: 0; transform: scale(.97); pointer-events: none; }
+  /* 角色介紹：蓋在題目同一個位置，關著時看不見也點不到 */
+  .quiz-stack > .who-detail { display: block; z-index: 2; margin: 0 !important; opacity: 0; transform: scale(.97); pointer-events: none; transition: opacity .35s var(--ease), transform .35s var(--ease); }
+  .quiz-stack.who-on > .who-detail { opacity: 1; transform: none; pointer-events: auto; transition-delay: .08s; }
+  .quiz-stack .who-detail-inner { height: 100%; }
+  .quiz-stack .who-card { height: 100%; overflow: auto; padding: 22px 24px; display: flex; flex-direction: column; }
+  .quiz-stack .who-card p { line-height: 1.65; font-size: 15px; }
+  .quiz-stack .who-card .who-back { margin-top: auto; align-self: flex-start; }
+  .quiz-stack .who-card .who-note { margin-bottom: 12px; }
+  .quiz-stack .who-card .who-mine { align-self: flex-start; }
+
   #quiz .quiz-card h3 { font-size: clamp(18px, 1.6vw, 22px); }
+  /* 結果：Q 版縮小一點，整張結果放得進面板 */
+  .quiz-result.show { margin: auto 0; }
+  #quiz .q-chibi { height: min(180px, calc(var(--qh) - 400px)); min-height: 110px; }
+  #quiz .quiz-result h3 { font-size: clamp(24px, 2.4vw, 32px); margin: 4px 0; }
+  #quiz .q-mbti { font-size: 14px; }
+  #quiz #qAdvice { margin: 0 0 6px; line-height: 1.6; }
 }

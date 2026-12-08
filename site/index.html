@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=20261208e">
+<link rel="stylesheet" href="site.css?v=20261208f">
 </head>
 <body>
 
@@ -200,6 +200,9 @@
         <button class="who-btn" data-who="沈崇德" role="tab" aria-selected="false"><img src="img/chibi_boss.png" alt="" draggable="false"><span>沈崇德</span></button>
       </div>
       <p class="who-hint reveal">點角色，看看他們是什麼樣的人</p>
+      </div>
+      <!-- 右欄：題目和角色介紹疊在同一個位置；點角色 → 題目淡出、角色介紹淡入（電腦版）；手機版照舊上下排 -->
+      <div class="quiz-stack">
       <!-- 點了角色：下面慢慢展開這個角色的介紹（換角色時內容淡出再淡入） -->
       <div class="who-detail" id="whoDetail" aria-live="polite">
         <div class="who-detail-inner">
@@ -213,9 +216,9 @@
             <p class="who-when"><b>看到爆料時，你通常會：</b><span id="whoWhen"></span></p>
             <p class="who-tip"><b>給你的小提醒：</b><span id="whoTip"></span></p>
             <p class="who-note">MBTI 是依照角色個性做的好玩猜測，不是心理測驗的結果。</p>
+            <button class="pill who-back" id="whoBack" type="button">回到測驗</button>
           </div>
         </div>
-      </div>
       </div>
       <div class="quiz reveal" id="quizBox">
         <div class="quiz-top"><span id="qIndex">第 1 題 / 8</span><div class="quiz-progress"><i id="qBar"></i></div></div>
@@ -235,6 +238,7 @@
           <button class="pill" id="qRetry">再玩一次</button>
           <p class="q-more"><a href="#check">想查證消息？看看下面的查證工具箱</a></p>
         </div>
+      </div>
       </div>
       </div>
     </div>
@@ -338,7 +342,7 @@
 <script src="forms.js?v=20261206b"></script>
 <script src="site.js?v=20261208"></script>
 <script src="lens.js?v=20261208"></script>
-<script src="quiz.js?v=20261207"></script>
+<script src="quiz.js?v=20261208"></script>
 <script src="transition.js?v=20261208"></script>
 <script>document.write('<script src="../team/members.js?t=' + Date.now() + '"><\/script>');</script>
 <script src="team.js?v=20261202"></script>

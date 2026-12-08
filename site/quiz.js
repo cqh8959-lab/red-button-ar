@@ -108,12 +108,13 @@
     var c = CHARS[type.name];
     document.getElementById('qMbti').textContent = 'MBTI 猜測：' + c.mbti + '（' + c.mbtiName + '）・' + c.tags.join('、');
     myType = type.name;
-    showWho(type.name);                                   // 上面的角色介紹也打開你的結果
+    if (wide()) markWho(type.name);                       // 電腦版：結果留在右邊，只把你的角色框起來；想看介紹再點
+    else showWho(type.name);                              // 手機版：上面的角色介紹也打開你的結果
     result.classList.add('show');
     idx.textContent = '完成';
   }
   document.getElementById('qRetry').addEventListener('click', function () {
-    i = 0; score = 0; result.classList.remove('show'); card.style.display = ''; render();
+    i = 0; score = 0; myType = null; closeWho(); markWho(null); result.classList.remove('show'); card.style.display = ''; render();
   });
   render();
 
@@ -139,6 +140,16 @@
   };
   var myType = null, whoOpen = null;
   var detail = document.getElementById('whoDetail'), whoCard = document.getElementById('whoCard');
+  var stack = document.querySelector('.quiz-stack');
+  function wide() { return window.matchMedia('(min-width: 900px)').matches; }
+  function markWho(name) {
+    document.querySelectorAll('.who-btn').forEach(function (b) {
+      var on = b.dataset.who === name;
+      b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+  }
+  // 電腦版：右欄同一個位置，題目 ↔ 角色介紹互相淡入淡出（stack 加上 who-on）
+  function syncStack() { if (stack) stack.classList.toggle('who-on', !!whoOpen); }
   function fill(name) {
     var c = CHARS[name];
     document.getElementById('whoName').textContent = name;
@@ -156,17 +167,30 @@
       var on = b.dataset.who === name;
       b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
-    if (whoOpen === name) { detail.classList.remove('open'); whoOpen = null; return; }   // 再點一次同一個：收起來
+    if (whoOpen === name) { detail.classList.remove('open'); whoOpen = null; syncStack(); return; }   // 再點一次同一個：收起來
     if (!whoOpen) { fill(name); detail.classList.add('open'); }
     else {                                                   // 換角色：先淡出 → 換內容 → 淡入
       whoCard.classList.add('swap');
       setTimeout(function () { fill(name); whoCard.classList.remove('swap'); }, 220);
     }
     whoOpen = name;
+    syncStack();
   }
+  function closeWho() {
+    if (!whoOpen) return;
+    detail.classList.remove('open'); whoOpen = null; syncStack();
+    markWho(myType);                                       // 測完的話，你的角色繼續框著
+  }
+  document.getElementById('whoBack').addEventListener('click', closeWho);
+  // 結果裡的「看完整的角色介紹」：電腦版直接在右欄換成角色介紹，不用捲畫面
+  document.getElementById('qSee').addEventListener('click', function (e) {
+    if (!wide() || !myType) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (whoOpen !== myType) showWho(myType);
+  });
   document.querySelectorAll('.who-btn').forEach(function (b) {
     b.addEventListener('click', function () {
-      if (whoOpen === b.dataset.who) { b.classList.remove('on'); b.setAttribute('aria-selected', 'false'); }
+      if (whoOpen === b.dataset.who) { closeWho(); return; }
       showWho(b.dataset.who);
     });
   });
