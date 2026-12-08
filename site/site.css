@@ -460,10 +460,10 @@ footer { text-align: center; padding: 32px 16px; color: var(--muted); font-size:
 .lens-side .lens-cards { order: -1; }
 @media (min-width: 900px) {
   #lens { padding-top: 40px; padding-bottom: 40px; }
-  #lens .wrap { max-width: 1560px; }
+  #lens .wrap { width: fit-content; max-width: 100%; }   /* 整區（標題＋照片＋右欄）照內容寬度，置中在畫面上 */
   #lens h2 { margin-bottom: 8px; }
   #lens .muted { margin: 0 0 16px; }
-  .lens-layout { flex-direction: row; gap: 36px; align-items: center; }
+  .lens-layout { flex-direction: row; gap: 64px; align-items: center; }
   .lens-side { display: flex; flex-direction: column; gap: 18px; flex: 0 0 340px; }
   .lens-side .lens-cards { order: 0; margin: 0; justify-content: space-between; flex-wrap: nowrap; }
   .lens-side .lc { width: calc((100% - 24px) / 3); }
@@ -471,6 +471,6 @@ footer { text-align: center; padding: 32px 16px; color: var(--muted); font-size:
   .lens-side .lens-full-label { width: 100%; }
   .lens-side .lens-caption { margin: 0; text-align: left; white-space: normal !important; font-size: 17px !important; line-height: 1.7; min-height: 5.1em; }
   /* 照片：高度＝整個畫面扣掉上方選單和標題，寬度跟著 16:9；放不下就以欄寬為準（不變形） */
-  .lens-stage { --lens-reserve: 330px; margin: 0; flex: 0 0 auto; min-width: 0; max-width: none; width: min(calc(100% - 376px), calc((100svh - var(--lens-reserve)) * 16 / 9)); }
-  .lens-stage.both { max-width: none; width: min(calc(100% - 376px), calc((100svh - var(--lens-reserve)) * 32 / 9)); }
+  .lens-stage { --lens-reserve: 330px; margin: 0; flex: 0 0 auto; min-width: 0; max-width: none; width: min(calc(100vw - 460px), 1180px, calc((100svh - var(--lens-reserve)) * 16 / 9)); }
+  .lens-stage.both { max-width: none; width: min(calc(100vw - 460px), 1180px, calc((100svh - var(--lens-reserve)) * 32 / 9)); }
 }
