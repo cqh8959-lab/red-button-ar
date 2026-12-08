@@ -474,3 +474,9 @@ footer { text-align: center; padding: 32px 16px; color: var(--muted); font-size:
   .lens-stage { --lens-reserve: 330px; margin: 0; flex: 0 0 auto; min-width: 0; max-width: none; width: min(calc(100vw - 460px), 1180px, calc((100svh - var(--lens-reserve)) * 16 / 9)); }
   .lens-stage.both { max-width: none; width: min(calc(100vw - 460px), 1180px, calc((100svh - var(--lens-reserve)) * 32 / 9)); }
 }
+
+/* 角色：從選單跳過來時，標題貼在選單下方，整區（標題＋三張卡）一個畫面看完 */
+@media (min-width: 900px) {
+  #people { scroll-margin-top: -8px; }   /* 64px 選單 − 72px（band 上方留白 96 只露 24） */
+  #people .person .portrait { height: min(340px, calc(100svh - 380px)); min-height: 220px; }
+}
