@@ -453,3 +453,24 @@ footer { text-align: center; padding: 32px 16px; color: var(--muted); font-size:
 @media (max-width: 520px) {
   .lens-stage.both { max-width: calc((100svh - var(--lens-reserve, 390px)) * 16 / 18); }
 }
+
+/* ===== 濾鏡明信片：照片在左（放大）、選明信片／鏡片／看完整畫面／說明在右，一個畫面看完 ===== */
+.lens-layout { display: flex; flex-direction: column; }
+.lens-side { display: contents; }                 /* 手機：照原本的上下順序 */
+.lens-side .lens-cards { order: -1; }
+@media (min-width: 900px) {
+  #lens { padding-top: 40px; padding-bottom: 40px; }
+  #lens .wrap { max-width: 1560px; }
+  #lens h2 { margin-bottom: 8px; }
+  #lens .muted { margin: 0 0 16px; }
+  .lens-layout { flex-direction: row; gap: 36px; align-items: center; }
+  .lens-side { display: flex; flex-direction: column; gap: 18px; flex: 0 0 340px; }
+  .lens-side .lens-cards { order: 0; margin: 0; justify-content: space-between; flex-wrap: nowrap; }
+  .lens-side .lc { width: calc((100% - 24px) / 3); }
+  .lens-side .lens-pick, .lens-side .lens-full { margin: 0; justify-content: flex-start; }
+  .lens-side .lens-full-label { width: 100%; }
+  .lens-side .lens-caption { margin: 0; text-align: left; white-space: normal !important; font-size: 17px !important; line-height: 1.7; min-height: 5.1em; }
+  /* 照片：高度＝整個畫面扣掉上方選單和標題，寬度跟著 16:9；放不下就以欄寬為準（不變形） */
+  .lens-stage { --lens-reserve: 330px; margin: 0; flex: 0 0 auto; min-width: 0; max-width: none; width: min(calc(100% - 376px), calc((100svh - var(--lens-reserve)) * 16 / 9)); }
+  .lens-stage.both { max-width: none; width: min(calc(100% - 376px), calc((100svh - var(--lens-reserve)) * 32 / 9)); }
+}
