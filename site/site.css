@@ -516,3 +516,14 @@ footer { text-align: center; padding: 32px 16px; color: var(--muted); font-size:
   #quiz .q-mbti { font-size: 14px; }
   #quiz #qAdvice { margin: 0 0 6px; line-height: 1.6; }
 }
+
+/* 問卷與建議：從選單跳過來，整區（兩份問卷＋評論區）剛好一個畫面、上下置中 */
+@media (min-width: 900px) {
+  #survey { scroll-margin-top: 64px; min-height: calc(100svh - 64px); display: flex; flex-direction: column; justify-content: center; padding-top: 24px; padding-bottom: 24px; }
+  #survey .wrap { width: 100%; }
+  #survey h2 { margin-bottom: 8px; }
+  #survey .muted { margin-top: 0; }
+  #survey .feedback { margin-top: 28px; padding: 22px 24px; gap: 12px; }
+  #survey .feedback-head h3 { margin-top: 0; }
+  #survey .feedback-empty { padding: 26px 20px; }
+}
