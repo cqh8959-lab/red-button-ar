@@ -429,8 +429,13 @@ document.getElementById('btnPreview').href = `?preview&p=${current + 1}`;
 // ---------------- 「回到正面」按鈕（像地圖的「回到目前位置」） ----------------
 //   轉了視角、翻了特質卡、不知道怎麼回到一開始的樣子時，右下角會浮出這顆按鈕
 //   按下去：鏡頭慢慢轉回正面、翻過的卡片翻回來、介紹重新一片一片浮上來
-const HOME_POS = new THREE.Vector3(0, -2.22, 1.39);       // 一開始的鏡頭位置（越近介紹越大）
 const HOME_TARGET = new THREE.Vector3(0, 0, 0.62);
+const HOME_POS = new THREE.Vector3();                     // 一開始的鏡頭位置（越近介紹越大）
+function fitHome() {                                      // 電腦螢幕：靠近一點讓名片大；手機直立：退後一點，名片左右不會被切掉
+  const far = innerWidth / innerHeight >= 0.8 ? 1.1 : 1.32;
+  HOME_POS.set(0, -1.76 * far, 0.61 * far).add(HOME_TARGET);
+}
+fitHome();
 let previewCam = null, recenter = null;
 const homeBtn = document.getElementById('home');
 
@@ -492,7 +497,7 @@ async function openViewer(overCamera) {
     }
     scene.add(root);
 
-    addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+    addEventListener('resize', () => { fitHome(); renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
     bindTap(renderer, camera);
     renderer.setAnimationLoop(() => {
       if (!viewerOn) return;                        // 收起來時不畫，省電

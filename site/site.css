@@ -439,3 +439,17 @@ footer { text-align: center; padding: 32px 16px; color: var(--muted); font-size:
 .lc.on { border-color: rgba(255,255,255,.75); background: rgba(255,255,255,.1); }
 .lc.on img { opacity: 1; }
 @media (max-width: 520px) { .lc { width: calc((100% - 24px) / 3); font-size: 12px; } }
+
+/* 濾鏡明信片：明信片＋下面的按鈕、說明要在同一個畫面看得到（不用往下滑）
+   明信片的寬度照「畫面高度」算：扣掉上面的選卡、下面兩排按鈕和說明的高度 */
+.lens-stage { width: 100%; max-width: calc((100svh - var(--lens-reserve, 390px)) * 16 / 9); min-width: min(100%, 300px); margin-left: auto; margin-right: auto; }
+.lens-stage.both { max-width: calc((100svh - var(--lens-reserve, 390px)) * 32 / 9); }
+.lens-cards { margin: 4px 0 10px; }
+.lc { width: 120px; padding: 4px 4px 6px; gap: 4px; font-size: 13px; }
+.lens-pick { margin-top: 12px; }
+.lens-full { margin-top: 8px; }
+.lens-caption { margin-top: 10px; }
+.draft-title { min-height: 1.4em; }
+@media (max-width: 520px) {
+  .lens-stage.both { max-width: calc((100svh - var(--lens-reserve, 390px)) * 16 / 18); }
+}

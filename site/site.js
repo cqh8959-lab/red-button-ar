@@ -1,3 +1,20 @@
+// 字不要換行：放不下就把字慢慢縮小（最小 minPx），永遠一行
+window.fitOneLine = function (el, text, minPx) {
+  if (!el) return;
+  if (text != null) el.dataset.fitText = text;
+  var full = el.dataset.fitText != null ? el.dataset.fitText : el.textContent;
+  var shown = el.textContent;
+  el.style.whiteSpace = 'nowrap';
+  el.style.fontSize = '';
+  var size = parseFloat(getComputedStyle(el).fontSize), min = minPx || 11;
+  el.textContent = full;                                   // 用整句量（打字機還沒打完也先算好大小）
+  while (el.scrollWidth > el.clientWidth + 1 && size > min) { size -= 0.5; el.style.fontSize = size + 'px'; }
+  el.textContent = shown;
+};
+window.addEventListener('resize', function () {
+  document.querySelectorAll('[data-fit-text]').forEach(function (el) { window.fitOneLine(el); });
+});
+
 // 整頁的小互動：捲動出現、編輯台換標題、便條紙翻面、角色卡跟著滑鼠傾斜＋點了說話、波浪分隔線
 (function () {
   function ease(t) { return 1 - Math.pow(1 - t, 3); }
@@ -50,11 +67,12 @@
 
   // ---------- 編輯台：換標題，流量和良心跟著變 ----------
   var title = document.getElementById('draftTitle');
+  window.fitOneLine(title, title.textContent, 14);
   document.querySelectorAll('.choice').forEach(function (btn) {
     btn.addEventListener('click', function () {
       document.querySelectorAll('.choice').forEach(function (b) { var on = b === btn; b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); });
       title.classList.add('swap');
-      setTimeout(function () { title.textContent = btn.dataset.t; title.classList.remove('swap'); }, 250);
+      setTimeout(function () { title.textContent = btn.dataset.t; window.fitOneLine(title, btn.dataset.t, 14); title.classList.remove('swap'); }, 250);
       document.getElementById('gTraffic').style.width = btn.dataset.v + '%';
       document.getElementById('gConscience').style.width = btn.dataset.c + '%';
     });
@@ -87,6 +105,7 @@
       var bubble = card.querySelector('.bubble'), text = card.dataset.say, i = 0;
       if (typing) clearInterval(typing);
       bubble.textContent = '';
+      window.fitOneLine(bubble, text, 10);                 // 一句話一行：放不下就縮小字
       card.classList.add('talk');
       typing = setInterval(function () {
         bubble.textContent = text.slice(0, ++i);

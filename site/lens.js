@@ -30,6 +30,7 @@
         both: '同一個瞬間，兩個相反的頭條：紅色說她擺大牌，藍色看見她受了傷、前輩在關心她。' } }
   ];
   var card = 0, base = stage.querySelector('.lens-base');
+  if (window.fitOneLine) window.fitOneLine(caption, caption.textContent, 10);
   function captionText(key) { return CARDS[card].captions[key]; }
   var target = { x: 0.5, y: 0.5 }, cur = { x: 0.5, y: 0.5 }, dragging = false, touched = false;
   var lens = 'red', full = null;              // full：null＝拖鏡片、'red'／'blue'＝整張、'both'＝兩張一起
@@ -77,7 +78,7 @@
 
   function setCaption(key) {
     caption.style.opacity = '0';
-    setTimeout(function () { caption.textContent = captionText(key); caption.style.opacity = '1'; }, 300);
+    setTimeout(function () { caption.textContent = captionText(key); if (window.fitOneLine) window.fitOneLine(caption, caption.textContent, 10); caption.style.opacity = '1'; }, 300);
   }
   function showLens(which) {
     red.style.opacity = which === 'red' ? '1' : '0';
