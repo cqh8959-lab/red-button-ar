@@ -480,3 +480,16 @@ footer { text-align: center; padding: 32px 16px; color: var(--muted); font-size:
   #people { scroll-margin-top: -8px; }   /* 64px 選單 − 72px（band 上方留白 96 只露 24） */
   #people .person .portrait { height: min(340px, calc(100svh - 380px)); min-height: 220px; }
 }
+
+/* 測驗：桌機左邊放標題、說明、四個角色；右邊放題目，整區一個畫面看完、置中 */
+@media (min-width: 900px) {
+  #quiz { scroll-margin-top: 64px; min-height: calc(100svh - 64px); display: flex; flex-direction: column; justify-content: center; padding-top: 40px; padding-bottom: 40px; }   /* 從選單跳過來：整區剛好一個畫面高、內容上下置中 */
+  #quiz .quiz-wrap { width: 100%; max-width: 1200px; }
+  .quiz-layout { display: flex; gap: 56px; align-items: center; }
+  .quiz-side { flex: 1 1 0; min-width: 0; }
+  .quiz-layout > .quiz { flex: 0 0 min(560px, 46%); align-self: center; }
+  #quiz h2 { font-size: clamp(28px, 2.8vw, 40px); }
+  #quiz .who { gap: 6px; }
+  #quiz .who img { height: min(120px, calc(100svh - 620px)); min-height: 84px; }
+  #quiz .quiz-card h3 { font-size: clamp(18px, 1.6vw, 22px); }
+}
