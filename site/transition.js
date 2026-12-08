@@ -75,7 +75,7 @@
       if (!target) return;
       e.preventDefault();
       window.flowTransition(function () {
-        var y = id === '#top' ? 0 : target.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(target).scrollMarginTop) || 60);   // 留位置給釘在上面的選單（每一區可以在 CSS 用 scroll-margin-top 自己調）
+        var y = id === '#top' ? 0 : target.getBoundingClientRect().top + window.scrollY - (function (m) { return isNaN(m) ? 60 : m; })(parseFloat(getComputedStyle(target).scrollMarginTop));   // 留位置給釘在上面的選單（每一區可以在 CSS 用 scroll-margin-top 自己調）
         window.scrollTo({ top: y, behavior: 'instant' });
         if (history.replaceState) history.replaceState(null, '', id);
       });

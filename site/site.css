@@ -527,3 +527,15 @@ footer { text-align: center; padding: 32px 16px; color: var(--muted); font-size:
   #survey .feedback-head h3 { margin-top: 0; }
   #survey .feedback-empty { padding: 26px 20px; }
 }
+
+/* 製作團隊：從選單跳過來，標題＋四張名片剛好一個畫面、上下置中 */
+@media (min-width: 900px) {
+  #team { scroll-margin-top: 64px; min-height: calc(100svh - 64px); display: flex; flex-direction: column; justify-content: center; padding-top: 24px; padding-bottom: 24px; }
+  #team .wrap { width: 100%; }
+  #team h2 { margin-bottom: 8px; }
+  #team .muted { margin-top: 0; }
+  #team .team-grid { margin-top: 16px; }
+}
+
+/* 發布台：本身就是一整個畫面高的舞台 → 從選單跳過來時捲到最上面，下面的紅色字條才不會被切掉 */
+#press { scroll-margin-top: 0; }
