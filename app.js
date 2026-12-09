@@ -257,6 +257,7 @@ function playIntro(index = current) {
 function openPortal() {
   mode = 'portal'; portalTarget = 1; portalLevel = Math.min(portalLevel, 0.02); setActiveChip('portal');
   if (window.__setCardVisible) window.__setCardVisible(false);
+  const v = portalView(); flyTo(v.pos, v.target);          // 鏡頭慢慢轉到正對窗戶的視角
 }
 function closePortal() {
   portalTarget = 0;
@@ -280,13 +281,13 @@ function drifted() {
 function checkDrift() { if (homeBtn) homeBtn.classList.toggle('show', !recenter && drifted()); }
 function goHome() {
   switchTo(current);                                                   // 窗戶開著就關上；角色重新投影一次
-  if (previewCam) recenter = { start: now(), pos: previewCam.camera.position.clone(), target: previewCam.controls.target.clone() };
+  flyTo(homePos, homeTarget);
 }
 function stepRecenter(t) {
   if (!recenter || !previewCam) return;
   const k = clamp01((t - recenter.start) / 0.7), e = easeInOut(k);
-  previewCam.camera.position.lerpVectors(recenter.pos, homePos, e);
-  previewCam.controls.target.lerpVectors(recenter.target, homeTarget, e);
+  previewCam.camera.position.lerpVectors(recenter.pos, recenter.toPos || homePos, e);
+  previewCam.controls.target.lerpVectors(recenter.target, recenter.toTarget || homeTarget, e);
   if (k >= 1) recenter = null;
 }
 if (homeBtn) homeBtn.onclick = goHome;
@@ -415,7 +416,7 @@ const bar = document.getElementById('bar');
 function buildBar() {
   const start = document.createElement('div'); start.className = 'chip';
   start.innerHTML = '<button aria-label="重新播放">START</button><label>重新投影</label>';
-  start.querySelector('button').onclick = () => playIntro(current);
+  start.querySelector('button').onclick = () => { if (arMode && !locked) lockOn(); else goHome(); };
   bar.appendChild(start);
   CHARACTERS.forEach((ch, i) => {
     const chip = document.createElement('div'); chip.className = 'chip'; chip.dataset.index = i;
@@ -424,7 +425,7 @@ function buildBar() {
     b.style.backgroundImage = `url(${ch.image})`;
     b.style.backgroundSize = '300% auto';          // 放大，只看到頭
     b.style.backgroundPosition = '50% 2%';
-    b.onclick = () => switchTo(i);
+    b.onclick = () => { if (arMode && !locked) { current = i; setActiveChip(i); lockOn(); } else switchTo(i); };
     const l = document.createElement('label'); l.textContent = ch.name;
     chip.append(b, l); bar.appendChild(chip);
   });
@@ -432,7 +433,7 @@ function buildBar() {
   const pc = document.createElement('div'); pc.className = 'chip portal-chip'; pc.dataset.index = 'portal';
   const pb = document.createElement('button'); pb.setAttribute('aria-label', '窗戶');
   pb.style.backgroundImage = 'url(site/img/office.jpg)'; pb.style.backgroundSize = 'cover'; pb.style.backgroundPosition = '50% 50%';
-  pb.onclick = () => openPortal();
+  pb.onclick = () => { if (arMode && !locked) { mode = 'portal'; openPortal(); lockOn(); } else openPortal(); };
   const pl = document.createElement('label'); pl.textContent = '窗戶';
   pc.append(pb, pl); bar.appendChild(pc);
   bar.classList.remove('hidden');
@@ -441,63 +442,136 @@ function setActiveChip(i) {
   bar.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', String(c.dataset.index) === String(i)));
 }
 
-// ---------------- 預覽模式（不用相機） ----------------
-async function startPreview() {
-  const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
-  document.getElementById('start').classList.add('hidden');
-  document.getElementById('preview-tip').classList.remove('hidden');
-  const container = document.getElementById('ar');
-  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
-  renderer.setPixelRatio(Math.min(2, devicePixelRatio));
-  renderer.setSize(innerWidth, innerHeight);
-  container.appendChild(renderer.domElement);
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x0b0820);
-  const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.01, 50);
-  camera.up.set(0, 0, 1);
-  camera.position.set(0.2, -2.25, 1.45);
-  if (params.has('top')) camera.position.set(0.05, -0.05, 2.6);       // 測試：從正上方看（像掃電腦螢幕上的名片）
-  if (params.has('front')) camera.position.set(0.35, -0.9, 1.7);
-  const controls = new OrbitControls(camera, renderer.domElement);
-  controls.target.set(0, 0, 0.45); controls.enableDamping = true; controls.update();
-  homePos = camera.position.clone(); homeTarget = controls.target.clone();
-  previewCam = { camera, controls };
-
-  // 桌面上的名片
-  const cardTex = new THREE.TextureLoader().load('assets/card_front.jpg'); cardTex.colorSpace = THREE.SRGBColorSpace;
-  const card = new THREE.Mesh(new THREE.PlaneGeometry(1, CARD_ASPECT), new THREE.MeshBasicMaterial({ map: cardTex }));
-  scene.add(card);
-  // 預覽時：窗戶模式下名片換成「中間挖洞」的版本（真的 AR 裡，名片是相機拍到的實體）
-  const cs = new THREE.Shape();
-  cs.moveTo(-0.5, -CARD_ASPECT / 2); cs.lineTo(0.5, -CARD_ASPECT / 2); cs.lineTo(0.5, CARD_ASPECT / 2); cs.lineTo(-0.5, CARD_ASPECT / 2); cs.lineTo(-0.5, -CARD_ASPECT / 2);
-  const ch = new THREE.Path(), W = portal.W, H = portal.H;
-  ch.moveTo(-W / 2, -H / 2); ch.lineTo(W / 2, -H / 2); ch.lineTo(W / 2, H / 2); ch.lineTo(-W / 2, H / 2); ch.lineTo(-W / 2, -H / 2);
-  cs.holes.push(ch);
-  const cardFrame = new THREE.Mesh(new THREE.ShapeGeometry(cs), new THREE.MeshBasicMaterial({ color: 0xece6d6 }));
-  cardFrame.position.z = 0.0005; cardFrame.visible = false;
-  scene.add(cardFrame);
-
-  const table = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.MeshBasicMaterial({ color: 0x14102e }));
-  table.position.z = -0.01; scene.add(table);
-  window.__setCardVisible = v => { card.visible = v; cardFrame.visible = !v; table.visible = v; };   // 預覽的桌面會擋住凹進去的盒子
-  scene.add(holo.root);
-
-  addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
-  buildBar();
-  if (params.has('portal')) openPortal(); else playIntro(0);
-  let last = now();
-  renderer.setAnimationLoop(() => {
-    const t = now(), dt = Math.min(0.05, t - last); last = t;
-    stepRecenter(t);
-    controls.update();
-    const [camLocal, camUp] = cameraInfo(camera);
-    update(t, dt, camLocal, camUp);
-    checkDrift();
-    renderer.render(scene, camera);
-  });
+// ---------------- 3D 檢視器（預覽模式、掃到名片之後都用這個） ----------------
+//   角色固定在螢幕上，不用一直對著名片：一隻手指拖曳＝轉視角，兩隻手指捏開＝放大
+//   掃到名片時：相機畫面變暗，角色從遠處慢慢飛近（有緩動）
+let viewer = null, viewerOn = false, overCam = false;
+function fitHome() {                                     // 手機直拿：退後一點，名片左右不會被切掉
+  const far = innerWidth / innerHeight >= 0.8 ? 1 : 1.3;
+  homePos = new THREE.Vector3(0.2 * far, -2.25 * far, 1.45 * far);
+  homeTarget = new THREE.Vector3(0, 0, 0.45);
+}
+// 打開窗戶時的視角：正對著窗戶，整扇窗剛好塞滿畫面（上面留位置給圓形按鈕）
+function portalView() {
+  const tan = Math.tan(THREE.MathUtils.degToRad(25)), aspect = innerWidth / innerHeight;
+  const d = Math.max(0.4 / tan, 0.58 / (tan * aspect));
+  return { pos: new THREE.Vector3(0, -0.12 * d, d), target: new THREE.Vector3(0, 0.02, -0.12) };
+}
+function flyTo(pos, target) {
+  if (!previewCam) return;
+  recenter = { start: now(), pos: previewCam.camera.position.clone(), target: previewCam.controls.target.clone(), toPos: pos.clone(), toTarget: target.clone() };
 }
 
-// ---------------- AR 模式（相機＋辨識名片） ----------------
+async function openViewer(overCamera) {
+  overCam = overCamera;
+  if (!viewer) {
+    const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.domElement.id = 'viewer';
+    document.body.appendChild(renderer.domElement);
+    const scene = new THREE.Scene();
+    fitHome();
+    const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.01, 50);
+    camera.up.set(0, 0, 1);
+    camera.position.copy(homePos);
+    if (params.has('top')) camera.position.set(0.05, -0.05, 2.6);       // 測試：從正上方看
+    if (params.has('front')) camera.position.set(0.35, -0.9, 1.7);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.copy(homeTarget); controls.enableDamping = true;
+    controls.enablePan = false; controls.minDistance = 0.55; controls.maxDistance = 5;
+    controls.update();
+    previewCam = { camera, controls };
+
+    // 桌面上的名片（掃到名片之後也用這張，角色就站在上面）
+    const cardTex = new THREE.TextureLoader().load('assets/card_front.jpg'); cardTex.colorSpace = THREE.SRGBColorSpace;
+    const card = new THREE.Mesh(new THREE.PlaneGeometry(1, CARD_ASPECT), new THREE.MeshBasicMaterial({ map: cardTex }));
+    scene.add(card);
+    // 窗戶模式下名片換成「中間挖洞」的版本
+    const cs = new THREE.Shape();
+    cs.moveTo(-0.5, -CARD_ASPECT / 2); cs.lineTo(0.5, -CARD_ASPECT / 2); cs.lineTo(0.5, CARD_ASPECT / 2); cs.lineTo(-0.5, CARD_ASPECT / 2); cs.lineTo(-0.5, -CARD_ASPECT / 2);
+    const ch = new THREE.Path(), W = portal.W, H = portal.H;
+    ch.moveTo(-W / 2, -H / 2); ch.lineTo(W / 2, -H / 2); ch.lineTo(W / 2, H / 2); ch.lineTo(-W / 2, H / 2); ch.lineTo(-W / 2, -H / 2);
+    cs.holes.push(ch);
+    const cardFrame = new THREE.Mesh(new THREE.ShapeGeometry(cs), new THREE.MeshBasicMaterial({ color: 0xece6d6 }));
+    cardFrame.position.z = 0.0005; cardFrame.visible = false;
+    scene.add(cardFrame);
+    const table = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.MeshBasicMaterial({ color: 0x14102e }));
+    table.position.z = -0.01; scene.add(table);
+    window.__setCardVisible = v => { card.visible = v; cardFrame.visible = !v; table.visible = v && !overCam; };   // 桌面會擋住凹進去的盒子
+    scene.add(holo.root);
+
+    addEventListener('resize', () => { fitHome(); renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+    let last = now();
+    renderer.setAnimationLoop(() => {
+      const t = now(), dt = Math.min(0.05, t - last); last = t;
+      if (!viewerOn) return;                              // 收起來時不畫，省電
+      stepRecenter(t);
+      controls.update();
+      const [camLocal, camUp] = cameraInfo(camera);
+      update(t, dt, camLocal, camUp);
+      checkDrift();
+      renderer.render(scene, camera);
+    });
+    viewer = { renderer, camera, controls, scene, table };
+  }
+  viewerOn = true;
+  if (window.__setCardVisible) window.__setCardVisible(mode !== 'portal');
+  viewer.scene.background = overCamera ? null : new THREE.Color(0x0b0820);   // 掃到名片時：背後是變暗的相機畫面
+  viewer.table.visible = !overCamera && mode !== 'portal';
+  // 從遠一點的地方飛近
+  const v = mode === 'portal' ? portalView() : { pos: homePos, target: homeTarget };
+  viewer.controls.target.copy(v.target);
+  viewer.camera.position.copy(v.pos).sub(v.target).multiplyScalar(1.9).add(v.target);
+  flyTo(v.pos, v.target);
+  requestAnimationFrame(() => viewer.renderer.domElement.classList.add('on'));
+  document.getElementById('preview-tip').classList.remove('hidden');
+}
+function closeViewer() {
+  if (!viewer) return;
+  viewer.renderer.domElement.classList.remove('on');
+  document.getElementById('preview-tip').classList.add('hidden');
+  if (homeBtn) homeBtn.classList.remove('show');
+  setTimeout(() => { if (!viewer.renderer.domElement.classList.contains('on')) viewerOn = false; }, 450);
+}
+
+// ---------------- 預覽模式（不用相機） ----------------
+async function startPreview() {
+  document.getElementById('start').classList.add('hidden');
+  buildBar();
+  await openViewer(false);
+  if (params.has('portal')) openPortal(); else playIntro(0);
+}
+
+// ---------------- AR 模式（相機只用來「認名片」） ----------------
+//   掃到名片 → 停止辨識、相機畫面變暗 → 角色出現在螢幕中間，可以直接滑動轉視角，不用一直對著名片
+//   按「再掃一次」→ 角色淡出，回到相機繼續掃
+let arMode = false, locked = false, mindarRef = null;
+const dim = document.getElementById('dim');
+const rescan = document.getElementById('rescan');
+const scanEl = document.getElementById('scan');
+
+function lockOn() {
+  if (locked) return;
+  locked = true;
+  if (mindarRef) mindarRef.controller.stopProcessVideo();   // 停止辨識（相機畫面繼續）
+  scanEl.classList.add('hidden');
+  dim.classList.add('on');
+  rescan.classList.add('show');
+  openViewer(true).then(() => { if (mode !== 'portal') playIntro(current); });
+}
+function unlock() {
+  locked = false;
+  closeViewer();
+  dim.classList.remove('on');
+  rescan.classList.remove('show');
+  scanEl.classList.remove('hidden');
+  phase = 'idle'; baseLevel = 0;
+  if (mindarRef) mindarRef.controller.processVideo(mindarRef.video);   // 重新開始辨識
+}
+if (rescan) rescan.onclick = unlock;
+
 async function startAR() {
   const btn = document.getElementById('btnCamera');
   btn.disabled = true; btn.textContent = '啟動相機中…';
@@ -507,34 +581,17 @@ async function startAR() {
       container: document.getElementById('ar'),
       imageTargetSrc: './assets/card.mind',
       uiLoading: 'no', uiScanning: 'no', uiError: 'no',
-      filterMinCF: 0.0001, filterBeta: 0.001,          // 穩定一點，不會抖
+      warmupTolerance: 2,                             // 連續認到 2 次就算數（比較快對到）
     });
-    const { renderer, scene, camera } = mindar;
-    const anchor = mindar.addAnchor(0);
-    anchor.group.add(holo.root);
-    const scan = document.getElementById('scan');
-    let lostTimer = null;
-    anchor.onTargetFound = () => {
-      clearTimeout(lostTimer);
-      scan.classList.add('hidden');
-      if (phase === 'idle') playIntro(current);
-    };
-    anchor.onTargetLost = () => {
-      lostTimer = setTimeout(() => { scan.classList.remove('hidden'); phase = 'idle'; baseLevel = 0; }, 600);
-    };
+    mindar.addAnchor(0).onTargetFound = () => lockOn();
     await mindar.start();
+    mindarRef = mindar; arMode = true;
     document.getElementById('start').classList.add('hidden');
-    scan.classList.remove('hidden');
-    buildBar();
+    scanEl.classList.remove('hidden');
+    buildBar();                                       // 掃不到時，也可以直接點上面的按鈕看角色
     setActiveChip(current);
-    let last = now();
-    renderer.setAnimationLoop(() => {
-      const t = now(), dt = Math.min(0.05, t - last); last = t;
-      const [camLocal, camUp] = cameraInfo(camera);
-      update(t, dt, camLocal, camUp);
-      checkDrift();
-      renderer.render(scene, camera);
-    });
+    const { renderer, scene, camera } = mindar;
+    renderer.setAnimationLoop(() => renderer.render(scene, camera));   // 只畫相機畫面
   } catch (e) {
     console.error(e);
     btn.disabled = false; btn.textContent = '開啟相機，掃描名片';

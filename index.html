@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b0820">
 <title>實像媒體 AR 名片</title>
-<link rel="stylesheet" href="style.css?v=20261129">
+<link rel="stylesheet" href="style.css?v=20261209">
 <script type="importmap">
 { "imports": {
     "three": "./vendor/three/three.module.js",
@@ -39,7 +39,11 @@
     <p>把鏡頭對準名片正面</p>
   </div>
 
-  <div id="preview-tip" class="hidden">預覽模式：拖曳可以轉動視角</div>
+  <!-- 掃到名片後：相機畫面變暗（角色在上面，可以直接滑動） -->
+  <div id="dim"></div>
+  <button id="rescan" type="button">再掃一次</button>
+
+  <div id="preview-tip" class="hidden">拖曳旋轉・兩指放大</div>
 
   <!-- 回到正面（轉了視角或打開窗戶之後才出現） -->
   <button id="home" type="button" aria-label="回到正面">
@@ -47,6 +51,6 @@
     <span>回到正面</span>
   </button>
 
-  <script type="module" src="app.js?v=20261129"></script>
+  <script type="module" src="app.js?v=20261209"></script>
 </body>
 </html>
