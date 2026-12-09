@@ -1,0 +1,108 @@
+// 評論區：網站上自己的留言框
+//   送出前先檢查不雅字眼（空格、符號、注音夾在中間也抓得到）；有的話不送，請玩家修改
+//   送到 Google 表單（forms.js 的 feedbackPost），回覆存進 Google 試算表；表單那邊也設了同樣的檢查（兩道關卡）
+//   同一台裝置 30 秒內只能送一則，避免洗版
+(function () {
+  var form = document.getElementById('cmtForm');
+  if (!form) return;
+  var cfg = window.RB_FORMS || {};
+  var nameEl = document.getElementById('cmtName');
+  var textEl = document.getElementById('cmtText');
+  var roleBox = document.getElementById('cmtRole');
+  var scoreBox = document.getElementById('cmtScore');
+  var msg = document.getElementById('cmtMsg');
+  var send = document.getElementById('cmtSend');
+  var DEFAULT_MSG = msg.innerHTML;
+
+  // ---------- 不雅字眼 ----------
+  //   比對前先「正規化」：轉小寫、全形轉半形、拿掉空白和標點（「幹 你」「f.u.c.k」也抓得到）
+  //   只放「一定是髒話」的寫法，避免誤擋正常的字（例如「幹部」「能幹」「垃圾桶」不會被擋）
+  var BAD = [
+    '幹你', '幹妳', '幹您', '幹他', '幹她', '幹林', '幹拎', '幹恁', '幹爆', '幹三小', '幹話',
+    '靠北', '靠杯', '靠腰', '靠夭', '靠么', '靠背',
+    '他媽的', '她媽的', '你媽的', '妳媽的', '去你的', '你娘', '妳娘', '恁娘', '恁祖媽', '林北', '林祖媽',
+    '操你', '操妳', '操他', '肏', '屌', '雞掰', '機掰', '雞巴', '機巴', '懶覺', '懶叫', '卵叫', '三小', '殺小', '啥小', '撒小',
+    '王八蛋', '王八', '混帳', '婊子', '賤人', '賤貨', '畜生', '畜牲', '去死', '死全家', '北七', '白癡', '白痴', '智障', '腦殘', '低能兒', '廢物',
+    '草泥馬', '尼瑪', '屁眼',
+    'fuck', 'fuk', 'fck', 'shit', 'bitch', 'asshole', 'bastard', 'dick', 'pussy', 'cunt', 'wtf', 'stfu', 'motherf', 'cnm', 'nmsl', 'sb'
+  ];
+  // 「幹」單獨一個字（前後都不是字，例如「幹！」「…幹」）也擋
+  var LONE = /(^|[^一-鿿A-Za-z0-9])幹(?=$|[^一-鿿A-Za-z0-9])/;
+  function normalize(t) {
+    return t.replace(/[！-～]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+      .toLowerCase()
+      .replace(/[\s　.,!?;:'"`~_\-+=*\/\\|()[\]{}<>@#$%^&，。、！？；：「」『』（）《》〈〉…—～·・ㄅ-ㄯˊˇˋ˙]/g, '');
+  }
+  // 用注音拼的（「靠ㄅㄟ」「ㄍㄢˋ」「機ㄅ」）：先比對原文
+  var ZHUYIN = /靠[ㄅㄆ]|[雞機]ㄅ|ㄍㄢ|ㄐㄅ|ㄎㄅ|ㄒㄅ|三ㄒ|殺ㄒ/;
+  function hasBad(t) {
+    if (!t) return false;
+    if (LONE.test(t) || ZHUYIN.test(t)) return true;
+    var n = normalize(t);
+    for (var i = 0; i < BAD.length; i++) {
+      var w = BAD[i];
+      if (w === 'sb') { if (/(^|[^a-z])sb([^a-z]|$)/.test(t.toLowerCase())) return true; continue; }   // 太短，只擋單獨的
+      if (n.indexOf(w) >= 0) return true;
+    }
+    return false;
+  }
+  window.RB_hasBadWords = hasBad;   // 方便測試
+
+  // ---------- 選項（身分、分數）：點一下選起來，輕輕放大 ----------
+  function pick(box, btn) {
+    box.querySelectorAll('button').forEach(function (b) { var on = b === btn; b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); });
+  }
+  roleBox.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) pick(roleBox, b); });
+  scoreBox.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    pick(scoreBox, b);
+    var v = +b.dataset.v;   // 1～v 都塗上顏色
+    scoreBox.querySelectorAll('button').forEach(function (x) { x.classList.toggle('lit', +x.dataset.v <= v); });
+  });
+
+  // ---------- 即時提醒 ----------
+  function say(html, kind) { msg.innerHTML = html; msg.className = 'cmt-msg' + (kind ? ' ' + kind : ''); }
+  function refresh() {
+    var bad = hasBad(textEl.value) || hasBad(nameEl.value);
+    textEl.classList.toggle('bad', hasBad(textEl.value));
+    nameEl.classList.toggle('bad', hasBad(nameEl.value));
+    if (bad) say('留言裡有不適合的字眼，請換個說法再送出。', 'warn');
+    else say(DEFAULT_MSG.replace(/<span id="cmtLen">\d+<\/span>/, '<span id="cmtLen">' + textEl.value.length + '</span>'));
+  }
+  textEl.addEventListener('input', refresh);
+  nameEl.addEventListener('input', refresh);
+
+  // ---------- 送出 ----------
+  var KEY = 'rb_cmt_last';
+  function lastSent() { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var text = textEl.value.trim(), name = nameEl.value.trim();
+    var role = (roleBox.querySelector('.on') || {}).textContent || '玩家';
+    var scoreBtn = scoreBox.querySelector('.on');
+    if (hasBad(text) || hasBad(name)) { refresh(); textEl.focus(); return; }
+    if (!scoreBtn) { say('請先選一個分數（1～5）。', 'warn'); return; }
+    if (text.length < 4) { say('建議再多寫幾個字，我們才看得懂喔。', 'warn'); textEl.focus(); return; }
+    var wait = 30 - Math.floor((Date.now() - lastSent()) / 1000);
+    if (wait > 0) { say('剛剛已經送出一則了，' + wait + ' 秒後可以再送。', 'warn'); return; }
+    var en = cfg.feedbackEntries || {};
+    if (!cfg.feedbackPost || !en.text) { say('評論區還在準備中，很快就會開放，謝謝你！', 'warn'); return; }
+
+    var data = new URLSearchParams();
+    if (en.name) data.append(en.name, name);
+    if (en.role) data.append(en.role, role);
+    if (en.score) data.append(en.score, scoreBtn.dataset.v);
+    data.append(en.text, text);
+    send.disabled = true; send.textContent = '送出中…';
+    fetch(cfg.feedbackPost, { method: 'POST', mode: 'no-cors', body: data })
+      .then(function () {
+        try { localStorage.setItem(KEY, String(Date.now())); } catch (err) {}
+        form.classList.add('sent');
+        say('謝謝你的留言！我們每一則都會看。', 'ok');
+        textEl.value = ''; nameEl.value = '';
+        setTimeout(function () { form.classList.remove('sent'); }, 1200);
+      })
+      .catch(function () { say('網路好像有點問題，請稍後再試一次。', 'warn'); })
+      .then(function () { send.disabled = false; send.textContent = '送出留言'; });
+  });
+})();

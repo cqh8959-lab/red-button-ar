@@ -1,7 +1,9 @@
-// 問卷與建議表單的網址：跑完 forms/create-forms.gs 之後，把「執行紀錄」裡的網址貼在引號裡面就好。
+// 問卷與評論區的設定：跑完 forms/create-forms.gs 之後，把「執行紀錄」裡印出來的那一段整個貼過來蓋掉就好。
 // 留空白的，網站上會顯示「準備中」。
 window.RB_FORMS = {
-  pre: '',        // 玩前問卷
-  post: '',       // 玩後問卷
-  feedback: ''    // 給我們的建議（網站評論區）
+  pre: '',        // 玩前問卷（網址）
+  post: '',       // 玩後問卷（網址）
+  // 評論區：網站上自己的留言框，送出後存進 Google 試算表（玩家不會離開網站）
+  feedbackPost: '',                                            // 以 /formResponse 結尾的網址
+  feedbackEntries: { name: '', role: '', score: '', text: '' } // 四個 entry.數字
 };

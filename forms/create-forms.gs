@@ -7,7 +7,7 @@
  *   1. 到 script.google.com →「新專案」
  *   2. 把這整個檔案的內容貼上去（蓋掉原本的 function myFunction）
  *   3. 上面選 createAllForms → 按「執行」→ 第一次會要你授權，按「允許」
- *   4. 跑完後按「執行紀錄」，會看到三個網址，複製到網站的 site/forms.js
+ *   4. 跑完後按「執行紀錄」，把印出來的那一段整個複製，貼到網站的 site/forms.js
  */
 
 var SCALE_HELP = '1＝非常不同意、2＝不同意、3＝普通、4＝同意、5＝非常同意';
@@ -61,15 +61,7 @@ function createAllForms() {
   post.addParagraphTextItem().setTitle('C1. 遊戲裡哪一個畫面讓你印象最深？為什麼？').setRequired(false);
   post.addParagraphTextItem().setTitle('C2. 玩完之後，下次在網路上看到聳動的新聞，你會想先做什麼？').setRequired(false);
 
-  var fb = newForm_('主編的紅色按鈕｜給我們的建議',
-    '玩過遊戲或看過網站之後，有任何想改進的地方，都歡迎留下來。匿名也可以。');
-  fb.addTextItem().setTitle('怎麼稱呼你（可不填）').setRequired(false);
-  fb.addMultipleChoiceItem().setTitle('你是').setChoiceValues(['玩家', '老師', '評審', '同學', '其他']).setRequired(true);
-  fb.addCheckboxItem().setTitle('想給建議的部分（可複選）')
-    .setChoiceValues(['第一關', '第二關', '第三關', '結局與決策回顧', '畫面與美術', '操作與說明', '網站', '其他']).setRequired(true);
-  fb.addScaleItem().setTitle('整體來說，你給這款遊戲幾分？').setBounds(1, 5).setLabels('很不喜歡', '很喜歡').setRequired(true);
-  fb.addParagraphTextItem().setTitle('哪裡可以改得更好？').setHelpText('越具體越好，例如「第二關選縮圖的時候，不知道要按哪裡」。').setRequired(true);
-  fb.addParagraphTextItem().setTitle('你最喜歡的地方').setRequired(false);
+  var fb = createFeedbackForm_();
 
   [pre, post, fb].forEach(function (f) { f.setDestination(FormApp.DestinationType.SPREADSHEET, sheet.getId()); });
 
@@ -83,10 +75,7 @@ function createAllForms() {
   tab.getRange(1, 1, links.length, 2).setValues(links);
   tab.autoResizeColumns(1, 2);
 
-  Logger.log('把下面三個網址複製到網站的 site/forms.js：');
-  Logger.log('pre:      ' + links[0][1]);
-  Logger.log('post:     ' + links[1][1]);
-  Logger.log('feedback: ' + links[2][1]);
+  Logger.log('把下面這一段整個複製，貼到網站的 site/forms.js（蓋掉原本的內容）：\n\n' + formsJs_(links[0][1], links[1][1], fb));
   Logger.log('回覆都在這個試算表：' + links[3][1]);
 }
 
@@ -117,4 +106,45 @@ function addAttitude_(form) {
   form.addPageBreakItem().setTitle('第三部分：情境題').setHelpText('選一個你最可能的做法，沒有標準答案。');
   form.addMultipleChoiceItem().setTitle(S1[0]).setChoiceValues(S1[1]).setRequired(true);
   form.addMultipleChoiceItem().setTitle(S2[0]).setChoiceValues(S2[1]).setRequired(true);
+}
+
+// ---------------- 評論區（網站上的留言框會直接送到這份表單） ----------------
+//   四題：稱呼、身分、分數、建議。稱呼和建議都有「不能有不雅字眼」的檢查（網站送出前也會先檢查一次）
+var BAD_PATTERN = '[\\s\\S]*(?i)(幹你|幹妳|幹您|幹他|幹她|幹林|幹拎|幹恁|靠北|靠杯|靠腰|靠夭|靠么|他媽的|你媽的|妳媽的|你娘|恁娘|恁祖媽|林北|林祖媽|操你|操妳|肏|屌|雞掰|機掰|雞巴|三小|殺小|王八|婊子|賤人|畜生|去死|北七|白癡|白痴|智障|腦殘|草泥馬|fuck|shit|bitch|asshole|cunt)[\\s\\S]*';
+
+function createFeedbackForm_() {
+  var fb = newForm_('主編的紅色按鈕｜給我們的建議',
+    '玩過遊戲或看過網站之後，有任何想改進的地方，都歡迎留下來。匿名也可以。請友善留言。');
+  var clean = FormApp.createTextValidation().requireTextDoesNotMatchPattern(BAD_PATTERN).setHelpText('請換個說法，不要用不雅的字眼。').build();
+  var cleanLong = FormApp.createParagraphTextValidation().requireTextDoesNotMatchPattern(BAD_PATTERN).setHelpText('請換個說法，不要用不雅的字眼。').build();
+  fb.addTextItem().setTitle('怎麼稱呼你（可不填）').setValidation(clean).setRequired(false);
+  fb.addMultipleChoiceItem().setTitle('你是').setChoiceValues(['玩家', '老師', '評審', '同學', '其他']).setRequired(true);
+  fb.addScaleItem().setTitle('整體來說，你給這款遊戲幾分？').setBounds(1, 5).setLabels('很不喜歡', '很喜歡').setRequired(true);
+  fb.addParagraphTextItem().setTitle('哪裡可以改得更好？').setValidation(cleanLong).setRequired(true);
+  return fb;
+}
+
+// 網站要用的設定：表單的送出網址＋四題各自的 entry 編號（用「預先填入」的網址算出來）
+function formsJs_(preUrl, postUrl, fb) {
+  var items = fb.getItems();
+  var r = fb.createResponse()
+    .withItemResponse(items[0].asTextItem().createResponse('x'))
+    .withItemResponse(items[1].asMultipleChoiceItem().createResponse('玩家'))
+    .withItemResponse(items[2].asScaleItem().createResponse(5))
+    .withItemResponse(items[3].asParagraphTextItem().createResponse('x'));
+  var ids = (r.toPrefilledUrl().match(/entry\.\d+/g) || []);
+  var post = fb.getPublishedUrl().replace(/\/viewform.*$/, '/formResponse');
+  return "window.RB_FORMS = {\n" +
+    "  pre: '" + preUrl + "',\n" +
+    "  post: '" + postUrl + "',\n" +
+    "  feedbackPost: '" + post + "',\n" +
+    "  feedbackEntries: { name: '" + (ids[0] || '') + "', role: '" + (ids[1] || '') + "', score: '" + (ids[2] || '') + "', text: '" + (ids[3] || '') + "' }\n" +
+    "};";
+}
+
+// 只想重做評論表單（問卷已經做好了）：選這個執行，再把印出來的 feedbackPost、feedbackEntries 兩行換掉就好
+function createFeedbackOnly() {
+  var fb = createFeedbackForm_();
+  Logger.log(formsJs_('（問卷網址照舊）', '（問卷網址照舊）', fb));
+  Logger.log('回覆在這份表單的「回覆」分頁，也可以按「連結到試算表」：' + fb.getEditUrl());
 }

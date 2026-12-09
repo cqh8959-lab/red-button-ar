@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=20261209">
+<link rel="stylesheet" href="site.css?v=20261209c">
 </head>
 <body>
 
@@ -319,7 +319,8 @@
 
   <!-- ================= 問卷與建議（網址在 site/forms.js） ================= -->
   <section id="survey" class="band">
-    <div class="wrap">
+    <div class="wrap survey-wrap">
+      <div class="survey-left">
       <p class="kicker reveal">問卷與建議</p>
       <h2 class="reveal">幫我們把遊戲做得更好</h2>
       <p class="muted reveal">玩之前、玩之後各填一份問卷（匿名），我們會比較大家玩完之後的想法有沒有改變。</p>
@@ -333,16 +334,36 @@
           <b>玩後問卷</b><span>玩完三關和結局之後馬上填，約 5 分鐘。</span><em>開始填寫</em></a>
       </div>
       <p class="survey-tip reveal">兩份的第一題都是「配對碼」：手機號碼最後 4 碼＋生日的日期（例如 567814），玩前、玩後填一樣的。</p>
+      </div>
 
       <div class="feedback reveal">
         <div class="feedback-head">
           <h3>評論區：哪裡可以改得更好？</h3>
           <p class="muted">老師、評審、玩家都歡迎留言，匿名也可以。每一則我們都會看。</p>
         </div>
-        <div class="feedback-body" id="feedbackBody">
-          <p class="feedback-empty">評論表單準備中，很快就會開放。</p>
-        </div>
-        <a class="pill feedback-open" data-form="feedback" href="#survey">在新分頁開啟評論表單</a>
+        <form class="cmt" id="cmtForm" novalidate>
+          <div class="cmt-row">
+            <label class="cmt-field"><span>怎麼稱呼你（可不填）</span><input id="cmtName" maxlength="20" autocomplete="off" placeholder="例如：三年二班的玩家"></label>
+            <div class="cmt-field"><span>你是</span>
+              <div class="cmt-chips" id="cmtRole" role="radiogroup" aria-label="你是">
+                <button type="button" role="radio" aria-checked="true" class="on">玩家</button><button type="button" role="radio" aria-checked="false">老師</button><button type="button" role="radio" aria-checked="false">評審</button><button type="button" role="radio" aria-checked="false">同學</button><button type="button" role="radio" aria-checked="false">其他</button>
+              </div>
+            </div>
+            <div class="cmt-field"><span>整體給幾分？（5 最喜歡）</span>
+            <div class="cmt-score" id="cmtScore" role="radiogroup" aria-label="整體給幾分">
+              <button type="button" role="radio" aria-checked="false" data-v="1">1</button><button type="button" role="radio" aria-checked="false" data-v="2">2</button><button type="button" role="radio" aria-checked="false" data-v="3">3</button><button type="button" role="radio" aria-checked="false" data-v="4">4</button><button type="button" role="radio" aria-checked="false" data-v="5">5</button>
+              
+            </div>
+            </div>
+          </div>
+          <label class="cmt-field"><span>哪裡可以改得更好？</span>
+            <textarea id="cmtText" maxlength="500" rows="2" placeholder="越具體越好，例如「第二關選縮圖的時候，不知道要按哪裡」。"></textarea>
+          </label>
+          <div class="cmt-foot">
+            <p class="cmt-msg" id="cmtMsg" aria-live="polite"><span id="cmtLen">0</span> ／ 500 字・請友善留言，含不雅字眼的留言會送不出去</p>
+            <button class="pill" id="cmtSend" type="submit">送出留言</button>
+          </div>
+        </form>
       </div>
     </div>
   </section>
@@ -388,8 +409,9 @@
 </footer>
 
 <script src="stage.js?v=20261207"></script>
-<script src="forms.js?v=20261206b"></script>
-<script src="site.js?v=20261208"></script>
+<script src="forms.js?v=20261209"></script>
+<script src="comment.js?v=20261209"></script>
+<script src="site.js?v=20261209"></script>
 <script src="lens.js?v=20261208"></script>
 <script src="quiz.js?v=20261208"></script>
 <script src="gacha.js?v=20261209"></script>

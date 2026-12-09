@@ -43,18 +43,7 @@ window.addEventListener('resize', function () {
       a.addEventListener('click', function (e) { e.preventDefault(); });
     }
   });
-  var fbBody = document.getElementById('feedbackBody');
-  if (fbBody && forms.feedback) {
-    var src = forms.feedback;
-    if (/docs\.google\.com\/forms/.test(src)) src += (src.indexOf('?') < 0 ? '?' : '&') + 'embedded=true';
-    var frame = document.createElement('iframe');
-    frame.src = src;
-    frame.title = '給我們的建議';
-    frame.loading = 'lazy';
-    frame.addEventListener('load', function () { frame.classList.add('ready'); });
-    fbBody.innerHTML = '';
-    fbBody.appendChild(frame);
-  }
+  // 評論區改成網站上自己的留言框（comment.js）
 
   // ---------- 捲動到才出現 ----------
   var items = document.querySelectorAll('.reveal');
@@ -145,4 +134,24 @@ window.addEventListener('resize', function () {
     requestAnimationFrame(draw);
   }
   requestAnimationFrame(draw);
+})();
+
+// ---------- 上方選單：捲到哪一區，選單上那個字就變亮、底下長出紅線 ----------
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll('.topbar nav a[href^="#"]'));
+  var pairs = links.map(function (a) { return { a: a, sec: document.querySelector(a.getAttribute('href')) }; }).filter(function (p) { return p.sec; });
+  if (!pairs.length) return;
+  var current = null, ticking = false;
+  function update() {
+    ticking = false;
+    var line = innerHeight * 0.4, hit = null;          // 畫面 40% 高的那條線落在哪一區
+    pairs.forEach(function (p) { var r = p.sec.getBoundingClientRect(); if (r.top <= line && r.bottom > line) hit = p; });
+    if (hit === current) return;
+    if (current) current.a.classList.remove('on');
+    current = hit;
+    if (current) current.a.classList.add('on');
+  }
+  addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', update);
+  update();
 })();

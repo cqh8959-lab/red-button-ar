@@ -587,3 +587,50 @@ footer { text-align: center; padding: 32px 16px; color: var(--muted); font-size:
   #gacha .wrap { width: 100%; }
 }
 @media (min-width: 900px) and (max-height: 760px) { .machine { width: 210px; } .gacha-stage { height: 340px; } }
+
+/* ================= 評論區：網站上自己的留言框 ================= */
+.cmt { display: grid; gap: 18px; background: var(--paper); color: var(--paper-ink); border-radius: 14px; padding: 22px 24px; transition: transform .35s var(--ease); }
+.cmt.sent { transform: scale(.985); }
+.cmt-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 18px; }
+.cmt-field { display: grid; gap: 8px; }
+.cmt-field > span { font-weight: 900; font-size: 15px; }
+.cmt input, .cmt textarea { width: 100%; font: inherit; font-size: 16px; color: var(--paper-ink); background: #fffaf0; border: 2px solid #d8caa8; border-radius: 10px; padding: 10px 12px; transition: border-color .25s var(--ease); resize: vertical; }
+.cmt input:focus, .cmt textarea:focus { outline: none; border-color: var(--red); }
+.cmt .bad { border-color: #c0392b; background: #fff1ee; }
+.cmt-chips, .cmt-score { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cmt-chips button, .cmt-score button { border: 2px solid #d8caa8; background: #fffaf0; color: var(--paper-ink); border-radius: 99px; padding: 6px 14px; font-weight: 700; cursor: pointer; transition: transform .2s var(--ease), background-color .25s var(--ease), border-color .25s var(--ease), color .25s var(--ease); }
+.cmt-score button { width: 42px; height: 42px; padding: 0; border-radius: 50%; }
+.cmt-chips button:hover, .cmt-score button:hover { transform: scale(1.06); }
+.cmt-chips button.on { background: var(--red); border-color: var(--red); color: #fff; }
+.cmt-score button.lit { background: var(--sticky); border-color: #b9944c; }
+.cmt-score button.on { background: var(--red); border-color: var(--red); color: #fff; transform: scale(1.08); }
+.cmt-score-hint { font-style: normal; font-size: 13px; color: #8a7a60; margin-left: 6px; }
+.cmt-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.cmt-msg { margin: 0; font-size: 14px; color: #6b5d48; flex: 1; min-width: 200px; }
+.cmt-msg.warn { color: #b02a2a; font-weight: 700; }
+.cmt-msg.ok { color: #2f8a57; font-weight: 700; }
+@media (max-width: 860px) { .cmt { padding: 18px 14px; } .cmt-row { grid-template-columns: 1fr; } }
+
+/* ================= 上方選單：捲到哪一區，那一個字就變亮、底下長出一條紅線 ================= */
+.topbar nav a { position: relative; }
+.topbar nav a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 3px; border-radius: 3px; background: var(--red); transform: scaleX(0); transform-origin: center; transition: transform .35s var(--ease); }
+.topbar nav a.on { color: var(--ink); }
+.topbar nav a.on::after { transform: scaleX(1); }
+.cmt-row { grid-template-columns: minmax(0, 1fr) auto auto; align-items: start; }
+.cmt textarea { min-height: 64px; }
+@media (min-width: 900px) {
+  #survey .feedback { margin-top: 20px; padding: 18px 22px; gap: 10px; }
+  #survey .feedback-head p { font-size: 15px; }
+  #survey .cmt { padding: 16px 20px; gap: 12px; }
+  #survey .survey-card { padding-top: 16px; padding-bottom: 16px; }
+}
+@media (max-width: 1100px) { .cmt-row { grid-template-columns: 1fr 1fr; } .cmt-row > :last-child { grid-column: 1 / -1; } }
+/* 問卷與建議（寬螢幕）：左邊兩份問卷、右邊評論區，整區一個畫面 */
+@media (min-width: 1100px) {
+  .survey-wrap { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 40px; align-items: center; }
+  .survey-wrap .survey-steps { grid-template-columns: 1fr; gap: 10px; }
+  .survey-wrap .survey-arrow i { transform: rotate(90deg); }
+  #survey .survey-wrap .feedback { margin-top: 0; }
+  .survey-wrap .cmt-row { grid-template-columns: 1fr 1fr; }
+  .survey-wrap .cmt-row > :last-child { grid-column: 1 / -1; }
+}
