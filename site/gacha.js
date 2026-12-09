@@ -3,30 +3,12 @@
 //   所有動作都有緩動；膠囊只上下彈，不左右搖
 (function () {
   var ITEMS = [
-    { ch: 1, color: '#f2b33d', tag: '第一章・你下的標題', views: '+900%',
-      headline: '《【假面巨嬰】螢幕親切私下目中無人！宋羽晴當眾霸凌新人 惡劣行徑引全網出征！》',
-      truthLabel: '照片外，她在動態上寫',
-      truth: '「今天拍攝現場燈光設備差點砸到新人，還好及時拉開他……事後提醒他要小心，結果大家都在看我，我是不是語氣太兇了？」' },
-    { ch: 1, color: '#f2b33d', tag: '第一章・你下的標題', views: '+500%',
-      headline: '《【抓包】紅了就嫌棄粉絲？宋羽晴簽名會冷眼「甩開粉絲手」 網怒轟：大牌氣焰太囂張！》',
-      truthLabel: '照片外，她在動態上寫',
-      truth: '「今天的簽名會突然有人用力抓我的手臂，真的嚇死我了……還好保鑣有擋住，我希望大家支持我也要保持安全距離……」' },
-    { ch: 1, color: '#f2b33d', tag: '第一章・你下的標題', views: '+600%',
-      headline: '《【震撼】前輩站著妳坐著？宋羽晴後台擺足大牌架子 傲慢無禮全被拍！》',
-      truthLabel: '照片外，她在動態上寫',
-      truth: '「腳踝扭傷好痛，謝謝前輩特別跑來休息室看我，還一直要我坐著冰敷不要站起來，前輩真的好溫暖……」' },
-    { ch: 2, color: '#ef7fa8', tag: '第二章・你剪的音檔', views: '+650%',
-      headline: '《【挑釁傳統】「憑什麼迎合你們？」宋羽晴親口嗆網友 網怒轟：故意博眼球！》',
-      truthLabel: '她完整說的是',
-      truth: '「我穿不穿內衣是我的自由，為什麼女人一定要迎合你們的眼光？」\n她在談的是自己的身體自主，不是在嗆網友。' },
-    { ch: 2, color: '#ef7fa8', tag: '第二章・你剪的音檔', views: '+1400%',
-      headline: '《【情緒勒索】「被你們逼死了！」宋羽晴拿性別議題當護身符 網怒轟：巨嬰裝受害者！》',
-      truthLabel: '她完整說的是',
-      truth: '「如果連自己的身體都不能掌控，那不是很可悲嗎？我真的快被你們逼死了！」\n被剪掉的前半句，才是她真正想說的。' },
-    { ch: 3, color: '#e5283c', tag: '第三章・你播的直播標題', views: '3600 萬',
-      headline: '【突發爆料】退圈後精神徹底失控？宋羽晴私訊曝光：天天靠藥物維生',
-      truthLabel: '被剪掉的前後文',
-      truth: '「我現在每天都在吃身心科的藥」的前一句，她寫的是：「你打了我、拿影片威脅我，現在還要逼死我嗎？」\n這是她在向勒索她的前男友求救。' },
+    { color: '#f2b33d', tag: '第一章', views: '+900%', headline: '《宋羽晴當眾霸凌新人》', truthLabel: '照片外', truth: '燈光差點砸到新人，是她把人拉開。' },
+    { color: '#f2b33d', tag: '第一章', views: '+500%', headline: '《宋羽晴簽名會甩開粉絲手》', truthLabel: '照片外', truth: '有人用力抓她的手臂，她嚇壞了。' },
+    { color: '#f2b33d', tag: '第一章', views: '+600%', headline: '《前輩站著，宋羽晴坐著擺架子》', truthLabel: '照片外', truth: '她腳踝扭傷，是前輩要她坐著冰敷。' },
+    { color: '#ef7fa8', tag: '第二章', views: '+650%', headline: '《「憑什麼迎合你們？」宋羽晴嗆網友》', truthLabel: '完整的話', truth: '「為什麼女人一定要迎合你們的眼光？」\n她在說穿著的自由。' },
+    { color: '#ef7fa8', tag: '第二章', views: '+1400%', headline: '《「被你們逼死了！」宋羽晴情緒勒索》', truthLabel: '被剪掉的前半句', truth: '「連自己的身體都不能掌控，不是很可悲嗎？」' },
+    { color: '#e5283c', tag: '第三章', views: '3600 萬', headline: '《退圈後精神失控？宋羽晴天天靠藥物》', truthLabel: '被剪掉的前一句', truth: '「你打了我、拿影片威脅我……」\n她在向勒索她的人求救。' },
   ];
 
   var stage = document.getElementById('gachaStage');
@@ -143,7 +125,7 @@
 
     got[ITEMS.indexOf(item)] = true;
     var n = Object.keys(got).length;
-    count.textContent = n >= ITEMS.length ? '六顆都收集到了！再轉會重新抽' : '已收集 ' + n + ' ／ ' + ITEMS.length;
+    count.textContent = n >= ITEMS.length ? '全部收集完了！' : n + ' ／ ' + ITEMS.length;
     spinBtn.textContent = '再轉一次';
     setBusy(false);
   }

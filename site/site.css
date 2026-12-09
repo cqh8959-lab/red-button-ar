@@ -564,13 +564,13 @@ footer { text-align: center; padding: 32px 16px; color: var(--muted); font-size:
 .g-card.show { pointer-events: auto; }
 .g-card.flipped { transform: rotateY(180deg); }
 .g-card:focus-visible { box-shadow: 0 0 0 3px var(--sticky); border-radius: 18px; }
-.g-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 18px; padding: 24px 26px 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 14px 30px rgba(0,0,0,.4); }
+.g-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 18px; padding: 28px 30px 22px; justify-content: center; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 14px 30px rgba(0,0,0,.4); }
 .g-front { background: var(--paper); color: var(--paper-ink); }
 .g-back { background: #1d2a3d; color: var(--ink); transform: rotateY(180deg); border: 1.5px solid rgba(127,233,255,.45); }
 .g-tag { margin: 0; font-size: 13px; font-weight: 900; letter-spacing: .12em; color: var(--red); }
 .g-tag-truth { color: #7fe9ff; }
-.g-headline { margin: 0; font-size: clamp(19px, 2vw, 23px); line-height: 1.55; font-weight: 900; color: var(--red-dark); flex: 1; }
-.g-truth { margin: 0; font-size: 17px; line-height: 1.8; flex: 1; white-space: pre-line; }
+.g-headline { text-wrap: balance; margin: 0; font-size: clamp(24px, 2.6vw, 32px); line-height: 1.45; font-weight: 900; color: var(--red-dark); flex: 1; }
+.g-truth { text-wrap: balance; margin: 0; font-size: clamp(20px, 2.1vw, 24px); line-height: 1.6; flex: 1; white-space: pre-line; }
 .g-views { display: flex; align-items: baseline; gap: 10px; font-weight: 900; color: var(--paper-ink); }
 .g-views span { font-size: 14px; }
 .g-views b { font-size: 28px; color: var(--red); font-variant-numeric: tabular-nums; }

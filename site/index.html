@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=20261209c">
+<link rel="stylesheet" href="site.css?v=20261209d">
 </head>
 <body>
 
@@ -251,7 +251,7 @@
       <div class="gacha-left">
         <p class="kicker reveal">標題扭蛋機</p>
         <h2 class="reveal">轉一顆標題，翻過來看真相</h2>
-        <p class="muted reveal">每一顆膠囊裡，都是遊戲裡真的出現過的新聞標題。點閱就像扭蛋，讓人一直想再轉一次；但只有翻過來，才看得到標題外面發生了什麼。</p>
+        <p class="muted reveal">每顆膠囊都是遊戲裡的標題。</p>
         <div class="machine reveal">
           <svg viewBox="0 0 300 380" aria-hidden="true">
             <circle cx="150" cy="118" r="108" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.4)" stroke-width="3"/>
@@ -270,23 +270,23 @@
         </div>
         <div class="gacha-actions">
           <button class="pill" id="gachaSpin" type="button">轉一下</button>
-          <span class="gacha-count" id="gachaCount">已收集 0 ／ 6</span>
+          <span class="gacha-count" id="gachaCount">0 ／ 6</span>
         </div>
       </div>
       <div class="gacha-stage" id="gachaStage">
-        <p class="gacha-empty" id="gachaEmpty">轉一下，膠囊會掉到這裡</p>
+        <p class="gacha-empty" id="gachaEmpty">膠囊會掉到這裡</p>
         <div class="g-capsule" id="gachaCapsule"><i class="g-top"></i><i class="g-bottom"></i></div>
         <div class="g-card" id="gachaCard" role="button" tabindex="0" aria-label="翻面看真相">
           <div class="g-face g-front">
             <p class="g-tag" id="gTag"></p>
             <p class="g-headline" id="gHeadline"></p>
             <div class="g-views"><span>流量</span><b id="gViews"></b></div>
-            <p class="g-hint">點卡片，翻過來看真相</p>
+            <p class="g-hint">點一下看真相</p>
           </div>
           <div class="g-face g-back">
             <p class="g-tag g-tag-truth" id="gTruthLabel"></p>
             <p class="g-truth" id="gTruth"></p>
-            <p class="g-hint">再點一次翻回標題</p>
+            <p class="g-hint">點一下翻回來</p>
           </div>
         </div>
       </div>
@@ -414,7 +414,7 @@
 <script src="site.js?v=20261209"></script>
 <script src="lens.js?v=20261208"></script>
 <script src="quiz.js?v=20261208"></script>
-<script src="gacha.js?v=20261209"></script>
+<script src="gacha.js?v=20261209b"></script>
 <script src="transition.js?v=20261208b"></script>
 <script>document.write('<script src="../team/members.js?t=' + Date.now() + '"><\/script>');</script>
 <script src="team.js?v=20261202"></script>
