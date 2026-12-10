@@ -559,11 +559,29 @@ function unlock() {
 }
 rescan.onclick = unlock;
 
+// 開得比較快：
+//   1. 還在開始畫面時，就先在背景下載 AR 程式和辨識檔（按下去時大多已經載好了）
+//   2. 按下「我有名片」的同時就先跟手機要相機權限（不用等程式載完才跳出詢問）
+let arLoad = null;
+function preloadAR() {
+  if (!arLoad) {
+    arLoad = import('../vendor/mindar/mindar-image-three.prod.js');
+    fetch('backs/backs.mind').catch(() => {});               // 先放進瀏覽器的快取
+  }
+  return arLoad;
+}
+if (!PREVIEW) setTimeout(() => preloadAR().catch(() => { arLoad = null; }), 600);   // 畫面先出來，0.6 秒後開始在背景下載
+
 async function startAR() {
   const btn = document.getElementById('btnCamera');
-  btn.disabled = true; btn.textContent = '啟動相機中…';
+  const label = btn.querySelector('small') || btn;
+  btn.disabled = true; label.textContent = '啟動相機中…';
+  // 先要相機權限（和下載程式同時進行）；拿到之後先關掉，等一下 AR 自己再開，就不會再問一次
+  const ask = navigator.mediaDevices && navigator.mediaDevices.getUserMedia
+    ? navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(s => s.getTracks().forEach(t => t.stop())).catch(() => {})
+    : Promise.resolve();
   try {
-    const { MindARThree } = await import('../vendor/mindar/mindar-image-three.prod.js');
+    const [{ MindARThree }] = await Promise.all([preloadAR(), ask]);
     const mindar = new MindARThree({
       container: document.getElementById('ar'),
       imageTargetSrc: 'backs/backs.mind',             // 四張名片背面的照片（第 1～4 個 = 1～4 號成員）
@@ -578,7 +596,7 @@ async function startAR() {
     buildBar();                                       // 掃不到時，也可以直接點上面的頭像看介紹
   } catch (e) {
     console.error(e);
-    btn.disabled = false; btn.textContent = '開啟相機，掃描名片';
+    btn.disabled = false; label.textContent = '開啟相機，掃描名片'; arLoad = null;
     toast('相機打不開：請允許使用相機，並用 Safari（iPhone）或 Chrome（Android）開啟。');
   }
 }
