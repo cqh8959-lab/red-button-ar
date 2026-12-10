@@ -41,7 +41,7 @@
 - three.js（`vendor/three`）：MIT License
 
 ## 團隊 AR 名片（掃名片背面）
-- 網址：https://cqh8959-lab.github.io/red-button-ar/team/（QR Code：`team/qr_team.png`，印在名片正面右下角）
+- 網址：https://cqh8959-lab.github.io/red-button-ar/team/（QR Code：`team/qr_team.png`；新版名片背面的 QR 放在右下角「AR名片」旁邊，`team/backs/back1～4.jpg` 已經放好）
 - 相機只用來「認人」：掃到誰的名片背面，畫面變暗，那個人的介紹出現在螢幕中間（不黏在名片上，所以不會歪、不會跑出螢幕）。
   一隻手指拖曳＝旋轉，兩隻手指＝放大縮小；「再掃一張」回到相機；掃不到時也可以直接點上面的頭像。
 - 辨識檔 `team/backs/backs.mind`：四張背面上的照片，用 `team/member1～4` 原始的高解析度照片裁出同一塊來做（照片越清楚越好認）。順序 1～4 號跟 `team/members.js` 一樣。
