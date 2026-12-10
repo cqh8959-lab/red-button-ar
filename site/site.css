@@ -637,3 +637,13 @@ footer { text-align: center; padding: 32px 16px; color: var(--muted); font-size:
   .survey-wrap .cmt-row { grid-template-columns: 1fr 1fr; }
   .survey-wrap .cmt-row > :last-child { grid-column: 1 / -1; }
 }
+
+/* 「立即試玩」：用簡易紅色按鈕（圖保持原比例），旁邊是字；滑過輕輕放大、按下去往下壓 */
+.play-btn.red-play { display: inline-flex; align-items: center; gap: 14px; background: none; box-shadow: none; padding: 0; color: #fff; border-radius: 0; }
+.play-btn.red-play img { width: 72px; height: 72px; display: block; filter: drop-shadow(0 4px 6px rgba(0,0,0,.35)); transition: transform .3s var(--ease); }
+.play-btn.red-play span { font-size: 22px; letter-spacing: .15em; }
+.play-btn.red-play:hover { transform: none; }
+.play-btn.red-play:hover img { transform: scale(1.06); }
+.play-btn.red-play:active { transform: none; box-shadow: none; }
+.play-btn.red-play:active img { transform: translateY(3px) scale(.95); }
+@media (max-width: 860px) { .play-btn.red-play img { width: 60px; height: 60px; } .play-btn.red-play span { font-size: 19px; } }
