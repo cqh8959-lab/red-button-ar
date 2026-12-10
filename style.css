@@ -48,7 +48,7 @@ a.ghost { color: var(--cyan); font-size: 15px; text-decoration: none; padding: 8
 #bar {
   position: fixed; z-index: 20; left: 0; right: 0;
   top: max(14px, env(safe-area-inset-top));
-  display: flex; justify-content: center; gap: 12px; padding: 0 12px;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; padding: 0 12px;
 }
 .chip { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .chip button {
@@ -64,7 +64,7 @@ a.ghost { color: var(--cyan); font-size: 15px; text-decoration: none; padding: 8
 .chip button:active { transform: scale(.92); }
 .chip.active button { border-color: var(--gold); transform: scale(1.08); box-shadow: 0 0 0 3px rgba(255,210,74,.35), 0 6px 16px rgba(0,0,0,.35); }
 .chip label {
-  font-size: 11px; font-weight: 700; color: #fff;
+  font-size: 13px; font-weight: 700; color: #fff;
   text-shadow: 0 1px 3px rgba(0,0,0,.8);
   max-width: 76px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
@@ -138,3 +138,20 @@ a.ghost { color: var(--cyan); font-size: 15px; text-decoration: none; padding: 8
 }
 #rescan.show { opacity: 1; transform: none; pointer-events: auto; }
 #rescan:active { transform: scale(.94); }
+
+/* 頭像可以點的提示：還沒點過時，頭像輕輕放大縮小（不發光、不左右搖），下面一行字說明 */
+.bar-hint {
+  flex-basis: 100%; margin: 0; text-align: center; pointer-events: none;
+  transition: opacity .5s cubic-bezier(.22,.8,.25,1), transform .5s cubic-bezier(.22,.8,.25,1);
+}
+.bar-hint span {
+  display: inline-block; padding: 6px 14px; border-radius: 999px; background: rgba(11, 8, 32, .72);
+  font-size: 14px; font-weight: 700; color: #fff;
+}
+.bar-hint span::before {
+  content: ''; display: inline-block; width: 0; height: 0; margin-right: 8px; vertical-align: 2px;
+  border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 8px solid #fff;
+}
+#bar:not(.tried) .chip:not(.active) button { animation: chipBreathe 2.4s cubic-bezier(.45,0,.55,1) infinite; }
+@keyframes chipBreathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+#bar.tried .bar-hint { opacity: 0; transform: translateY(-6px); }

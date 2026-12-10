@@ -436,6 +436,11 @@ function buildBar() {
   pb.onclick = () => { if (arMode && !locked) { mode = 'portal'; openPortal(); lockOn(); } else openPortal(); };
   const pl = document.createElement('label'); pl.textContent = '窗戶';
   pc.append(pb, pl); bar.appendChild(pc);
+  // 提示：圓形頭像可以點（點過一次之後提示就淡掉，頭像也不再輕輕放大縮小）
+  const hint = document.createElement('p'); hint.className = 'bar-hint';
+  hint.innerHTML = '<span>點上面的頭像，換一個角色看</span>';
+  bar.appendChild(hint);
+  bar.querySelectorAll('.chip button').forEach(btn => btn.addEventListener('click', () => bar.classList.add('tried')));
   bar.classList.remove('hidden');
 }
 function setActiveChip(i) {
