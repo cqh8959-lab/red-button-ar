@@ -10,13 +10,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=20261210c">
+<link rel="stylesheet" href="site.css?v=20261211a">
 </head>
 <body>
 
   <div class="ticker" id="top" aria-hidden="true"><div class="ticker-track" id="tickerTrack"></div></div>
   <header class="topbar">
-    <a class="logo" href="#top"><img src="img/wordmark_small.png" alt="主編的紅色按鈕" draggable="false" width="95" height="46" style="height:46px;width:auto"><img class="logo-mark" src="img/brand/red_button_180.png" alt="" draggable="false" width="40" height="40"></a>
+    <a class="logo" href="#top"><img src="img/wordmark_small.png" alt="主編的紅色按鈕" draggable="false" width="95" height="46" style="height:46px;width:auto"></a>
     <nav>
       <a href="#desk">故事</a>
       <a href="#nights">三個晚上</a>
@@ -28,8 +28,12 @@
       <a href="#survey">問卷與建議</a>
       <a href="#team">製作團隊</a>
     </nav>
+    <a class="nav-play" href="https://nhao19953.itch.io/red-button" target="_blank" rel="noopener noreferrer" aria-label="立即遊玩" title="立即遊玩"><img src="img/brand/red_button_180.png" alt="" draggable="false" width="40" height="40"></a>
   </header>
 
+
+<!-- 跟著捲動的紅色按鈕：捲過首頁後出現在右下角，按了開新分頁去玩 -->
+<a class="float-play" id="floatPlay" href="https://nhao19953.itch.io/red-button" target="_blank" rel="noopener noreferrer" aria-label="立即遊玩"><img src="img/brand/red_button_180.png" alt="" draggable="false" width="64" height="64"><span>立即遊玩</span></a>
 
 <main>
 
@@ -44,7 +48,7 @@
         <p>總編只在乎一個數字。三個晚上，你要把一位女演員的新聞送上發燒榜第一名。</p>
         <p class="muted">試試看：右邊的編輯台，換一個標題。</p>
         <!-- 遊戲的下載／試玩網址貼在 data-play-url 裡（例如 itch.io 頁面）；還沒有網址時，按了會捲到「三個晚上」 -->
-        <a class="play-btn story-play red-play" id="playBtn" href="#nights" data-play-url=""><img src="img/brand/red_button_180.png" alt="" draggable="false" width="72" height="72"><span>立即試玩</span></a>
+        <a class="play-btn story-play red-play" id="playBtn" href="#nights" data-play-url="https://nhao19953.itch.io/red-button"><img src="img/brand/red_button_180.png" alt="" draggable="false" width="72" height="72"><span>立即試玩</span></a>
       </div>
       <div class="paper reveal" id="draft">
         <div class="paper-top"><span>草稿</span><span class="mono">23:10</span></div>
@@ -412,7 +416,7 @@
 <script src="stage.js?v=20261207"></script>
 <script src="forms.js?v=20261209"></script>
 <script src="comment.js?v=20261209"></script>
-<script src="site.js?v=20261209"></script>
+<script src="site.js?v=20261211a"></script>
 <script src="lens.js?v=20261209"></script>
 <script src="quiz.js?v=20261208"></script>
 <script src="gacha.js?v=20261209c"></script>

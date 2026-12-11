@@ -21,7 +21,11 @@ window.addEventListener('resize', function () {
 
   // ---------- 上方選單：往下捲之後加深色底 ----------
   var topbar = document.querySelector('.topbar');
-  function onScroll() { if (topbar) topbar.classList.toggle('scrolled', window.scrollY > 40); }
+  var floatPlay = document.getElementById('floatPlay');
+  function onScroll() {
+    if (topbar) topbar.classList.toggle('scrolled', window.scrollY > 40);
+    if (floatPlay) floatPlay.classList.toggle('show', window.scrollY > window.innerHeight * 0.6);   // 捲過首頁才出現
+  }
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 

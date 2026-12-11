@@ -647,3 +647,19 @@ footer { text-align: center; padding: 32px 16px; color: var(--muted); font-size:
 .play-btn.red-play:active { transform: none; box-shadow: none; }
 .play-btn.red-play:active img { transform: translateY(3px) scale(.95); }
 @media (max-width: 860px) { .play-btn.red-play img { width: 60px; height: 60px; } .play-btn.red-play span { font-size: 19px; } }
+
+/* 選單最右邊的紅色按鈕：按了去玩遊戲 */
+.topbar nav { margin-left: auto; }
+.nav-play { display: block; flex: none; line-height: 0; }
+.nav-play img { width: 40px; height: 40px; display: block; filter: drop-shadow(0 2px 4px rgba(0,0,0,.35)); transition: transform .3s var(--ease); }
+.topbar.scrolled .nav-play img { width: 34px; height: 34px; }
+.nav-play:hover img { transform: scale(1.08); }
+.nav-play:active img { transform: translateY(2px) scale(.94); }
+
+/* 跟著捲動的紅色按鈕：固定在右下角，捲過首頁才慢慢浮上來 */
+.float-play { position: fixed; right: 24px; bottom: 24px; z-index: 80; display: flex; align-items: center; gap: 10px; padding: 6px 18px 6px 6px; border-radius: 999px; background: rgba(18,16,31,.88); box-shadow: 0 8px 20px rgba(0,0,0,.4); color: #fff; text-decoration: none; font-weight: 800; letter-spacing: .12em; font-size: 16px; opacity: 0; transform: translateY(24px); pointer-events: none; transition: opacity .45s var(--ease), transform .45s var(--ease); }
+.float-play.show { opacity: 1; transform: none; pointer-events: auto; }
+.float-play img { width: 56px; height: 56px; display: block; transition: transform .3s var(--ease); }
+.float-play:hover img { transform: scale(1.07); }
+.float-play:active img { transform: translateY(2px) scale(.94); }
+@media (max-width: 600px) { .float-play { right: 16px; bottom: 16px; padding: 4px; } .float-play span { display: none; } .float-play img { width: 52px; height: 52px; } }
