@@ -159,3 +159,36 @@ window.addEventListener('resize', function () {
   addEventListener('resize', update);
   update();
 })();
+
+// 背景的大紅色按鈕：跟著捲動左右慢慢滑；到了「發布台」（有水的那一頁）沉進水裡消失，離開後再浮上來
+(function () {
+  var el = document.getElementById('bgButton');
+  var press = document.getElementById('press');
+  if (!el) return;
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var x = null, sunk = false, ticking = false;
+  function target() {
+    var w = el.offsetWidth, vw = window.innerWidth;
+    var swing = still ? 0 : Math.sin(window.scrollY / 700);        // 往下捲：左右來回
+    return { x: (vw - w) / 2 + swing * (vw - w) * 0.42, tilt: swing * 8 };
+  }
+  function frame() {
+    ticking = false;
+    var t = target();
+    if (x === null) x = t.x;
+    x += (t.x - x) * 0.12;                                        // 緩動跟上，不會一下跳過去
+    el.style.transform = 'translate(' + x.toFixed(1) + 'px, -50%) rotate(' + t.tilt.toFixed(2) + 'deg)';
+    if (Math.abs(t.x - x) > 0.5) request();
+  }
+  function request() { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }
+  window.addEventListener('scroll', request, { passive: true });
+  window.addEventListener('resize', request);
+  request();
+  if (press && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      var inWater = entries[0].isIntersecting;
+      if (inWater && !sunk) { sunk = true; el.classList.remove('rise'); el.classList.add('sink'); }
+      else if (!inWater && sunk) { sunk = false; el.classList.remove('sink'); void el.offsetWidth; el.classList.add('rise'); }
+    }, { rootMargin: '-35% 0px -35% 0px' }).observe(press);
+  }
+})();

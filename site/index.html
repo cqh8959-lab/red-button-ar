@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=20261211a">
+<link rel="stylesheet" href="site.css?v=20261211d">
 </head>
 <body>
 
@@ -32,6 +32,9 @@
   </header>
 
 
+<!-- 背景的大紅色按鈕：跟著捲動左右滑；到了「發布台」碰到水就沉下去消失，離開後再浮上來 -->
+<div class="bg-button" id="bgButton" aria-hidden="true"><img src="img/brand/red_button_512.png" alt="" draggable="false"><i class="ripple"></i></div>
+
 <!-- 跟著捲動的紅色按鈕：捲過首頁後出現在右下角，按了開新分頁去玩 -->
 <a class="float-play" id="floatPlay" href="https://nhao19953.itch.io/red-button" target="_blank" rel="noopener noreferrer" aria-label="立即遊玩"><img src="img/brand/red_button_180.png" alt="" draggable="false" width="64" height="64"><span>立即遊玩</span></a>
 
@@ -47,9 +50,8 @@
         <p>桌上有一顆紅色按鈕。按下去，新聞就發出去；發出去，點閱就往上跳。</p>
         <p>總編只在乎一個數字。三個晚上，你要把一位女演員的新聞送上發燒榜第一名。</p>
         <p class="muted">試試看：右邊的編輯台，換一個標題。</p>
-        <!-- 遊戲的下載／試玩網址貼在 data-play-url 裡（例如 itch.io 頁面）；還沒有網址時，按了會捲到「三個晚上」 -->
-        <a class="play-btn story-play red-play" id="playBtn" href="#nights" data-play-url="https://nhao19953.itch.io/red-button"><img src="img/brand/red_button_180.png" alt="" draggable="false" width="72" height="72"><span>立即試玩</span></a>
       </div>
+      <div class="desk-right">
       <div class="paper reveal" id="draft">
         <div class="paper-top"><span>草稿</span><span class="mono">23:10</span></div>
         <h3 class="draft-title" id="draftTitle">女演員宋羽晴出席活動，談近況</h3>
@@ -62,6 +64,9 @@
           <button class="choice" data-t="宋羽晴深夜崩潰？畫面曝光" data-v="58" data-c="60" role="radio" aria-checked="false">加個問號</button>
           <button class="choice" data-t="【獨家】宋羽晴失控！網友：退圈吧" data-v="96" data-c="18" role="radio" aria-checked="false">最聳動</button>
         </div>
+      </div>
+      <!-- 放在右邊：按了捲到下一頁「三個晚上」（遊戲網址在選單右邊和右下角的紅色按鈕） -->
+      <a class="play-btn story-play red-play reveal" id="playBtn" href="#nights"><img src="img/brand/red_button_180.png" alt="" draggable="false" width="72" height="72"><span>立即試玩</span></a>
       </div>
     </div>
   </section>
@@ -416,7 +421,7 @@
 <script src="stage.js?v=20261207"></script>
 <script src="forms.js?v=20261209"></script>
 <script src="comment.js?v=20261209"></script>
-<script src="site.js?v=20261211a"></script>
+<script src="site.js?v=20261211c"></script>
 <script src="lens.js?v=20261209"></script>
 <script src="quiz.js?v=20261208"></script>
 <script src="gacha.js?v=20261209c"></script>

@@ -663,3 +663,25 @@ footer { text-align: center; padding: 32px 16px; color: var(--muted); font-size:
 .float-play:hover img { transform: scale(1.07); }
 .float-play:active img { transform: translateY(2px) scale(.94); }
 @media (max-width: 600px) { .float-play { right: 16px; bottom: 16px; padding: 4px; } .float-play span { display: none; } .float-play img { width: 52px; height: 52px; } }
+
+/* 故事：「立即試玩」放在右邊（編輯台下面） */
+.desk-right { display: flex; flex-direction: column; align-items: flex-end; gap: 28px; min-width: 0; }
+.desk-right > .paper { align-self: stretch; }
+.desk-right .story-play { margin-top: 0; }
+@media (max-width: 860px) { .desk-right { align-items: center; } }
+
+/* 背景的大紅色按鈕：淡淡的、不擋點擊；位置由 site.js 跟著捲動算 */
+.bg-button { position: fixed; left: 0; top: 50%; width: min(46vmin, 420px); aspect-ratio: 1; z-index: 1; pointer-events: none; opacity: .14; will-change: transform; transition: opacity .5s var(--ease); }
+.bg-button img { width: 100%; height: 100%; display: block; transform-origin: 50% 100%; transition: transform .7s cubic-bezier(.55,0,.8,.4), opacity .6s ease-in; }
+.bg-button .ripple { position: absolute; left: 50%; bottom: -4%; width: 40%; height: 10%; margin-left: -20%; border-radius: 50%; border: 3px solid rgba(255,255,255,.9); opacity: 0; transform: scale(.4); }
+/* 碰到水：往下沉、壓扁、淡掉，水面冒出一圈漣漪 */
+.bg-button.sink img { transform: translateY(70%) scale(1.05, .2); opacity: 0; }
+.bg-button.sink .ripple { animation: bgRipple .9s .35s cubic-bezier(.2,.7,.3,1) forwards; }
+@keyframes bgRipple { 0% { opacity: .9; transform: scale(.4); } 100% { opacity: 0; transform: scale(2.6); } }
+/* 下一頁再浮上來：先在下面，輕輕彈上來 */
+.bg-button.rise img { animation: bgRise .8s cubic-bezier(.34,1.56,.64,1); }
+@keyframes bgRise { 0% { transform: translateY(60%) scale(.9, .4); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@media (max-width: 600px) { .bg-button { opacity: .1; } }
+@media (prefers-reduced-motion: reduce) { .bg-button img, .bg-button .ripple { transition: none; animation: none !important; } }
+/* 背景按鈕用「濾色」疊上去：只在深色的底上看得到紅色，淺色的卡片和白字幾乎不受影響 */
+.bg-button { mix-blend-mode: screen; opacity: .2; }
