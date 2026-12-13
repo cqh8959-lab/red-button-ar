@@ -172,3 +172,11 @@ a.ghost { color: var(--cyan); font-size: 15px; text-decoration: none; padding: 8
 #bar:not(.tried) .chip:not(.active) button { animation: chipBreathe 2.4s cubic-bezier(.45,0,.55,1) infinite; }
 @keyframes chipBreathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
 #bar.tried .bar-hint { opacity: 0; transform: translateY(-6px); }
+
+/* 滑鼠游標：跟遊戲一樣的藍色箭頭（比遊戲裡小一點） */
+html, body, *, *::before, *::after {
+  cursor: url("site/img/cursor.png") 1 1, auto !important;
+  cursor: -webkit-image-set(url("site/img/cursor.png") 1x, url("site/img/cursor@2x.png") 2x) 1 1, auto !important;
+  cursor: image-set(url("site/img/cursor.png") 1x, url("site/img/cursor@2x.png") 2x) 1 1, auto !important;
+}
+input, textarea { cursor: text !important; }

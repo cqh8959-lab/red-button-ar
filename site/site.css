@@ -685,3 +685,11 @@ footer { text-align: center; padding: 32px 16px; color: var(--muted); font-size:
 @media (prefers-reduced-motion: reduce) { .bg-button img, .bg-button .ripple { transition: none; animation: none !important; } }
 /* 背景按鈕用「濾色」疊上去：只在深色的底上看得到紅色，淺色的卡片和白字幾乎不受影響 */
 .bg-button { mix-blend-mode: screen; opacity: .2; }
+
+/* 滑鼠游標：跟遊戲一樣的藍色箭頭（比遊戲裡小一點）；輸入框保留打字用的游標 */
+html, body, *, *::before, *::after {
+  cursor: url("img/cursor.png") 1 1, auto !important;
+  cursor: -webkit-image-set(url("img/cursor.png") 1x, url("img/cursor@2x.png") 2x) 1 1, auto !important;
+  cursor: image-set(url("img/cursor.png") 1x, url("img/cursor@2x.png") 2x) 1 1, auto !important;
+}
+input[type="text"], input[type="email"], input:not([type]), textarea { cursor: text !important; }
