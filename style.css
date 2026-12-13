@@ -180,3 +180,25 @@ html, body, *, *::before, *::after {
   cursor: image-set(url("site/img/cursor.png") 1x, url("site/img/cursor@2x.png") 2x) 1 1, auto !important;
 }
 input, textarea { cursor: text !important; }
+
+/* 回到網頁：左上角，兩個 AR 頁面都有；上面那排頭像往下移一點，不會疊在一起 */
+#backToSite {
+  position: fixed; z-index: 30;
+  left: max(12px, env(safe-area-inset-left));
+  top: max(12px, env(safe-area-inset-top));
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 14px 8px 12px; border-radius: 999px;
+  background: rgba(255, 255, 255, .92); color: #1b1830;
+  font-size: 14px; font-weight: 700; text-decoration: none; line-height: 1;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+  transition: transform .25s cubic-bezier(.22,.8,.25,1);
+}
+#backToSite:hover { transform: scale(1.04); }
+#backToSite:active { transform: scale(.94); }
+#backToSite i {            /* 往左的小三角形（用邊框畫，不用特殊符號） */
+  width: 0; height: 0; border-style: solid;
+  border-width: 5px 7px 5px 0; border-color: transparent currentColor transparent transparent;
+}
+@media (max-width: 760px) {   /* 手機：頭像那排會碰到左上角的按鈕，往下移一點；電腦畫面夠寬，維持原位 */
+  #bar { top: calc(max(12px, env(safe-area-inset-top)) + 48px); }
+}

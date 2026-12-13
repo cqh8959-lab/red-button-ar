@@ -40,9 +40,10 @@ function canvasFor(w, h, res = RES) {
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';   // 照片縮小時用高品質
   return [{ width: cw, height: ch, real }, g];
 }
-function toTexture(c) {
+function toTexture(c, sharp = false) {
   const t = new THREE.CanvasTexture(c.real || c);
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  if (sharp) { t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; }   // 照片：不用模糊的縮小版，直接用原圖取樣，看起來比較清楚
   return t;
 }
 
@@ -63,6 +64,13 @@ function wrapLines(g, text, maxW, maxLines) {
     if (g.measureText(line + ch).width > maxW && line) { lines.push(line); line = ch; } else line += ch;
   }
   if (line) lines.push(line);
+  // 最後一行不要只剩一、兩個字（例如「喜。」自己一行）：從上一行搬兩個字下來，兩行比較平均
+  if (lines.length > 1 && [...lines[lines.length - 1]].length <= 2) {
+    const prev = [...lines[lines.length - 2]];
+    const moved = prev.splice(prev.length - 2, 2).join('');
+    lines[lines.length - 2] = prev.join('');
+    lines[lines.length - 1] = moved + lines[lines.length - 1];
+  }
   if (lines.length > maxLines) { lines.length = maxLines; lines[maxLines - 1] = lines[maxLines - 1].slice(0, -1) + '…'; }
   return lines;
 }
@@ -105,7 +113,7 @@ function isLight(hex) {
 
 function drawBack(p) {
   const [c, g] = canvasFor(PLATE_W, PLATE_H);
-  glass(g, c.width, c.height, 40, 'rgba(18,20,48,0.42)', 'rgba(255,255,255,0.32)');
+  glass(g, c.width, c.height, 40, 'rgba(18,20,48,0.97)', 'rgba(255,255,255,0.32)');   // 底比較不透明：後面名片上的字不會跟按鈕疊在一起
   // 上緣一道很淡的成員代表色光（不是發光邊框，是玻璃裡透出來的顏色）
   const top = g.createLinearGradient(0, 0, 0, c.height * 0.35);
   top.addColorStop(0, colorsOf(p)[0] + '33'); top.addColorStop(1, colorsOf(p)[0] + '00');
@@ -116,7 +124,7 @@ function drawBack(p) {
 }
 
 function drawAvatar(p, img) {
-  const [c, g] = canvasFor(0.3, 0.3, 4);                   // 頭像用更多像素畫：照片放大後也清楚
+  const [c, g] = canvasFor(0.3, 0.3, Math.min(3, Math.max(2, window.devicePixelRatio || 1)));   // 頭像的像素跟著螢幕密度：夠清楚，又不會縮太多變糊
   const s = c.width, r = s / 2 - 8;
   g.save(); g.beginPath(); g.arc(s / 2, s / 2, r, 0, Math.PI * 2); g.closePath();
   g.fillStyle = 'rgba(255,255,255,0.08)'; g.fill();
@@ -243,6 +251,7 @@ const glow = (() => {
   g.fillStyle = grd; g.fillRect(0, 0, c.width, c.height);
   const m = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.5), new THREE.MeshBasicMaterial({ map: toTexture(c), transparent: true, depthWrite: false, opacity: 0 }));
   m.position.set(0, -CARD_ASPECT * 0.28, 0.003);
+  m.renderOrder = 0;                                  // 光暈先畫：玻璃介紹蓋在它上面，按鈕那一排不會被照亮、透出名片
   root.add(m);
   return m;
 })();
@@ -252,8 +261,8 @@ let tappables = [];
 let traits = [];
 let shownAt = 0, hiding = null;
 
-function addPiece(canvas, w, h, x, y, z, delay, order) {
-  const mat = new THREE.MeshBasicMaterial({ map: toTexture(canvas), transparent: true, depthWrite: false, depthTest: false, opacity: 0, side: THREE.DoubleSide });
+function addPiece(canvas, w, h, x, y, z, delay, order, sharp = false) {
+  const mat = new THREE.MeshBasicMaterial({ map: toTexture(canvas, sharp), transparent: true, depthWrite: false, depthTest: false, opacity: 0, side: THREE.DoubleSide });
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
   mesh.renderOrder = order;
   stand.add(mesh);
@@ -285,7 +294,7 @@ async function build(index) {
   clearPieces();
   const left = -PLATE_W / 2 + PAD;                                      // 內容的左邊界
   addPiece(drawBack(p), PLATE_W, PLATE_H, 0, PLATE_H / 2, 0, 0, 1);
-  addPiece(drawAvatar(p, photo), 0.3, 0.3, left + 0.15, 1.17, 0.05, 0.10, 3);
+  addPiece(drawAvatar(p, photo), 0.3, 0.3, left + 0.15, 1.17, 0.05, 0.10, 3, true);
   addPiece(drawName(p), 0.56, 0.3, left + 0.3 + 0.05 + 0.28, 1.17, 0.035, 0.16, 3);
   addPiece(drawIntro(p), INNER, 0.2, 0, 0.84, 0.03, 0.24, 2);
   addPiece(drawSkills(p), INNER, 0.15, 0, 0.635, 0.03, 0.30, 2);
