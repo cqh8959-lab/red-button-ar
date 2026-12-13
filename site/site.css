@@ -675,8 +675,8 @@ footer { text-align: center; padding: 32px 16px; color: var(--muted); font-size:
 .bg-button img { width: 100%; height: 100%; display: block; transform-origin: 50% 100%; transition: transform .7s cubic-bezier(.55,0,.8,.4), opacity .6s ease-in; }
 .bg-button .ripple { position: absolute; left: 50%; bottom: -4%; width: 40%; height: 10%; margin-left: -20%; border-radius: 50%; border: 3px solid rgba(255,255,255,.9); opacity: 0; transform: scale(.4); }
 /* 碰到水：往下沉、壓扁、淡掉，水面冒出一圈漣漪 */
-.bg-button.sink img { transform: translateY(70%) scale(1.05, .2); opacity: 0; }
-.bg-button.sink .ripple { animation: bgRipple .9s .35s cubic-bezier(.2,.7,.3,1) forwards; }
+.bg-button.sink img { opacity: 0; transition: opacity .8s ease; }   /* 消失：只慢慢淡出，不沉、不壓扁 */
+.bg-button.sink .ripple { animation: none; }
 @keyframes bgRipple { 0% { opacity: .9; transform: scale(.4); } 100% { opacity: 0; transform: scale(2.6); } }
 /* 下一頁再浮上來：先在下面，輕輕彈上來 */
 .bg-button.rise img { animation: bgRise .8s cubic-bezier(.34,1.56,.64,1); }
