@@ -184,11 +184,16 @@ window.addEventListener('resize', function () {
   window.addEventListener('scroll', request, { passive: true });
   window.addEventListener('resize', request);
   request();
-  if (press && 'IntersectionObserver' in window) {
-    new IntersectionObserver(function (entries) {
-      var inWater = entries[0].isIntersecting;
-      if (inWater && !sunk) { sunk = true; el.classList.remove('rise'); el.classList.add('sink'); }
-      else if (!inWater && sunk) { sunk = false; el.classList.remove('sink'); void el.offsetWidth; el.classList.add('rise'); }
-    }, { rootMargin: '-35% 0px -35% 0px' }).observe(press);
+  // 會讓按鈕消失的頁面：發布台（水）、濾鏡明信片（紅色鏡片會跟背景的紅色按鈕撞在一起）
+  var hideIn = [press, document.getElementById('lens')].filter(Boolean);
+  if (hideIn.length && 'IntersectionObserver' in window) {
+    var inside = {};
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { inside[e.target.id] = e.isIntersecting; });
+      var hide = Object.keys(inside).some(function (k) { return inside[k]; });
+      if (hide && !sunk) { sunk = true; el.classList.remove('rise'); el.classList.add('sink'); }
+      else if (!hide && sunk) { sunk = false; el.classList.remove('sink'); void el.offsetWidth; el.classList.add('rise'); }
+    }, { rootMargin: '-35% 0px -35% 0px' });
+    hideIn.forEach(function (sec) { io.observe(sec); });
   }
 })();
