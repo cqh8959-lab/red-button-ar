@@ -584,7 +584,7 @@ let arLoad = null;
 function preloadAR() {
   if (!arLoad) {
     arLoad = import('./vendor/mindar/mindar-image-three.prod.js');
-    fetch('./assets/card.mind').catch(() => {});               // 先放進瀏覽器的快取
+    fetch('./assets/card.mind?v=2').catch(() => {});               // 先放進瀏覽器的快取
   }
   return arLoad;
 }
@@ -602,11 +602,12 @@ async function startAR() {
     const [{ MindARThree }] = await Promise.all([preloadAR(), ask]);
     const mindar = new MindARThree({
       container: document.getElementById('ar'),
-      imageTargetSrc: './assets/card.mind',
+      imageTargetSrc: './assets/card.mind?v=2',          // 兩張辨識圖：0＝名片正面、1＝主視覺海報（比例跟名片幾乎一樣，角色放法共用）
       uiLoading: 'no', uiScanning: 'no', uiError: 'no',
       warmupTolerance: 2,                             // 連續認到 2 次就算數（比較快對到）
     });
     mindar.addAnchor(0).onTargetFound = () => lockOn();
+    mindar.addAnchor(1).onTargetFound = () => lockOn();
     await mindar.start();
     mindarRef = mindar; arMode = true;
     document.getElementById('start').classList.add('hidden');
