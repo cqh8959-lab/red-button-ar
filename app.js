@@ -242,7 +242,7 @@ const portal = buildPortal();
 holo.root.add(portal.group);
 let mode = 'holo';             // 'holo'＝全息投影的角色；'portal'＝窗戶傳送門
 let portalLevel = 0, portalTarget = 0;
-let current = 0;
+let current = Math.min(CHARACTERS.length - 1, Math.max(0, (parseInt(params.get('c'), 10) || 1) - 1));   // 網址 ?c=2 直接打開第 2 個角色（角色 QR Code 用）
 let phase = 'idle';            // idle → intro（底座、光柱、角色出現）→ shown；切換：out → in
 let phaseStart = 0;
 let next = 0;
@@ -546,7 +546,7 @@ async function startPreview() {
   document.getElementById('start').classList.add('hidden');
   buildBar();
   await openViewer(false);
-  if (params.has('portal')) openPortal(); else playIntro(0);
+  if (params.has('portal')) openPortal(); else playIntro(current);
 }
 
 // ---------------- AR 模式（相機只用來「認名片」） ----------------
