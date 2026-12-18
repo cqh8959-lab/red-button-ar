@@ -539,6 +539,22 @@ footer { text-align: center; padding: 32px 16px; color: var(--muted); font-size:
   #team .muted { margin-top: 0; }
   #team .team-grid { margin-top: 16px; }
 }
+/* 螢幕比較矮（或瀏覽器放大）時：整區縮緊，標題＋四張名片還是一個畫面看得完 */
+@media (min-width: 900px) and (max-height: 900px) {
+  #team { padding-top: 12px; padding-bottom: 12px; }
+  #team .kicker { margin-bottom: 2px; }
+  #team h2 { font-size: clamp(28px, 5.2vh, 44px); margin: 0 0 4px; }
+  #team .muted { font-size: 14px; }
+  #team .team-grid { margin-top: 10px; gap: 16px; }
+  #team .member { padding: 14px 14px 12px; gap: 2px; }
+  #team .member-face { width: clamp(60px, 10vh, 96px); height: clamp(60px, 10vh, 96px); margin-bottom: 4px; }
+  #team .member-name { font-size: 19px; }
+  #team .member-role { font-size: 13px; }
+  #team .member-intro { font-size: 14px; line-height: 1.5; margin-top: 2px; }
+  #team .member-tags { margin-top: 4px; gap: 4px; }
+  #team .member-tags li { font-size: 11px; padding: 1px 8px; }
+  #team .member-actions { padding-top: 8px; gap: 2px; }
+}
 
 /* 發布台：本身就是一整個畫面高的舞台 → 從選單跳過來時捲到最上面，下面的紅色字條才不會被切掉 */
 #press { scroll-margin-top: 0; }
