@@ -82,7 +82,7 @@
     var scoreBtn = scoreBox.querySelector('.on');
     if (hasBad(text) || hasBad(name)) { refresh(); textEl.focus(); return; }
     if (!scoreBtn) { say('請先選一個分數（1～5）。', 'warn'); return; }
-    if (text.length < 2) { say('建議再多寫幾個字，我們才看得懂喔。', 'warn'); textEl.focus(); return; }
+    if (!text) { say('請寫一點想法再送出喔。', 'warn'); textEl.focus(); return; }   // 沒有字數限制，只要不是空白就能送
     var wait = 30 - Math.floor((Date.now() - lastSent()) / 1000);
     if (wait > 0) { say('剛剛已經送出一則了，' + wait + ' 秒後可以再送。', 'warn'); return; }
     var en = cfg.feedbackEntries || {};
