@@ -490,7 +490,7 @@ async function openViewer(overCamera) {
     previewCam = { camera, controls };
 
     // 桌面上的名片（掃到名片之後也用這張，角色就站在上面）
-    const cardTex = new THREE.TextureLoader().load('assets/card_front.jpg'); cardTex.colorSpace = THREE.SRGBColorSpace;
+    const cardTex = new THREE.TextureLoader().load('assets/desk_art.jpg'); cardTex.colorSpace = THREE.SRGBColorSpace;
     const card = new THREE.Mesh(new THREE.PlaneGeometry(1, CARD_ASPECT), new THREE.MeshBasicMaterial({ map: cardTex }));
     scene.add(card);
     // 窗戶模式下名片換成「中間挖洞」的版本
