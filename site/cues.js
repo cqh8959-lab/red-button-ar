@@ -50,9 +50,10 @@
 
   // ---------- 手指動畫：第一次看到某一種可以操作的東西時，示範一次 ----------
   var finger = null, fingerTimer = null;
-  var followRaf = 0;
+  var followRaf = 0, demoEl = null;
   function hideFinger() {
     cancelAnimationFrame(followRaf);
+    if (demoEl) { demoEl.classList.remove('cue-demo-move'); demoEl = null; }
     if (!finger) return;
     finger.classList.remove('show');
     clearTimeout(fingerTimer);
@@ -78,7 +79,9 @@
     cancelAnimationFrame(followRaf);
     placeFinger(el);
     // 濾鏡明信片的圈自己會慢慢繞：手指每一格都跟著圈的中心走，看起來就像手指在拖著圈
-    var follow = el.id === 'lensRing';
+    //   發布台中間的角色：示範時角色自己左右滑一點，手指一樣跟著角色走
+    var follow = el.id === 'lensRing' || el.id === 'heroChar';
+    if (el.id === 'heroChar') { demoEl = el; el.classList.add('cue-demo-move'); }
     finger.dataset.kind = follow ? 'follow' : kind;
     finger.classList.remove('show'); void finger.offsetWidth;
     finger.classList.add('show');

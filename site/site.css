@@ -769,3 +769,7 @@ input[type="text"], input[type="email"], input:not([type]), textarea { cursor: t
 /* 跟著圈走的手指：只輕輕按著（不再自己左右滑），位置由 cues.js 每一格跟著圈 */
 .cue-finger.show[data-kind="follow"] { animation: cueFingerHold 1.6s var(--ease) infinite; }
 @keyframes cueFingerHold { 0%,100% { scale: .9; } 50% { scale: .82; } }
+/* 發布台的角色：手指示範時，角色跟著左右滑（緩動），手指跟著角色 */
+.hero-char.cue-demo-move { animation: cueDemoMove 2.4s cubic-bezier(.45,0,.55,1) infinite; }
+@keyframes cueDemoMove { 0%,100% { translate: 0 0; } 30% { translate: 60px 0; } 70% { translate: -60px 0; } }
+@media (prefers-reduced-motion: reduce) { .hero-char.cue-demo-move { animation: none; } }
