@@ -29,15 +29,22 @@
   }
 
   // 玩家動過了：那一個就不再提示
-  document.addEventListener('pointerdown', function (e) {
-    var el = e.target.closest(TAP + ',' + DRAG + ',' + FLIP + '');
-    if (!el) return;
+  // 點擊／翻面用 click 才算（iPad 手指按著卡片滑頁面不算點過）；拖曳用按下就算
+  function used(el) {
     // 同一組（同一排的選項、同一列的卡片）點過一個，整組都不再發紅光
     var group = el.parentElement ? Array.prototype.filter.call(el.parentElement.children, function (c) { return c.matches(TAP + ',' + FLIP); }) : [];
     if (group.indexOf(el) < 0) group.push(el);
     group.forEach(function (g) { g.dataset.cueDone = '1'; g.classList.remove('cue-tap', 'cue-drag', 'cue-flip'); });
     hideFinger();
     setTimeout(tag, 60);
+  }
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest(TAP + ',' + FLIP);
+    if (el) used(el);
+  }, true);
+  document.addEventListener('pointerdown', function (e) {
+    var el = e.target.closest(DRAG);
+    if (el) used(el);
   }, true);
 
   // ---------- 手指動畫：第一次看到某一種可以操作的東西時，示範一次 ----------
