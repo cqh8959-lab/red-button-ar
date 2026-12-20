@@ -50,10 +50,17 @@
 
   // ---------- 手指動畫：第一次看到某一種可以操作的東西時，示範一次 ----------
   var finger = null, fingerTimer = null;
+  var followRaf = 0;
   function hideFinger() {
+    cancelAnimationFrame(followRaf);
     if (!finger) return;
     finger.classList.remove('show');
     clearTimeout(fingerTimer);
+  }
+  function placeFinger(el) {
+    var r = el.getBoundingClientRect();
+    finger.style.left = (r.left + r.width / 2 + window.scrollX) + 'px';
+    finger.style.top = (r.top + r.height / 2 + window.scrollY) + 'px';
   }
   // 每一個示範的地方各自記：發布台的角色、濾鏡明信片的圈……各出現一次就好
   function fingerKey(el, kind) { return 'rb_cue_' + (el.id || kind); }
@@ -68,14 +75,16 @@
       finger.setAttribute('aria-hidden', 'true');
       document.body.appendChild(finger);
     }
-    var r = el.getBoundingClientRect();
-    finger.style.left = (r.left + r.width / 2 + window.scrollX) + 'px';
-    finger.style.top = (r.top + r.height / 2 + window.scrollY) + 'px';
-    finger.dataset.kind = kind;
+    cancelAnimationFrame(followRaf);
+    placeFinger(el);
+    // 濾鏡明信片的圈自己會慢慢繞：手指每一格都跟著圈的中心走，看起來就像手指在拖著圈
+    var follow = el.id === 'lensRing';
+    finger.dataset.kind = follow ? 'follow' : kind;
     finger.classList.remove('show'); void finger.offsetWidth;
     finger.classList.add('show');
+    if (follow) (function track() { placeFinger(el); followRaf = requestAnimationFrame(track); })();
     clearTimeout(fingerTimer);
-    fingerTimer = setTimeout(hideFinger, 4200);
+    fingerTimer = setTimeout(hideFinger, follow ? 5200 : 4200);
   }
 
   if ('IntersectionObserver' in window) {

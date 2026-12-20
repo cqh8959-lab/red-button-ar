@@ -766,3 +766,6 @@ input[type="text"], input[type="email"], input:not([type]), textarea { cursor: t
 .person::after { background: var(--cue-arrow-light) center / 16px no-repeat, rgba(255,255,255,.12); }
 .tool:hover::after, .survey-card:not(.soon):hover::after, .person:hover::after { translate: 3px 0; }
 @media (prefers-reduced-motion: reduce) { .cue-bounce, .cue-demo-tap { animation: none !important; } }
+/* 跟著圈走的手指：只輕輕按著（不再自己左右滑），位置由 cues.js 每一格跟著圈 */
+.cue-finger.show[data-kind="follow"] { animation: cueFingerHold 1.6s var(--ease) infinite; }
+@keyframes cueFingerHold { 0%,100% { scale: .9; } 50% { scale: .82; } }
