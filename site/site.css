@@ -747,3 +747,11 @@ input[type="text"], input[type="email"], input:not([type]), textarea { cursor: t
 .cue-demo-finger { width: auto; height: 30px; border: 0; background: none; animation: cueFingerTap 1.3s var(--ease) infinite; }
 @media (max-width: 600px) { .cue-legend { left: 16px; bottom: 16px; } }
 @media (prefers-reduced-motion: reduce) { .cue-tap, .cue-drag, .cue-flip, .cue-demo, .cue-finger { animation: none !important; } }
+
+/* 角色：不用框框，改成人物背後的光暈。紅色呼吸＝可以點，黃色＝選中 */
+@keyframes cueHaloRed { 0%,100% { filter: drop-shadow(0 0 2px rgba(217,43,51,.25)) drop-shadow(0 6px 10px rgba(0,0,0,.5)); } 50% { filter: drop-shadow(0 0 8px rgba(217,43,51,1)) drop-shadow(0 0 18px rgba(217,43,51,.85)); } }
+.note.cue-tap, .person.cue-tap { animation: none; }
+.note.cue-on { outline: none; }
+.note.cue-tap img, .person.cue-tap .portrait img { animation: cueHaloRed 2.4s ease-in-out infinite; }
+.note.on img { filter: drop-shadow(0 0 12px rgba(255,210,74,.95)) drop-shadow(0 6px 10px rgba(0,0,0,.5)); transition: filter .35s var(--ease), transform .45s var(--ease-back), opacity .35s var(--ease); }
+@media (prefers-reduced-motion: reduce) { .note.cue-tap img, .person.cue-tap .portrait img { animation: none; } }
