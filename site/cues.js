@@ -6,7 +6,7 @@
 //   手指動畫     ＝ 第一次操作的引導（每一種只出現一次，記在這台裝置上）
 (function () {
   var TAP = '.choice, .red-btn, .person, .lc, .lp, .lf, #gachaSpin, .opt, .survey-card, .tool, .cmt-chips button, .cmt-score button, .member-actions a, .member-actions button, .who-btn, .pill, .note';
-  var DRAG = '#heroChar, #lensRing';
+  var DRAG = '#heroChar';   // 濾鏡圈不晃：圈一動，裡面的畫面會對不齊
   var FLIP = '.flip, #gachaCard';
   var SELECTED = '.on, [aria-selected="true"], [aria-checked="true"]';
 
@@ -30,9 +30,8 @@
 
   // 玩家動過了：那一個就不再提示
   document.addEventListener('pointerdown', function (e) {
-    var el = e.target.closest(TAP + ',' + DRAG + ',' + FLIP + ', #lensStage');
+    var el = e.target.closest(TAP + ',' + DRAG + ',' + FLIP + '');
     if (!el) return;
-    if (el.id === 'lensStage') el = document.getElementById('lensRing') || el;
     el.dataset.cueDone = '1';
     el.classList.remove('cue-tap', 'cue-drag', 'cue-flip');
     hideFinger();
