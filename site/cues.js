@@ -1,0 +1,121 @@
+// 網站的互動規則（每個會動的東西，看動作就知道能做什麼）
+//   紅色呼吸光   ＝ 可以點擊
+//   左右移動動畫 ＝ 可以拖曳
+//   卡片微微旋轉 ＝ 可以翻面
+//   邊框亮起     ＝ 目前選取
+//   手指動畫     ＝ 第一次操作的引導（每一種只出現一次，記在這台裝置上）
+(function () {
+  var TAP = '.choice, .red-btn, .person, .lc, .lp, .lf, #gachaSpin, .opt, .survey-card, .tool, .cmt-chips button, .cmt-score button, .member-actions a, .member-actions button, .who-btn, .pill, .note';
+  var DRAG = '#heroChar, #lensRing';
+  var FLIP = '.flip, #gachaCard';
+  var SELECTED = '.on, [aria-selected="true"], [aria-checked="true"]';
+
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+
+  // 標上提示：已經點過／拖過／翻過的就不再提示；被選取的換成亮邊框
+  function tag() {
+    document.querySelectorAll(TAP).forEach(function (el) {
+      if (el.closest('.topbar') || el.closest('.cue-legend')) return;
+      var on = el.matches(SELECTED);
+      el.classList.toggle('cue-on', on);
+      el.classList.toggle('cue-tap', !on && !el.dataset.cueDone && !el.disabled);
+    });
+    document.querySelectorAll(DRAG).forEach(function (el) { el.classList.toggle('cue-drag', !el.dataset.cueDone); });
+    document.querySelectorAll(FLIP).forEach(function (el) {
+      var ready = el.id !== 'gachaCard' || el.classList.contains('show');
+      el.classList.toggle('cue-flip', ready && !el.dataset.cueDone);
+    });
+  }
+
+  // 玩家動過了：那一個就不再提示
+  document.addEventListener('pointerdown', function (e) {
+    var el = e.target.closest(TAP + ',' + DRAG + ',' + FLIP + ', #lensStage');
+    if (!el) return;
+    if (el.id === 'lensStage') el = document.getElementById('lensRing') || el;
+    el.dataset.cueDone = '1';
+    el.classList.remove('cue-tap', 'cue-drag', 'cue-flip');
+    hideFinger();
+    setTimeout(tag, 60);
+  }, true);
+
+  // ---------- 手指動畫：第一次看到某一種可以操作的東西時，示範一次 ----------
+  var finger = null, fingerTimer = null;
+  function hideFinger() {
+    if (!finger) return;
+    finger.classList.remove('show');
+    clearTimeout(fingerTimer);
+  }
+  function showFinger(el, kind) {
+    if (reduce || store('rb_cue_' + kind)) return;
+    store('rb_cue_' + kind, '1');                   // 出現過一次就好
+    if (!finger) {
+      finger = document.createElement('img');
+      finger.src = 'img/hand.png';
+      finger.alt = '';
+      finger.className = 'cue-finger';
+      finger.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(finger);
+    }
+    var r = el.getBoundingClientRect();
+    finger.style.left = (r.left + r.width / 2 + window.scrollX) + 'px';
+    finger.style.top = (r.top + r.height / 2 + window.scrollY) + 'px';
+    finger.dataset.kind = kind;
+    finger.classList.remove('show'); void finger.offsetWidth;
+    finger.classList.add('show');
+    clearTimeout(fingerTimer);
+    fingerTimer = setTimeout(hideFinger, 4200);
+  }
+
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting || en.intersectionRatio < 0.6) return;
+        var el = en.target, kind = el.matches(DRAG) ? 'drag' : el.matches(FLIP) ? 'flip' : 'tap';
+        io.unobserve(el);
+        if (el.dataset.cueDone || store('rb_cue_' + kind)) return;
+        setTimeout(function () { if (!el.dataset.cueDone) showFinger(el, kind); }, 700);
+      });
+    }, { threshold: [0.6] });
+    // 每一種挑第一個當示範
+    ['#redBtn', '#heroChar', '.flip'].forEach(function (s) { var el = document.querySelector(s); if (el) io.observe(el); });
+  }
+
+  // ---------- 左下角「互動說明」：五條規則，每條旁邊有小示範 ----------
+  function legend() {
+    var wrap = document.createElement('div');
+    wrap.className = 'cue-legend';
+    wrap.innerHTML =
+      '<button class="cue-legend-btn" type="button" aria-expanded="false" aria-controls="cueLegendPanel">互動說明</button>' +
+      '<div class="cue-legend-panel" id="cueLegendPanel" hidden>' +
+      '<p class="cue-legend-title">看動作，就知道能做什麼</p>' +
+      '<ul>' +
+      '<li><span class="cue-demo cue-demo-tap"></span><b>紅色呼吸光</b><span>可以點擊</span></li>' +
+      '<li><span class="cue-demo cue-demo-drag"></span><b>左右移動</b><span>可以拖曳</span></li>' +
+      '<li><span class="cue-demo cue-demo-flip"></span><b>微微旋轉</b><span>可以翻面</span></li>' +
+      '<li><span class="cue-demo cue-demo-on"></span><b>邊框亮起</b><span>目前選取</span></li>' +
+      '<li><img class="cue-demo cue-demo-finger" src="img/hand.png" alt=""><b>手指動畫</b><span>第一次操作的引導</span></li>' +
+      '</ul></div>';
+    document.body.appendChild(wrap);
+    var btn = wrap.querySelector('.cue-legend-btn'), panel = wrap.querySelector('.cue-legend-panel');
+    btn.addEventListener('click', function () {
+      var open = panel.hidden;
+      panel.hidden = !open;
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.classList.toggle('on', open);
+    });
+    document.addEventListener('click', function (e) {
+      if (!panel.hidden && !wrap.contains(e.target)) { panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); btn.classList.remove('on'); }
+    });
+  }
+
+  legend();
+  tag();
+  // 選取狀態、動態長出來的按鈕（測驗選項、團隊卡）：有變化就重新標
+  var pending = false;
+  new MutationObserver(function () {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(function () { pending = false; tag(); });
+  }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'aria-selected', 'aria-checked', 'disabled'] });
+})();

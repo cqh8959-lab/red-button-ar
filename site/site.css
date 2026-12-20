@@ -143,7 +143,7 @@ p { margin: 0 0 14px; }
 .flip .back { background: #fbecc0 url(img/note_card.jpg) center / cover no-repeat; color: var(--paper-ink); transform: rotateY(180deg); font-weight: 700; line-height: 1.7; }
 .flip.open .front { transform: rotateY(-180deg); }
 .flip.open .back { transform: rotateY(0deg); }
-.flip:nth-child(1) { rotate: -1.5deg; } .flip:nth-child(2) { rotate: 1deg; } .flip:nth-child(3) { rotate: -.5deg; }
+.flip { rotate: var(--tilt, 0deg); }
 
 /* 角色卡 */
 .people { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 10px; }
@@ -709,3 +709,42 @@ html, body, *, *::before, *::after {
   cursor: image-set(url("img/cursor.png") 1x, url("img/cursor@2x.png") 2x) 1 1, auto !important;
 }
 input[type="text"], input[type="email"], input:not([type]), textarea { cursor: text !important; }
+
+/* ================= 互動規則（cues.js） =================
+   紅色呼吸光＝可以點擊｜左右移動＝可以拖曳｜微微旋轉＝可以翻面｜邊框亮起＝目前選取｜手指＝第一次的引導 */
+@keyframes cueBreath { 0%,100% { box-shadow: 0 0 0 0 rgba(217,43,51,0), 0 0 0 1px rgba(217,43,51,.25); } 50% { box-shadow: 0 0 18px 4px rgba(217,43,51,.45), 0 0 0 1px rgba(217,43,51,.6); } }
+@keyframes cueSlide { 0%,100% { translate: 0 0; } 25% { translate: -10px 0; } 75% { translate: 10px 0; } }
+@keyframes cueTilt { 0%,100% { rotate: var(--tilt, 0deg); } 30% { rotate: calc(var(--tilt, 0deg) - 3deg); } 70% { rotate: calc(var(--tilt, 0deg) + 3deg); } }
+.cue-tap { animation: cueBreath 2.4s ease-in-out infinite; }
+.cue-drag { animation: cueSlide 2.6s cubic-bezier(.45,0,.55,1) infinite; }
+.cue-flip { animation: cueTilt 3s ease-in-out infinite; }
+.flip:nth-child(1) { --tilt: -1.5deg; } .flip:nth-child(2) { --tilt: 1deg; } .flip:nth-child(3) { --tilt: -.5deg; }
+.cue-on { outline: 3px solid #ffd24a; outline-offset: 3px; transition: outline-color .3s var(--ease), outline-offset .3s var(--ease); }
+.lens-ring.cue-drag { animation-duration: 2.2s; }
+
+/* 手指：第一次的引導（只出現一次） */
+.cue-finger { position: absolute; z-index: 120; width: 64px; height: auto; pointer-events: none; opacity: 0; translate: -18% -6%; transition: opacity .4s var(--ease); filter: drop-shadow(0 6px 10px rgba(0,0,0,.45)); }
+.cue-finger.show { opacity: 1; }
+.cue-finger.show[data-kind="tap"], .cue-finger.show[data-kind="flip"] { animation: cueFingerTap 1.3s var(--ease) infinite; }
+.cue-finger.show[data-kind="drag"] { animation: cueFingerDrag 1.8s cubic-bezier(.45,0,.55,1) infinite; }
+@keyframes cueFingerTap { 0%,100% { scale: 1; } 20% { scale: .82; } 45% { scale: 1; } }
+@keyframes cueFingerDrag { 0%,100% { translate: -18% -6%; scale: .9; } 15% { scale: .82; } 50% { translate: calc(-18% + 70px) -6%; scale: .82; } 85% { scale: .9; } }
+
+/* 左下角「互動說明」 */
+.cue-legend { position: fixed; left: 24px; bottom: 24px; z-index: 85; }
+.cue-legend-btn { border: 1px solid rgba(255,255,255,.35); background: rgba(18,16,31,.9); color: var(--ink); border-radius: 99px; padding: 10px 18px; font-size: 15px; font-weight: 700; cursor: pointer; min-height: 44px; transition: scale .3s var(--ease); }
+.cue-legend-btn:hover { scale: 1.05; }
+.cue-legend-btn.on { outline: 3px solid #ffd24a; outline-offset: 3px; }
+.cue-legend-panel { position: absolute; left: 0; bottom: 56px; width: min(300px, calc(100vw - 32px)); background: var(--night2); border: 1px solid rgba(255,255,255,.18); border-radius: 14px; padding: 16px 18px; box-shadow: 0 18px 36px rgba(0,0,0,.5); animation: pop .3s var(--ease); }
+.cue-legend-title { margin: 0 0 10px; font-weight: 900; }
+.cue-legend-panel ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.cue-legend-panel li { display: grid; grid-template-columns: 40px auto 1fr; align-items: center; gap: 12px; font-size: 15px; }
+.cue-legend-panel li span:last-child { color: var(--muted); }
+.cue-demo { width: 32px; height: 22px; border-radius: 6px; background: var(--night3); border: 1px solid rgba(255,255,255,.3); display: block; justify-self: center; }
+.cue-demo-tap { animation: cueBreath 2.4s ease-in-out infinite; }
+.cue-demo-drag { animation: cueSlide 2.6s cubic-bezier(.45,0,.55,1) infinite; width: 22px; }
+.cue-demo-flip { animation: cueTilt 3s ease-in-out infinite; background: var(--sticky); }
+.cue-demo-on { outline: 3px solid #ffd24a; outline-offset: 2px; }
+.cue-demo-finger { width: auto; height: 30px; border: 0; background: none; animation: cueFingerTap 1.3s var(--ease) infinite; }
+@media (max-width: 600px) { .cue-legend { left: 16px; bottom: 16px; } }
+@media (prefers-reduced-motion: reduce) { .cue-tap, .cue-drag, .cue-flip, .cue-demo, .cue-finger { animation: none !important; } }
