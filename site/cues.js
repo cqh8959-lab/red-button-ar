@@ -32,8 +32,10 @@
   document.addEventListener('pointerdown', function (e) {
     var el = e.target.closest(TAP + ',' + DRAG + ',' + FLIP + '');
     if (!el) return;
-    el.dataset.cueDone = '1';
-    el.classList.remove('cue-tap', 'cue-drag', 'cue-flip');
+    // 同一組（同一排的選項、同一列的卡片）點過一個，整組都不再發紅光
+    var group = el.parentElement ? Array.prototype.filter.call(el.parentElement.children, function (c) { return c.matches(TAP + ',' + FLIP); }) : [];
+    if (group.indexOf(el) < 0) group.push(el);
+    group.forEach(function (g) { g.dataset.cueDone = '1'; g.classList.remove('cue-tap', 'cue-drag', 'cue-flip'); });
     hideFinger();
     setTimeout(tag, 60);
   }, true);
