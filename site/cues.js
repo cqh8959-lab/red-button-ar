@@ -45,6 +45,7 @@
   document.addEventListener('pointerdown', function (e) {
     var el = e.target.closest(DRAG);
     if (el) used(el);
+    else if (e.target.closest('#lensStage')) hideFinger();
   }, true);
 
   // ---------- 手指動畫：第一次看到某一種可以操作的東西時，示範一次 ----------
@@ -54,9 +55,11 @@
     finger.classList.remove('show');
     clearTimeout(fingerTimer);
   }
+  // 每一個示範的地方各自記：發布台的角色、濾鏡明信片的圈……各出現一次就好
+  function fingerKey(el, kind) { return 'rb_cue_' + (el.id || kind); }
   function showFinger(el, kind) {
-    if (reduce || store('rb_cue_' + kind)) return;
-    store('rb_cue_' + kind, '1');                   // 出現過一次就好
+    if (reduce || store(fingerKey(el, kind))) return;
+    store(fingerKey(el, kind), '1');
     if (!finger) {
       finger = document.createElement('img');
       finger.src = 'img/hand.png';
@@ -78,15 +81,18 @@
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
-        if (!en.isIntersecting || en.intersectionRatio < 0.6) return;
-        var el = en.target, kind = el.matches(DRAG) ? 'drag' : el.matches(FLIP) ? 'flip' : 'tap';
+        if (!en.isIntersecting || en.intersectionRatio < 0.5) return;
+        var el = en.target, kind = el.dataset.cueKind || (el.matches(DRAG) ? 'drag' : el.matches(FLIP) ? 'flip' : 'tap');
         io.unobserve(el);
-        if (el.dataset.cueDone || store('rb_cue_' + kind)) return;
+        if (el.dataset.cueDone || store(fingerKey(el, kind))) return;
         setTimeout(function () { if (!el.dataset.cueDone) showFinger(el, kind); }, 700);
       });
-    }, { threshold: [0.6] });
+    }, { threshold: [0.5] });
     // 每一種挑第一個當示範
-    ['#redBtn', '#heroChar', '.flip'].forEach(function (s) { var el = document.querySelector(s); if (el) io.observe(el); });
+    // 發布台中間的角色（拖曳）、濾鏡明信片的圈（拖曳）：第一次看到時手指示範一次
+    var lensRing = document.getElementById('lensRing');
+    if (lensRing) lensRing.dataset.cueKind = 'drag';
+    ['#redBtn', '#heroChar', '#lensRing', '.flip'].forEach(function (s) { var el = document.querySelector(s); if (el) io.observe(el); });
   }
 
   // ---------- 左下角「互動說明」：五條規則，每條旁邊有小示範 ----------
