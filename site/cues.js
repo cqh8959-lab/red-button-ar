@@ -1,5 +1,5 @@
 // 網站的互動規則（每個會動的東西，看動作就知道能做什麼）
-//   紅色呼吸光   ＝ 可以點擊
+//   彈一下＋小箭頭 ＝ 可以點擊（滑到這一區時依序彈一次；大卡片右下角有小箭頭）
 //   左右移動動畫 ＝ 可以拖曳
 //   卡片微微旋轉 ＝ 可以翻面
 //   邊框亮起     ＝ 目前選取
@@ -98,7 +98,7 @@
       '<div class="cue-legend-panel" id="cueLegendPanel" hidden>' +
       '<p class="cue-legend-title">看動作，就知道能做什麼</p>' +
       '<ul>' +
-      '<li><span class="cue-demo cue-demo-tap"></span><b>紅色呼吸光</b><span>可以點擊</span></li>' +
+      '<li><span class="cue-demo cue-demo-tap"></span><b>彈一下、小箭頭</b><span>可以點擊</span></li>' +
       '<li><span class="cue-demo cue-demo-drag"></span><b>左右移動</b><span>可以拖曳</span></li>' +
       '<li><span class="cue-demo cue-demo-flip"></span><b>微微旋轉</b><span>可以翻面</span></li>' +
       '<li><span class="cue-demo cue-demo-on"></span><b>邊框亮起</b><span>目前選取</span></li>' +
@@ -117,13 +117,45 @@
     });
   }
 
+  // ---------- 彈一下：一組可以點的東西第一次滑進畫面時，依序輕輕彈一次（之後就安靜） ----------
+  var bounced = typeof WeakSet !== 'undefined' ? new WeakSet() : null;
+  var watched = typeof WeakSet !== 'undefined' ? new WeakSet() : null;
+  var bounceIO = (!reduce && 'IntersectionObserver' in window && bounced) ? new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      var el = en.target, parent = el.parentElement;
+      bounceIO.unobserve(el);
+      if (!parent || bounced.has(parent) || el.dataset.cueDone) return;
+      bounced.add(parent);
+      var group = Array.prototype.filter.call(parent.children, function (c) { return c.classList.contains('cue-tap'); });
+      group.forEach(function (g, i) {
+        g.style.setProperty('--cue-d', (0.25 + i * 0.09) + 's');
+        g.classList.add('cue-bounce');
+        g.addEventListener('animationend', function done(ev) {
+          if (ev.animationName !== 'cueBounce') return;
+          g.classList.remove('cue-bounce');
+          g.removeEventListener('animationend', done);
+        });
+      });
+    });
+  }, { threshold: [0.5] }) : null;
+  function watchBounce() {
+    if (!bounceIO) return;
+    document.querySelectorAll('.cue-tap').forEach(function (el) {
+      if (watched.has(el)) return;
+      watched.add(el);
+      bounceIO.observe(el);
+    });
+  }
+
   legend();
   tag();
+  watchBounce();
   // 選取狀態、動態長出來的按鈕（測驗選項、團隊卡）：有變化就重新標
   var pending = false;
   new MutationObserver(function () {
     if (pending) return;
     pending = true;
-    requestAnimationFrame(function () { pending = false; tag(); });
+    requestAnimationFrame(function () { pending = false; tag(); watchBounce(); });
   }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'aria-selected', 'aria-checked', 'disabled'] });
 })();

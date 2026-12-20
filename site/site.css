@@ -712,10 +712,8 @@ input[type="text"], input[type="email"], input:not([type]), textarea { cursor: t
 
 /* ================= 互動規則（cues.js） =================
    紅色呼吸光＝可以點擊｜左右移動＝可以拖曳｜微微旋轉＝可以翻面｜邊框亮起＝目前選取｜手指＝第一次的引導 */
-@keyframes cueBreath { 0%,100% { box-shadow: 0 0 0 0 rgba(217,43,51,0), 0 0 0 1px rgba(217,43,51,.25); } 50% { box-shadow: 0 0 18px 4px rgba(217,43,51,.45), 0 0 0 1px rgba(217,43,51,.6); } }
 @keyframes cueSlide { 0%,100% { translate: 0 0; } 25% { translate: -10px 0; } 75% { translate: 10px 0; } }
 @keyframes cueTilt { 0%,100% { rotate: var(--tilt, 0deg); } 30% { rotate: calc(var(--tilt, 0deg) - 3deg); } 70% { rotate: calc(var(--tilt, 0deg) + 3deg); } }
-.cue-tap { animation: cueBreath 2.4s ease-in-out infinite; }
 .cue-drag { animation: cueSlide 2.6s cubic-bezier(.45,0,.55,1) infinite; }
 .cue-flip { animation: cueTilt 3s ease-in-out infinite; }
 .flip:nth-child(1) { --tilt: -1.5deg; } .flip:nth-child(2) { --tilt: 1deg; } .flip:nth-child(3) { --tilt: -.5deg; }
@@ -740,7 +738,8 @@ input[type="text"], input[type="email"], input:not([type]), textarea { cursor: t
 .cue-legend-panel li { display: grid; grid-template-columns: 40px auto 1fr; align-items: center; gap: 12px; font-size: 15px; }
 .cue-legend-panel li span:last-child { color: var(--muted); }
 .cue-demo { width: 32px; height: 22px; border-radius: 6px; background: var(--night3); border: 1px solid rgba(255,255,255,.3); display: block; justify-self: center; }
-.cue-demo-tap { animation: cueBreath 2.4s ease-in-out infinite; }
+.cue-demo-tap { animation: cueBounce 1.6s var(--ease) infinite; position: relative; }
+.cue-demo-tap::after { content: ""; position: absolute; right: -6px; bottom: -6px; width: 14px; height: 14px; border-radius: 50%; background: var(--cue-arrow-dark) center / 9px no-repeat, rgba(255,255,255,.9); }
 .cue-demo-drag { animation: cueSlide 2.6s cubic-bezier(.45,0,.55,1) infinite; width: 22px; }
 .cue-demo-flip { animation: cueTilt 3s ease-in-out infinite; background: var(--sticky); }
 .cue-demo-on { outline: 3px solid #ffd24a; outline-offset: 2px; }
@@ -749,9 +748,21 @@ input[type="text"], input[type="email"], input:not([type]), textarea { cursor: t
 @media (prefers-reduced-motion: reduce) { .cue-tap, .cue-drag, .cue-flip, .cue-demo, .cue-finger { animation: none !important; } }
 
 /* 角色：不用框框，改成人物背後的光暈。紅色呼吸＝可以點，黃色＝選中 */
-@keyframes cueHaloRed { 0%,100% { filter: drop-shadow(0 0 2px rgba(217,43,51,.25)) drop-shadow(0 6px 10px rgba(0,0,0,.5)); } 50% { filter: drop-shadow(0 0 8px rgba(217,43,51,1)) drop-shadow(0 0 18px rgba(217,43,51,.85)); } }
-.note.cue-tap { animation: none; }
 .note.cue-on { outline: none; }
-.note.cue-tap img { animation: cueHaloRed 2.4s ease-in-out infinite; }
 .note.on img { filter: drop-shadow(0 0 12px rgba(255,210,74,.95)) drop-shadow(0 6px 10px rgba(0,0,0,.5)); transition: filter .35s var(--ease), transform .45s var(--ease-back), opacity .35s var(--ease); }
-@media (prefers-reduced-motion: reduce) { .note.cue-tap img { animation: none; } }
+
+
+/* 可以點：不用紅光。滑到這一區時依序「彈一下」（只彈一次），大卡片右下角一個小箭頭 */
+:root { --cue-arrow-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M3.5 1.8 6.7 5 3.5 8.2' fill='none' stroke='%232a2333' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        --cue-arrow-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M3.5 1.8 6.7 5 3.5 8.2' fill='none' stroke='%23ffffff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+@keyframes cueBounce { 0% { scale: 1; } 35% { scale: 1.07; } 65% { scale: .98; } 100% { scale: 1; } }
+.cue-bounce { animation: cueBounce .6s var(--ease) both; animation-delay: var(--cue-d, 0s); }
+.tool { position: relative; }
+.tool::after, .survey-card:not(.soon)::after, .person::after {
+  content: ""; position: absolute; right: 14px; bottom: 14px; width: 30px; height: 30px; border-radius: 50%;
+  background: var(--cue-arrow-dark) center / 16px no-repeat, rgba(42,35,51,.08);
+  transition: translate .3s var(--ease), background-color .3s var(--ease); pointer-events: none;
+}
+.person::after { background: var(--cue-arrow-light) center / 16px no-repeat, rgba(255,255,255,.12); }
+.tool:hover::after, .survey-card:not(.soon):hover::after, .person:hover::after { translate: 3px 0; }
+@media (prefers-reduced-motion: reduce) { .cue-bounce, .cue-demo-tap { animation: none !important; } }
