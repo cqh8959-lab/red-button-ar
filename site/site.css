@@ -784,3 +784,9 @@ img, video, canvas, iframe { max-width: 100%; }
   .flips { grid-template-columns: 1fr; }
   .flip { width: 100%; min-height: 0; }
 }
+
+/* ================= 手機不顯示「立即遊玩」 ================= */
+/* 遊戲只能在平板、電腦上跑：手機（直拿的窄螢幕，或橫拿但很矮的螢幕）把三個遊玩按鈕都藏起來 */
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
+  .nav-play, .float-play, .float-play.show, #playBtn { display: none !important; }
+}
