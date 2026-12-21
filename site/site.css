@@ -773,3 +773,14 @@ input[type="text"], input[type="email"], input:not([type]), textarea { cursor: t
 .hero-char.cue-demo-move { animation: cueDemoMove 2.4s cubic-bezier(.45,0,.55,1) infinite; }
 @keyframes cueDemoMove { 0%,100% { translate: 0 0; } 30% { translate: 60px 0; } 70% { translate: -60px 0; } }
 @media (prefers-reduced-motion: reduce) { .hero-char.cue-demo-move { animation: none; } }
+
+/* ================= 手機：左右不能滑 ================= */
+/* 整頁鎖住左右：html 和 body 都要鎖（iPhone 只鎖 body 還是滑得動） */
+html, body { overflow-x: hidden; max-width: 100%; }
+@supports (overflow: clip) { html, body { overflow-x: clip; } }
+img, video, canvas, iframe { max-width: 100%; }
+@media (max-width: 860px) {
+  /* 三張便條紙：手機上寬度跟著畫面，不再被最小高度撐得比畫面寬 */
+  .flips { grid-template-columns: 1fr; }
+  .flip { width: 100%; min-height: 0; }
+}
