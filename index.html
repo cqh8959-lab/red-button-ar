@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#0b0820">
 <title>實像媒體 AR 名片</title>
 <link rel="stylesheet" href="style.css?v=20261214b">
+<!-- importmap：告訴瀏覽器 import 'three' 時要去哪個網址下載 Three.js（3D 程式庫），app.js 就能直接 import -->
 <script type="importmap">
 { "imports": {
     "three": "./vendor/three/three.module.js",
@@ -18,6 +19,7 @@
 <body>
   <a id="backToSite" href="site/"><i aria-hidden="true"></i>回到網頁</a>
   <!-- 開始畫面 -->
+  <!-- 開始畫面：兩顆按鈕（開相機掃名片／不用相機直接看） -->
   <div id="start" class="screen">
     <div class="brand">
       <img class="wordmark" src="site/img/wordmark.png" alt="主編的紅色按鈕" style="width:min(78vw,340px);height:auto">

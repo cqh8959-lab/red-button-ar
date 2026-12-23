@@ -2,7 +2,9 @@
 //   點上方選單、按「讓流量退潮」都用這個；往下捲時，每一區從下往上被「揭開」
 //   全部有緩動；瀏覽器設定「減少動態」時直接跳過去
 (function () {
+  // reduce＝使用者在系統設定裡開了「減少動態」：尊重這個設定，所有大動畫都直接跳過
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // 做一張蓋住整個畫面的畫布（平常看不到，切換時才出現），在上面畫紅色的「流量」
   var canvas = document.createElement('canvas');
   canvas.className = 'flow-cover';
   canvas.setAttribute('aria-hidden', 'true');
@@ -39,6 +41,7 @@
     });
   }
 
+  // 在 ms 毫秒內把淹水高度從 from 變到 to，每一幀重畫；做完時 Promise 完成
   function run(ms, rising, from, to) {
     return new Promise(function (done) {
       var start = performance.now();
@@ -51,6 +54,8 @@
   }
 
   // 對外：淹滿 → 做事（換位置）→ 退潮
+  // 掛在 window 上給別的檔案用（例如 stage.js 的退潮按鈕）：window.flowTransition(要做的事)
+  // 流程：漲滿（0.65 秒）→ 做 action（例如捲到別區）→ 停 0.12 秒 → 退潮（0.75 秒）
   window.flowTransition = function (action) {
     if (busy) return;
     if (reduce) { action(); return; }
@@ -68,6 +73,7 @@
   };
 
   // 點上方選單、頁面裡的 #連結：用流量切換過去
+  // a[href^="#"]＝所有網址開頭是 # 的連結（同一頁裡跳到某一區），點了改用流量切換，不是直接跳
   document.querySelectorAll('a[href^="#"]').forEach(function (a) {
     a.addEventListener('click', function (e) {
       var id = a.getAttribute('href');
@@ -83,6 +89,7 @@
   });
 
   // 往下捲：每一區從下往上被揭開（像流量退掉露出來）
+  // .band＝網頁的每一大區；加上 unveil 後，進入畫面時由 CSS 做出「從下往上揭開」的效果
   var bands = document.querySelectorAll('.band');
   if ('IntersectionObserver' in window && !reduce) {
     bands.forEach(function (b) { b.classList.add('unveil'); });

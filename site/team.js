@@ -3,6 +3,7 @@
 //   捲到才出現，一張接一張浮上來（有緩動）；滑過去卡片輕輕抬起
 (function () {
   var grid = document.getElementById('teamGrid');
+  // window.TEAM＝../team/members.js 裡的成員清單（index.html 先載入那個檔案，這裡才拿得到）
   var team = window.TEAM || [];
   if (!grid || !team.length) return;
 
@@ -27,8 +28,11 @@
     var n = parseInt(hex.replace('#', ''), 16);
     return (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255 > 0.62;
   }
+  // 小工具：建立一個 <tag> 元素，設定 class 和文字，回傳它
   function text(tag, cls, value) { var el = document.createElement(tag); if (cls) el.className = cls; el.textContent = value; return el; }
 
+  // 每一位成員做一張卡片：頭像 → 名字 → 角色 → 介紹 → 擅長 → 兩顆按鈕，最後放進 #teamGrid
+  // CSS 變數 --c1、--grad 是這位成員的代表色，site.css 用它們畫外框和按鈕
   team.forEach(function (p, i) {
     var c = colorsOf(p);
     var card = document.createElement('article');
@@ -40,6 +44,7 @@
     face.className = 'member-face';
     face.innerHTML = portrait(c, stopsOf(p));
     if (p.photo) {   // 照片找得到才換上（找不到就留著人像）；跟 AR 名片一樣可以放大、移動
+      // 先在背景載入照片，onload（載好了）才換上去；照片路徑錯了就繼續用程式畫的人像
       var img = new Image();
       img.onload = function () {
         var z = Math.max(1, p.photoZoom || 1) * 100;

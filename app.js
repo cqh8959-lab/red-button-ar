@@ -2,6 +2,11 @@
 //   手機掃名片正面 → 角色從名片上浮出來（全息投影）
 //   上方一排圓形按鈕：START（重播出場）＋ 每個角色一顆，點了就切換
 //   ?preview：不用相機，直接在畫面上看效果（電腦也能看）
+// 【給初學者】這個檔案用 Three.js 做 3D：
+//   scene（場景）＝放東西的空間；camera（鏡頭）＝從哪裡看；renderer（渲染器）＝把畫面畫到網頁上
+//   Mesh（網格）＝「形狀 Geometry」＋「材質 Material」，例如一張平面貼上角色圖片
+//   Group（群組）＝把很多東西綁在一起，移動群組就一起移動
+//   import ... from 'three'：index.html 的 importmap 告訴瀏覽器 'three' 要去哪裡下載
 import * as THREE from 'three';
 
 // ---------------- 角色資料（換角色：改這裡、把圖放進 assets/） ----------------
@@ -15,16 +20,19 @@ const CARD_ASPECT = 591 / 1063;          // 名片（辨識圖）的高 ÷ 寬
 const CHAR_HEIGHT = 1.0;                  // 角色高度（名片寬度＝1）
 const TINT = new THREE.Color(0x7fe9ff);   // 全息的顏色
 
+// 讀網址後面的參數：例如 index.html?preview&c=2 → params.has('preview') 是 true、params.get('c') 是 '2'
 const params = new URLSearchParams(location.search);
 const PREVIEW = params.has('preview');
 
 // ---------------- 緩動 ----------------
+// 箭頭函式 t => ...：輸入 0～1 的進度 t，回傳加上緩動後的進度（剛開始快、最後慢慢停之類）
 const easeOut = t => 1 - Math.pow(1 - t, 3);
 const easeIn = t => t * t * t;
 const easeInOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const clamp01 = t => Math.min(1, Math.max(0, t));
 
 // ---------------- 小工具：貼圖 ----------------
+// 在一張小畫布上畫「中間亮、外面透明」的圓形漸層，當成發光、粒子的貼圖
 function radialTexture(inner = 'rgba(255,255,255,1)', outer = 'rgba(255,255,255,0)') {
   const c = document.createElement('canvas'); c.width = c.height = 128;
   const g = c.getContext('2d');
@@ -35,6 +43,7 @@ function radialTexture(inner = 'rgba(255,255,255,1)', outer = 'rgba(255,255,255,
 }
 
 // 角色旁邊的資料卡（像全息面板）
+// 把角色的名字、職稱、介紹文字畫在畫布上，變成角色旁邊那張資訊卡的貼圖
 function infoTexture(ch) {
   const c = document.createElement('canvas'); c.width = 640; c.height = 400;
   const g = c.getContext('2d');
@@ -54,6 +63,8 @@ function infoTexture(ch) {
 }
 
 // ---------------- 全息角色的材質 ----------------
+// 全息投影材質（ShaderMaterial）：用 GPU 小程式（shader）畫出掃描線、閃爍、從下往上「長出來」的效果
+// uniforms＝從 JavaScript 傳給 shader 的變數，例如 reveal（出現了多少，0～1）
 function hologramMaterial(map) {
   return new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide,   // 永遠畫在最上面，不會被名片擋住
@@ -89,6 +100,7 @@ function hologramMaterial(map) {
 }
 
 // 光柱：底部亮、往上淡掉，有直條紋
+// 光柱材質：越往上越透明的藍色光
 function beamMaterial() {
   return new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
@@ -105,6 +117,7 @@ function beamMaterial() {
 }
 
 // ---------------- 建立全息投影（放在名片上） ----------------
+// 組出整個全息投影：發光底座、兩個圓環、光柱、往上飄的粒子、掃描環、三個角色和資訊卡
 function buildHologram() {
   const root = new THREE.Group();                 // 名片座標：名片在 XY 平面，Z 是往名片外面
   const pivot = new THREE.Group(); root.add(pivot); // 繞名片法線轉，讓角色一直面向鏡頭
@@ -171,6 +184,9 @@ function buildHologram() {
 //   名片框框外面放一圈「看不見、但會擋東西」的牆，所以只能從框框裡看到盒子裡面
 //   紅色按鈕故意凸出名片一點，像要跳出來
 const PORTAL_DEPTH = 0.42;
+// 窗戶傳送門的原理：
+//   occluder（遮擋板）只寫深度、不畫顏色 → 窗戶外面的盒子被「隱形的牆」擋住，看起來就像名片上挖了一個洞
+//   洞裡面是一個往內凹的盒子（BackSide＝只畫盒子內側），放背景圖、人物和紅色按鈕
 function buildPortal() {
   const group = new THREE.Group();
   const loader = new THREE.TextureLoader();
@@ -240,6 +256,7 @@ function buildPortal() {
 const holo = buildHologram();
 const portal = buildPortal();
 holo.root.add(portal.group);
+// 【狀態】下面這些 let 變數記錄「現在在做什麼」，每一幀的 update() 依照它們決定畫面
 let mode = 'holo';             // 'holo'＝全息投影的角色；'portal'＝窗戶傳送門
 let portalLevel = 0, portalTarget = 0;
 let current = Math.min(CHARACTERS.length - 1, Math.max(0, (parseInt(params.get('c'), 10) || 1) - 1));   // 網址 ?c=2 直接打開第 2 個角色（角色 QR Code 用）
@@ -250,6 +267,7 @@ let baseLevel = 0;             // 底座／光柱的亮度 0~1
 let glitchUntil = 0;
 
 function now() { return performance.now() / 1000; }
+// 重播出場：從 intro 階段開始（底座亮起 → 光柱 → 角色掃描出現）
 function playIntro(index = current) {
   if (mode === 'portal') { openPortal(); return; }
   next = index; current = index; phase = 'intro'; phaseStart = now(); showOnly(current); setActiveChip(current);
@@ -263,6 +281,7 @@ function closePortal() {
   portalTarget = 0;
   if (window.__setCardVisible) window.__setCardVisible(true);
 }
+// 換角色：先讓目前的角色淡出（out），做完再讓新角色出現（in）
 function switchTo(index) {
   if (mode === 'portal') { closePortal(); mode = 'holo'; current = index; phase = 'intro'; phaseStart = now(); next = index; showOnly(index); setActiveChip(index); return; }
   if (phase === 'idle') { playIntro(index); return; }
@@ -273,6 +292,7 @@ function switchTo(index) {
 //   轉了視角或打開了窗戶之後，右下角浮出這顆按鈕；按下去：鏡頭慢慢轉回正面、窗戶關上、角色重新投影
 const homeBtn = document.getElementById('home');
 let previewCam = null, recenter = null, homePos = null, homeTarget = null;
+// 鏡頭被手指轉離原本的角度太多 → 顯示「回到正面」按鈕
 function drifted() {
   if (mode === 'portal') return true;
   if (previewCam) return previewCam.camera.position.distanceTo(homePos) > 0.25 || previewCam.controls.target.distanceTo(homeTarget) > 0.1;
@@ -314,6 +334,7 @@ function updatePortal(t, dt) {
   portal.button.material.transparent = true;
 }
 
+// 每一幀更新全息投影：依照 phase 算出角色出現的程度、底座亮度、粒子位置、掃描環等等
 function update(t, dt, cameraInCard, cameraUpInCard) {
   updatePortal(t, dt);
   if (mode === 'portal') {
@@ -383,6 +404,7 @@ function update(t, dt, cameraInCard, cameraUpInCard) {
 //   中間的角度平順過渡，不會出現「只看到側面、人不見了」
 const _d = new THREE.Vector3(), _up = new THREE.Vector3(), _right = new THREE.Vector3();
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _center = new THREE.Vector3(0, 0, CHAR_HEIGHT * 0.45);
+// 讓角色一直轉向鏡頭（像紙片人永遠面對你），從正上方看時改成照畫面的上方站好
 function orient(cameraInCard, cameraUpInCard, dt) {
   _d.copy(cameraInCard).sub(_center).normalize();                         // 從角色看向鏡頭的方向
   const top = THREE.MathUtils.smoothstep(Math.abs(_d.z), 0.45, 0.9);       // 越接近正上方看，越照「畫面的上方」站
@@ -403,6 +425,7 @@ function orient(cameraInCard, cameraUpInCard, dt) {
 let topAmount = 0;
 
 // 鏡頭在名片座標裡的位置、和「手機畫面的上方」在名片座標裡的方向
+// 算出鏡頭在「名片座標」裡的位置和上方方向（worldToLocal＝世界座標換成名片自己的座標）
 function cameraInfo(camera) {
   const pos = camera.getWorldPosition(new THREE.Vector3());
   const upWorld = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion()));
@@ -413,6 +436,7 @@ function cameraInfo(camera) {
 
 // ---------------- 上方的按鈕 ----------------
 const bar = document.getElementById('bar');
+// 畫面上方那排圓形按鈕：START、每個角色一顆、窗戶一顆
 function buildBar() {
   const start = document.createElement('div'); start.className = 'chip';
   start.innerHTML = '<button aria-label="重新播放">START</button><label>重新投影</label>';
@@ -467,6 +491,8 @@ function flyTo(pos, target) {
   recenter = { start: now(), pos: previewCam.camera.position.clone(), target: previewCam.controls.target.clone(), toPos: pos.clone(), toTarget: target.clone() };
 }
 
+// 3D 檢視器：建立 renderer、scene、camera，加上 OrbitControls（用手指轉動、縮放鏡頭）
+// await import(...)＝需要時才下載那個程式（動態載入），讓一開始的網頁比較快打開
 async function openViewer(overCamera) {
   overCam = overCamera;
   if (!viewer) {
@@ -557,6 +583,7 @@ const dim = document.getElementById('dim');
 const rescan = document.getElementById('rescan');
 const scanEl = document.getElementById('scan');
 
+// 相機認到名片了：把相機畫面調暗、打開 3D 檢視器、播出場動畫
 function lockOn() {
   if (locked) return;
   locked = true;
@@ -581,6 +608,7 @@ if (rescan) rescan.onclick = unlock;
 //   1. 還在開始畫面時，就先在背景下載 AR 程式和辨識檔（按下去時大多已經載好了）
 //   2. 按下「我有名片」的同時就先跟手機要相機權限（不用等程式載完才跳出詢問）
 let arLoad = null;
+// 預先下載 MindAR（認圖片的 AR 程式庫），使用者按按鈕時就比較快
 function preloadAR() {
   if (!arLoad) {
     arLoad = import('./vendor/mindar/mindar-image-three.prod.js');
@@ -590,6 +618,8 @@ function preloadAR() {
 }
 if (!PREVIEW) setTimeout(() => preloadAR().catch(() => { arLoad = null; }), 600);   // 畫面先出來，0.6 秒後開始在背景下載
 
+// 按下「開啟相機」：要相機權限 → 載入 MindAR → 開始認名片；任何一步失敗就跳出提醒
+// try { ... } catch (e) { ... }：try 裡出錯時不會整個壞掉，而是跳到 catch 處理
 async function startAR() {
   const btn = document.getElementById('btnCamera');
   const label = btn.querySelector('small') || btn;

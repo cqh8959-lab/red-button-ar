@@ -9,6 +9,8 @@
   var red = document.getElementById('lensRed'), blue = document.getElementById('lensBlue'), ring = document.getElementById('lensRing');
   var caption = document.getElementById('lensCaption');
   // 三張明信片（照片 1、2、3）：底圖、紅鏡片、藍鏡片，各自的三種說明
+  // 每張明信片三張圖：base＝肉眼看到的底圖、red＝戴紅色鏡片看到的、blue＝戴藍色鏡片看到的
+  // 網址後面的 ?v=1 是「版本號」：換圖時把數字加一，瀏覽器就不會拿舊的快取圖
   var CARDS = [
     { base: 'img/postcard_a.jpg?v=1', red: 'img/postcard_a_red.jpg?v=1', blue: 'img/postcard_a_blue.jpg?v=1',
       alt: '濾鏡明信片：拍攝現場，肉眼看是交疊的洋紅色圖案',
@@ -32,16 +34,20 @@
   var card = 0, base = stage.querySelector('.lens-base');
   if (window.fitOneLine) window.fitOneLine(caption, caption.textContent, 10);
   function captionText(key) { return CARDS[card].captions[key]; }
+  // target＝手指希望鏡片在哪（0～1，0.5＝正中間）、cur＝鏡片現在在哪；每一幀 cur 往 target 靠近（緩動）
   var target = { x: 0.5, y: 0.5 }, cur = { x: 0.5, y: 0.5 }, dragging = false, touched = false;
   var lens = 'red', full = null;              // full：null＝拖鏡片、'red'／'blue'＝整張、'both'＝兩張一起
   var rCur = 0, rTarget = 0;
 
+  // 鏡片半徑：舞台短邊的 26%，最小 70 像素；fullRadius＝大到蓋滿整張明信片
   function lensRadius() { return Math.max(70, Math.min(stage.clientWidth, stage.clientHeight) * 0.26); }
   function fullRadius() { return Math.hypot(stage.clientWidth, stage.clientHeight) * 0.55; }
+  // 把位置、半徑寫成 CSS 變數（--x、--y、--r），site.css 用這些變數畫出圓形鏡片的範圍（clip-path）
   function render() {
     var css = { '--x': (cur.x * 100) + '%', '--y': (cur.y * 100) + '%', '--r': rCur + 'px', '--rpx': rCur + 'px' };
     for (var k in css) stage.style.setProperty(k, css[k]);
   }
+  // 把手指的螢幕位置換算成舞台裡的比例（0～1），超出邊界就卡在邊上
   function setFrom(e) {
     var b = stage.getBoundingClientRect();
     target.x = Math.min(1, Math.max(0, (e.clientX - b.left) / b.width));
@@ -57,6 +63,7 @@
 
   var last = performance.now();
   rCur = lensRadius();
+  // 每一幀：決定目標（還沒碰過時自己繞小圈示範）、讓位置和大小緩緩跟上、再更新畫面
   (function tick(now) {
     var dt = Math.min(0.05, (now - last) / 1000); last = now;
     if (full === 'red' || full === 'blue') { target.x = 0.5; target.y = 0.5; rTarget = fullRadius(); }
@@ -76,15 +83,18 @@
     requestAnimationFrame(tick);
   })(last);
 
+  // 換說明文字：先淡出、換字、再淡入
   function setCaption(key) {
     caption.style.opacity = '0';
     setTimeout(function () { caption.textContent = captionText(key); if (window.fitOneLine) window.fitOneLine(caption, caption.textContent, 10); caption.style.opacity = '1'; }, 300);
   }
+  // 只顯示紅色或藍色其中一片鏡片的圖
   function showLens(which) {
     red.style.opacity = which === 'red' ? '1' : '0';
     blue.style.opacity = which === 'blue' ? '1' : '0';
     ring.classList.toggle('blue', which === 'blue');
   }
+  // 一排按鈕中，把 data-屬性 等於 value 的那顆標成選取（class 'on'）
   function mark(sel, attr, value) {
     document.querySelectorAll(sel).forEach(function (b) {
       var on = b.dataset[attr] === value;
@@ -104,6 +114,7 @@
   }
 
   // 用鏡片看（拖）
+  // .lp＝「紅色鏡片／藍色鏡片」按鈕；.lf＝「看完整畫面」三顆按鈕；.lc＝換明信片的按鈕
   document.querySelectorAll('.lp').forEach(function (btn) {
     btn.addEventListener('click', function () {
       lens = btn.dataset.lens; full = null;
@@ -136,6 +147,7 @@
         var c = CARDS[card], imgs = [[base, c.base], [red, c.red], [blue, c.blue]], left = imgs.length;
         base.alt = c.alt;
         imgs.forEach(function (pair) {
+          // 三張圖都載好（或載入失敗）才淡入，避免看到一半舊圖一半新圖
           var done = function () { if (--left === 0) requestAnimationFrame(function () { stage.classList.remove('fading'); }); };
           pair[0].addEventListener('load', done, { once: true });
           pair[0].addEventListener('error', done, { once: true });

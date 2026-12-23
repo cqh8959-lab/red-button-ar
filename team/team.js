@@ -8,6 +8,9 @@
 import * as THREE from 'three';
 
 // 成員資料在 members.js（AR 名片和宣傳網站共用）
+// 【給初學者】團隊 AR 名片：手機掃名片背面 → 一片片玻璃介面從名片上立起來（頭像、名字、介紹、專長、按鈕）
+//   每一片介面都是「先在畫布上畫好字和圖 → 變成貼圖 → 貼到 3D 平面上」
+//   成員資料在 members.js，這個檔案只負責怎麼畫、怎麼動
 const TEAM = window.TEAM || [];
 const WORK_LINK = '../site/';                  // 「代表作」沒填的人，按了會打開遊戲的宣傳網站
 const CARD_W = 1134, CARD_H = 709;            // 名片背面圖的大小（backs/back1.jpg～back4.jpg）
@@ -31,6 +34,7 @@ const now = () => performance.now() / 1000;
 // 畫布：實際用 res 倍的像素畫（手機螢幕很細，字和照片才不會糊），畫的程式照原本的尺寸寫就好
 //   回傳的 c 只有 width／height（原本的尺寸）和 real（真正的畫布）
 const RES = 2;
+// 建立一張畫布：w、h 是 3D 世界裡的大小（名片寬＝1），乘上 PX 換成像素；res 再放大讓字更清楚
 function canvasFor(w, h, res = RES) {
   const real = document.createElement('canvas');
   const cw = Math.round(w * PX), ch = Math.round(h * PX);
@@ -40,6 +44,7 @@ function canvasFor(w, h, res = RES) {
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';   // 照片縮小時用高品質
   return [{ width: cw, height: ch, real }, g];
 }
+// 把畫好的畫布變成 Three.js 的貼圖
 function toTexture(c, sharp = false) {
   const t = new THREE.CanvasTexture(c.real || c);
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
@@ -48,6 +53,7 @@ function toTexture(c, sharp = false) {
 }
 
 // 透明玻璃：淡淡的白、上面亮一點，加一圈細邊
+// 畫一塊「毛玻璃」底：半透明圓角方塊＋上方一點反光
 function glass(g, w, h, r, tint = 'rgba(255,255,255,0.10)', edge = 'rgba(255,255,255,0.55)') {
   g.beginPath(); g.roundRect(3, 3, w - 6, h - 6, r);
   g.fillStyle = tint; g.fill();
@@ -58,6 +64,7 @@ function glass(g, w, h, r, tint = 'rgba(255,255,255,0.10)', edge = 'rgba(255,255
 }
 
 // 中文一個字一個字換行；超過行數就在最後加「…」
+// 自動換行：一個字一個字量寬度，超過 maxW 就換下一行；最後一行只剩一兩個字時，從上一行借兩個字過來比較好看
 function wrapLines(g, text, maxW, maxLines) {
   const lines = []; let line = '';
   for (const ch of text) {
@@ -105,6 +112,7 @@ function accentGrad(g, p, x, y, w, h) {
   return grad;
 }
 // 顏色很淺（例如粉彩色）時，上面的字改用深色才看得清楚
+// 判斷顏色是不是很淺（用亮度公式），很淺的話按鈕上的字改用深色才看得清楚
 function isLight(hex) {
   const n = parseInt(hex.replace('#', ''), 16);
   const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
@@ -123,6 +131,7 @@ function drawBack(p) {
   return c;
 }
 
+// 畫圓形頭像：有照片就照 photoZoom／photoX／photoY 放大和移動；沒有照片就畫預設人像
 function drawAvatar(p, img) {
   const [c, g] = canvasFor(0.3, 0.3, Math.min(3, Math.max(2, window.devicePixelRatio || 1)));   // 頭像的像素跟著螢幕密度：夠清楚，又不會縮太多變糊
   const s = c.width, r = s / 2 - 8;
@@ -261,6 +270,7 @@ let tappables = [];
 let traits = [];
 let shownAt = 0, hiding = null;
 
+// 把一張畫好的畫布變成一片 3D 玻璃，放在 (x, y, z)；delay＝晚幾秒才立起來（一片接一片出現）
 function addPiece(canvas, w, h, x, y, z, delay, order, sharp = false) {
   const mat = new THREE.MeshBasicMaterial({ map: toTexture(canvas, sharp), transparent: true, depthWrite: false, depthTest: false, opacity: 0, side: THREE.DoubleSide });
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
@@ -271,6 +281,7 @@ function addPiece(canvas, w, h, x, y, z, delay, order, sharp = false) {
   return it;
 }
 
+// 拿掉目前所有的玻璃片，並釋放記憶體（dispose）
 function clearPieces() {
   for (const it of items) {
     stand.remove(it.mesh); it.mesh.material.map.dispose(); it.mesh.material.dispose(); it.mesh.geometry.dispose();
@@ -288,6 +299,7 @@ function loadPhoto(src) {
   return photoCache[src];
 }
 
+// 組出第 index 位成員的整張介面：載入照片 → 畫每一片 → 一片片放好
 async function build(index) {
   const p = TEAM[index];
   const photo = await loadPhoto(p.photo);
@@ -339,6 +351,7 @@ function switchTo(index) {
   history.replaceState(null, '', `?${PREVIEW ? 'preview&' : ''}p=${index + 1}`);
 }
 
+// 每一幀：每片玻璃依照自己的 delay 從平躺慢慢立起來、放大；要收起來時反過來
 function update(t) {
   stand.position.z = 0.02 + Math.sin(t * 1.3) * 0.008;              // 輕輕浮著
   let hideK = 0;
@@ -369,6 +382,8 @@ function update(t) {
 
 // ---------------- 點擊（射線打到哪一片） ----------------
 const ray = new THREE.Raycaster();
+// 點擊 3D 物件的方法：從鏡頭往手指的位置射一條「射線」（Raycaster），看它先打到哪一片
+// 按下和放開距離很近才算點擊，避免轉動鏡頭時誤觸
 function bindTap(renderer, camera) {
   let downAt = null;
   const el = renderer.domElement;
@@ -423,6 +438,7 @@ function portraitSVG(colors, stops) {
 function setActiveChip(i) { bar.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', Number(c.dataset.index) === i)); }
 
 let toastTimer = null;
+// 畫面下方跳出一小段提示文字（例如「已複製」），過一下自動消失
 function toast(text) {
   const el = document.getElementById('toast');
   el.textContent = text; el.classList.remove('hidden');
@@ -547,6 +563,7 @@ const dim = document.getElementById('dim');
 const rescan = document.getElementById('rescan');
 const scanEl = document.getElementById('scan');
 
+// 相機認到第 i 位成員的名片：打開 3D 介面並長出那位成員的內容
 function lockOn(i) {
   if (locked) return;
   locked = true;

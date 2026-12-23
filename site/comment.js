@@ -5,6 +5,7 @@
 (function () {
   var form = document.getElementById('cmtForm');
   if (!form) return;
+  // cfg＝forms.js 裡的設定（表單網址、每個欄位的代號）；|| {} 是「沒有的話就用空的」，避免出錯
   var cfg = window.RB_FORMS || {};
   var nameEl = document.getElementById('cmtName');
   var textEl = document.getElementById('cmtText');
@@ -28,6 +29,7 @@
   ];
   // 「幹」單獨一個字（前後都不是字，例如「幹！」「…幹」）也擋
   var LONE = /(^|[^一-鿿A-Za-z0-9])幹(?=$|[^一-鿿A-Za-z0-9])/;
+  // 正規化：全形字母數字轉半形、轉小寫、拿掉空白和各種標點符號，讓「Ｆ.U.C.K」也變成「fuck」
   function normalize(t) {
     return t.replace(/[！-～]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
       .toLowerCase()
@@ -35,6 +37,7 @@
   }
   // 用注音拼的（「靠ㄅㄟ」「ㄍㄢˋ」「機ㄅ」）：先比對原文
   var ZHUYIN = /靠[ㄅㄆ]|[雞機]ㄅ|ㄍㄢ|ㄐㄅ|ㄎㄅ|ㄒㄅ|三ㄒ|殺ㄒ/;
+  // 檢查一段文字有沒有不雅字眼：有就回傳 true
   function hasBad(t) {
     if (!t) return false;
     if (LONE.test(t) || ZHUYIN.test(t)) return true;
@@ -49,6 +52,7 @@
   window.RB_hasBadWords = hasBad;   // 方便測試
 
   // ---------- 選項（身分、分數）：點一下選起來，輕輕放大 ----------
+  // 一組按鈕（例如分數 1～5）裡只能選一個：被點的加上 on，其他拿掉
   function pick(box, btn) {
     box.querySelectorAll('button').forEach(function (b) { var on = b === btn; b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); });
   }
@@ -61,7 +65,9 @@
   });
 
   // ---------- 即時提醒 ----------
+  // 在留言框下面顯示提醒文字；kind＝'warn'（黃色警告）或 'ok'（完成）
   function say(html, kind) { msg.innerHTML = html; msg.className = 'cmt-msg' + (kind ? ' ' + kind : ''); }
+  // 每打一個字就檢查一次：有不雅字眼就把框變紅並提醒
   function refresh() {
     var bad = hasBad(textEl.value) || hasBad(nameEl.value);
     textEl.classList.toggle('bad', hasBad(textEl.value));
@@ -73,8 +79,11 @@
   nameEl.addEventListener('input', refresh);
 
   // ---------- 送出 ----------
+  // 記在 localStorage 的「上次送出時間」，用來限制 30 秒只能送一則
   var KEY = 'rb_cmt_last';
   function lastSent() { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } }
+  // 按下「送出留言」：e.preventDefault() 先擋住瀏覽器原本的送出（會換頁），改成我們自己用 fetch 送
+  // 依序檢查：不雅字眼 → 有沒有選分數 → 有沒有寫字 → 30 秒內送過沒 → 表單設定好了沒
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var text = textEl.value.trim(), name = nameEl.value.trim();
@@ -88,12 +97,15 @@
     var en = cfg.feedbackEntries || {};
     if (!cfg.feedbackPost || !en.text) { say('評論區還在準備中，很快就會開放，謝謝你！', 'warn'); return; }
 
+    // 把每個欄位照 Google 表單的欄位代號（entry.xxxx）放進去，就像有人在表單上填好送出
     var data = new URLSearchParams();
     if (en.name) data.append(en.name, name);
     if (en.role) data.append(en.role, role);
     if (en.score) data.append(en.score, scoreBtn.dataset.v);
     data.append(en.text, text);
     send.disabled = true; send.textContent = '送出中…';
+    // fetch＝在背景送資料、不換頁。mode: 'no-cors'＝Google 不讓我們讀回應，但資料一樣會送到
+    // .then(...) 接「送完之後」、.catch(...) 接「網路出錯時」要做的事
     fetch(cfg.feedbackPost, { method: 'POST', mode: 'no-cors', body: data })
       .then(function () {
         try { localStorage.setItem(KEY, String(Date.now())); } catch (err) {}

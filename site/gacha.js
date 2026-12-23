@@ -2,6 +2,7 @@
 //   點卡片翻面＝真相（全部是遊戲裡的文字）；六顆轉完之前不會重複
 //   所有動作都有緩動；膠囊只上下彈，不左右搖
 (function () {
+  // 六顆膠囊的內容：顏色、章節、點閱漲幅、聳動標題（正面），以及翻到背面的「真相」
   var ITEMS = [
     { color: '#f2b33d', tag: '第一章', views: '+900%', headline: '《宋羽晴當眾霸凌新人》', truthLabel: '照片外', truth: '燈架歪在新人頭上，她急著叫他快走開。' },
     { color: '#f2b33d', tag: '第一章', views: '+1100%', headline: '《宋羽晴簽名會冷臉對粉絲》', truthLabel: '照片外', truth: '黑帽男子對她大吼，工作人員擋了下來，她是嚇呆了。' },
@@ -23,11 +24,14 @@
   var empty = document.getElementById('gachaEmpty');
   var count = document.getElementById('gachaCount');
   var $ = function (id) { return document.getElementById(id); };
+  // SVG 元素要用這個「命名空間」才建得出來（document.createElementNS）
   var NS = 'http://www.w3.org/2000/svg';
+  // 三種緩動曲線（跟 CSS 的 transition-timing-function 一樣寫法）：EASE 慢慢停、EASE_IN 慢慢開始、BACK 衝過頭再彈回
   var EASE = 'cubic-bezier(.22,.8,.25,1)', EASE_IN = 'cubic-bezier(.55,0,.9,.4)', BACK = 'cubic-bezier(.34,1.56,.64,1)';
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // 機器裡的膠囊（SVG 畫，上半有顏色、下半米色）
+  // 用 SVG 畫一顆膠囊：上半圓（有顏色）＋下半圓（米色）＋一個小亮點，放在 (x, y)
   function capsuleSvg(parent, x, y, r, color) {
     var g = document.createElementNS(NS, 'g');
     g.setAttribute('transform', 'translate(' + x + ' ' + y + ')');
@@ -42,25 +46,30 @@
     return inner;
   }
   var colors = ['#f2b33d', '#ef7fa8', '#e5283c', '#7fe9ff', '#5cbd85'];
+  // 機器裡每一顆膠囊的位置（x, y），顏色依序輪流
   var spots = [[95, 170], [130, 178], [168, 176], [205, 168], [112, 140], [150, 146], [190, 138], [80, 132], [222, 130], [132, 108], [172, 104], [100, 98], [205, 96], [150, 72]];
   var inside = spots.map(function (p, i) { return capsuleSvg(balls, p[0], p[1], 17, colors[i % colors.length]); });
   var dropCap = capsuleSvg(drop, 150, 328, 20, '#f2b33d');
 
   // 抽籤袋：六顆轉完才重來，不會一直抽到同一顆
   var bag = [], got = {}, busy = false, current = null;
+  // 抽一顆：袋子空了就把六顆放回去再洗牌（Fisher–Yates 洗牌法），然後拿最後一顆
   function draw() {
     if (!bag.length) { bag = ITEMS.map(function (_, i) { return i; }); for (var i = bag.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bag[i]; bag[i] = bag[j]; bag[j] = t; } }
     return bag.pop();
   }
+  // 用瀏覽器內建的 Web Animations（el.animate）播動畫，回傳「播完」的 Promise，可以 await 等它
   function anim(el, frames, opts) {
     if (reduce) opts = Object.assign({}, opts, { duration: 1 });
     var a = el.animate(frames, Object.assign({ fill: 'forwards' }, opts));
     return a.finished.catch(function () {});
   }
+  // 等 ms 毫秒（配合 await 使用，例如 await wait(500)）
   function wait(ms) { return new Promise(function (r) { setTimeout(r, reduce ? 0 : ms); }); }
 
   function setBusy(b) { busy = b; spinBtn.disabled = b; }
 
+  // async 函式：裡面可以用 await「等上一步動畫做完再做下一步」，寫起來就像照順序的劇本
   async function spin() {
     if (busy) return;
     setBusy(true);
@@ -130,6 +139,7 @@
     setBusy(false);
   }
 
+  // 點卡片（或用鍵盤按 Enter／空白鍵）翻面看真相
   function flip() { if (!busy && card.classList.contains('show')) card.classList.toggle('flipped'); }
   card.addEventListener('click', flip);
   card.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });

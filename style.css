@@ -1,3 +1,6 @@
+/* AR 名片頁（根目錄 index.html＋app.js）的樣式
+ * 【給初學者】:root 裡的 --bg、--red 是 CSS 變數，下面用 var(--red) 取用；改這裡就能換整頁的配色
+ */
 :root {
   --bg: #0b0820;
   --ink: #f4f1ff;

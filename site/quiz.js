@@ -1,5 +1,6 @@
 // 媒體識讀小測驗：8 個情境，選你最直覺的做法；選完告訴你「這樣做的話」會怎樣（不說對錯）；答完看你的處事風格像哪個角色
 (function () {
+  // 網頁上沒有測驗區（例如別的頁面）就什麼都不做，避免找不到元素而出錯
   var box = document.getElementById('quizBox');
   if (!box) return;
   // 每題：q 情境、o 三種做法、a 最謹慎的做法（只拿來決定結果角色，畫面上不說對錯）
@@ -47,6 +48,7 @@
           '分享出去會讓更多人加入罵聲；如果事情不是你以為的那樣，傷害已經收不回來。'] },
   ];
   // 選了幾次「最謹慎的做法」→ 你的處事風格最像哪一個角色（Q 版）
+  // min＝至少選幾次「最謹慎的做法」才算這一型；從上往下找，第一個符合的就是結果
   var TYPES = [
     { min: 7, name: '宋羽晴', img: 'img/chibi_song.png', advice: '你看得見螢幕另一邊的人。在知道全部之前，你不會急著下結論。' },
     { min: 5, name: '劉煦睿', img: 'img/chibi_player.png', advice: '你一直在找真相，只是偶爾還是會被流量推著走。分享之前，再多查一步就好。' },
@@ -54,11 +56,13 @@
     { min: 0, name: '沈崇德', img: 'img/chibi_boss.png', advice: '你只看數字，不看人。但螢幕的另一邊，是一個真實的人。再玩一次，換個角度看看。' },
   ];
   var LETTERS = ['A', 'B', 'C'];
+  // i＝現在第幾題（從 0 開始）、score＝選了幾次最謹慎的做法、answered＝這題答過了沒（避免連點）
   var i = 0, score = 0, answered = false;
   var card = document.getElementById('qCard'), text = document.getElementById('qText'), opts = document.getElementById('qOptions');
   var explain = document.getElementById('qExplain'), next = document.getElementById('qNext'), bar = document.getElementById('qBar');
   var idx = document.getElementById('qIndex'), result = document.getElementById('qResult');
 
+  // 把第 i 題畫到畫面上：題號、進度條、題目、三個選項按鈕
   function render() {
     var item = Q[i];
     answered = false;
@@ -70,6 +74,7 @@
       var b = document.createElement('button');
       b.className = 'opt';
       b.innerHTML = '<span class="letter">' + LETTERS[k] + '</span><span></span>';
+      // 用 textContent 放字（不是 innerHTML），字裡就算有 < > 也只會當成文字，比較安全
       b.lastChild.textContent = o;
       b.addEventListener('click', function () { choose(k, b); });
       opts.appendChild(b);
@@ -78,6 +83,7 @@
     explain.innerHTML = '';
     next.classList.remove('show');
   }
+  // 選了第 k 個選項：鎖住全部選項、標出最謹慎的做法、顯示「這樣做的話」的說明
   function choose(k, btn) {
     if (answered) return;
     answered = true;
@@ -92,11 +98,13 @@
     next.classList.add('show');
     bar.style.width = ((i + 1) / Q.length * 100) + '%';
   }
+  // 「下一題」：最後一題就看結果；不然卡片先淡出（swap），0.3 秒後換題再淡入
   next.addEventListener('click', function () {
     if (i >= Q.length - 1) { finish(); return; }
     card.classList.add('swap');
     setTimeout(function () { i++; render(); card.classList.remove('swap'); }, 300);
   });
+  // 算出結果角色，顯示 Q 版圖、建議和 MBTI 猜測
   function finish() {
     card.style.display = 'none';
     var type = TYPES.filter(function (t) { return score >= t.min; })[0];
@@ -113,6 +121,7 @@
     result.classList.add('show');
     idx.textContent = '完成';
   }
+  // 「再測一次」：分數歸零、回到第一題
   document.getElementById('qRetry').addEventListener('click', function () {
     i = 0; score = 0; myType = null; closeWho(); markWho(null); result.classList.remove('show'); card.style.display = ''; render();
   });
@@ -138,10 +147,13 @@
       when: '先看它有多紅、多少人在討論，熱度高就覺得應該是真的。',
       tip: '熱度不等於真相。數字背後，是一個真實的人。' }
   };
+  // myType＝測驗結果是哪個角色；whoOpen＝現在打開的是哪個角色的介紹（null＝沒打開）
   var myType = null, whoOpen = null;
   var detail = document.getElementById('whoDetail'), whoCard = document.getElementById('whoCard');
   var stack = document.querySelector('.quiz-stack');
+  // 螢幕寬度至少 900 像素就當作電腦版（跟 site.css 裡 @media (min-width: 900px) 一樣）
   function wide() { return window.matchMedia('(min-width: 900px)').matches; }
+  // 在上排角色按鈕裡，把 name 這個角色框起來（其他的取消）
   function markWho(name) {
     document.querySelectorAll('.who-btn').forEach(function (b) {
       var on = b.dataset.who === name;
@@ -150,6 +162,7 @@
   }
   // 電腦版：右欄同一個位置，題目 ↔ 角色介紹互相淡入淡出（stack 加上 who-on）
   function syncStack() { if (stack) stack.classList.toggle('who-on', !!whoOpen); }
+  // 把角色資料（CHARS 裡的）填進介紹卡片的每個欄位
   function fill(name) {
     var c = CHARS[name];
     document.getElementById('whoName').textContent = name;
@@ -162,6 +175,7 @@
     document.getElementById('whoTip').textContent = c.tip;
     document.getElementById('whoMine').style.display = name === myType ? '' : 'none';
   }
+  // 打開某個角色的介紹；同一個再點一次就收起來；換角色時先淡出再淡入
   function showWho(name) {
     document.querySelectorAll('.who-btn').forEach(function (b) {
       var on = b.dataset.who === name;
@@ -176,6 +190,7 @@
     whoOpen = name;
     syncStack();
   }
+  // 收起角色介紹
   function closeWho() {
     if (!whoOpen) return;
     detail.classList.remove('open'); whoOpen = null; syncStack();

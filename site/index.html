@@ -1,4 +1,11 @@
 <!doctype html>
+<!--
+  【給初學者：這個網頁的結構】
+  <head> 放網頁的設定（標題、字型、CSS）；<body> 放看得到的內容
+  每一個 <section> 是一大區，id 就是選單連結的目標（例如 href="#quiz" 會跳到 id="quiz"）
+  class 給 CSS 和 JavaScript 用來找元素；aria-* 屬性是給螢幕閱讀器（視障者）用的說明
+  最下面的 <script> 依序載入每個互動功能的程式（每個 .js 檔負責一區）
+-->
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
@@ -15,6 +22,7 @@
 <body>
 
   <div class="ticker" id="top" aria-hidden="true"><div class="ticker-track" id="tickerTrack"></div></div>
+  <!-- 上方的標誌和選單 -->
   <header class="topbar">
     <a class="logo" href="#top"><img src="img/wordmark_small.png" alt="主編的紅色按鈕" draggable="false" width="95" height="46" style="height:46px;width:auto"></a>
     <nav>
@@ -41,6 +49,7 @@
 <main>
 
   <!-- ================= 故事＋編輯台 ================= -->
+  <!-- 第一區：故事（編輯台、稿紙、立即試玩） -->
   <section id="desk" class="band">
     <div class="wrap two">
       <div class="reveal">
@@ -74,6 +83,7 @@
   <div class="wave-sep" aria-hidden="true"><canvas></canvas></div>
 
   <!-- ================= 三個晚上（翻牌） ================= -->
+  <!-- 三個晚上（三關）的翻牌卡片 -->
   <section id="nights" class="band dark">
     <div class="wrap">
       <p class="kicker reveal">三個晚上</p>
@@ -97,6 +107,7 @@
   </section>
 
   <!-- ================= 發布台：按下去，點閱往上跳 ================= -->
+  <!-- 發布台：按紅色按鈕看流量淹上來（stage.js） -->
   <section class="stage" id="press">
   
     <div class="counter" aria-live="polite">
@@ -132,6 +143,7 @@
   </section>
 
   <!-- ================= 角色（滑鼠傾斜、點了說話） ================= -->
+  <!-- 角色介紹 -->
   <section id="people" class="band">
     <div class="wrap">
       <p class="kicker reveal">角色</p>
@@ -160,6 +172,7 @@
   <div class="wave-sep flip-y" aria-hidden="true"><canvas></canvas></div>
 
   <!-- ================= 濾鏡明信片 ================= -->
+  <!-- 濾鏡明信片：紅藍鏡片看同一張照片（lens.js） -->
   <section id="lens" class="band dark">
     <div class="wrap">
       <p class="kicker reveal">濾鏡明信片</p>
@@ -197,6 +210,7 @@
   </section>
 
   <!-- ================= 媒體識讀小問答 ================= -->
+  <!-- 媒體識讀小測驗（quiz.js） -->
   <section id="quiz" class="band">
     <div class="wrap narrow quiz-wrap">
       <div class="quiz-layout">
@@ -256,6 +270,7 @@
   </section>
 
   <!-- ================= 標題扭蛋機（內容在 site/gacha.js，全部來自遊戲） ================= -->
+  <!-- 標題扭蛋機（gacha.js） -->
   <section id="gacha" class="band gacha">
     <div class="wrap gacha-wrap">
       <div class="gacha-left">
@@ -304,6 +319,7 @@
   </section>
 
   <!-- ================= 查證工具箱 ================= -->
+  <!-- 查證工具箱 -->
   <section id="check" class="band dark">
     <div class="wrap">
       <p class="kicker reveal">查證工具箱</p>
@@ -328,6 +344,7 @@
   </section>
 
   <!-- ================= 問卷與建議（網址在 site/forms.js） ================= -->
+  <!-- 問卷與評論區（forms.js、comment.js） -->
   <section id="survey" class="band">
     <div class="wrap survey-wrap">
       <div class="survey-left">
@@ -379,6 +396,7 @@
   </section>
 
   <!-- ================= AR 名片 ================= -->
+  <!-- AR 名片介紹 -->
   <section id="ar" class="band dark">
     <div class="wrap two">
       <div class="reveal">
@@ -392,6 +410,7 @@
   </section>
 
   <!-- ================= 製作團隊（資料來自 ../team/members.js，跟 AR 名片同一份） ================= -->
+  <!-- 製作團隊（team.js 讀 ../team/members.js 產生卡片） -->
   <section id="team" class="band">
     <div class="wrap">
       <p class="kicker reveal">製作團隊</p>
@@ -413,11 +432,13 @@
 
 </main>
 
+<!-- 頁尾 -->
 <footer>
   <img class="foot-mark" src="img/wordmark_small.png" alt="主編的紅色按鈕" draggable="false" width="132" height="64" style="height:64px;width:auto">
   <p>主編的紅色按鈕　|　遊戲中的媒體、人物與平台皆為虛構</p>
 </footer>
 
+<!-- 每個互動功能一個檔案；?v=... 是版本號，改了程式就改這串字讓瀏覽器重新下載 -->
 <script src="stage.js?v=20261207"></script>
 <script src="forms.js?v=20261218b"></script>
 <script src="comment.js?v=20261218b"></script>

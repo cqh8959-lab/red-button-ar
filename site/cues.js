@@ -5,15 +5,20 @@
 //   邊框亮起     ＝ 目前選取
 //   手指動畫     ＝ 第一次操作的引導（每一種只出現一次，記在這台裝置上）
 (function () {
+  // 這四個字串是 CSS 選擇器：分別列出「可以點」「可以拖」「可以翻面」「已經選取」的元素
+  // 想讓新的東西也有提示，就把它的 class 加進對應的那一行
   var TAP = '.choice, .red-btn, .person, .lc, .lp, .lf, #gachaSpin, .opt, .survey-card, .tool, .cmt-chips button, .cmt-score button, .member-actions a, .member-actions button, .who-btn, .pill, .note';
   var DRAG = '#heroChar';   // 濾鏡圈不晃：圈一動，裡面的畫面會對不齊
   var FLIP = '.flip, #gachaCard';
   var SELECTED = '.on, [aria-selected="true"], [aria-checked="true"]';
 
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // 小工具：用 localStorage（瀏覽器裡的小筆記本，關掉網頁還會記得）存或讀一個值
+  // store(k) 讀、store(k, v) 寫；包在 try 裡，因為無痕模式可能不能存
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
 
   // 標上提示：已經點過／拖過／翻過的就不再提示；被選取的換成亮邊框
+  // 幫每個可以互動的元素加上對應的 class（cue-tap／cue-drag／cue-flip／cue-on），動畫樣子寫在 site.css
   function tag() {
     document.querySelectorAll(TAP).forEach(function (el) {
       if (el.closest('.topbar') || el.closest('.cue-legend')) return;
@@ -39,6 +44,8 @@
     setTimeout(tag, 60);
   }
   document.addEventListener('click', function (e) {
+    // 第三個參數 true＝「捕獲階段」：在元素自己的 click 處理之前先收到，確保每次點擊都會被記下來
+    // e.target.closest(...)＝從被點的東西往外找，找到第一個符合選擇器的元素
     var el = e.target.closest(TAP + ',' + FLIP);
     if (el) used(el);
   }, true);
@@ -51,6 +58,7 @@
   // ---------- 手指動畫：第一次看到某一種可以操作的東西時，示範一次 ----------
   var finger = null, fingerTimer = null;
   var followRaf = 0, demoEl = null;
+  // 把示範的手指藏起來，停止跟隨
   function hideFinger() {
     cancelAnimationFrame(followRaf);
     if (demoEl) { demoEl.classList.remove('cue-demo-move'); demoEl = null; }
@@ -58,6 +66,7 @@
     finger.classList.remove('show');
     clearTimeout(fingerTimer);
   }
+  // 把手指放到 el 的正中間（加上捲動距離，換算成整頁的位置）
   function placeFinger(el) {
     var r = el.getBoundingClientRect();
     finger.style.left = (r.left + r.width / 2 + window.scrollX) + 'px';
@@ -65,6 +74,7 @@
   }
   // 每一個示範的地方各自記：發布台的角色、濾鏡明信片的圈……各出現一次就好
   function fingerKey(el, kind) { return 'rb_cue_' + (el.id || kind); }
+  // 第一次看到 el 時播一次手指示範；已經在 localStorage 記過的就不再播
   function showFinger(el, kind) {
     if (reduce || store(fingerKey(el, kind))) return;
     store(fingerKey(el, kind), '1');
@@ -90,6 +100,7 @@
     fingerTimer = setTimeout(hideFinger, follow ? 5200 : 4200);
   }
 
+  // 元素有一半以上進入畫面時，0.7 秒後播手指示範（每一種只挑第一個）
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
@@ -108,6 +119,7 @@
   }
 
   // ---------- 左下角「互動說明」：五條規則，每條旁邊有小示範 ----------
+  // 在左下角做一個「互動說明」按鈕和說明面板（用 JavaScript 產生 HTML，所以不用改 index.html）
   function legend() {
     var wrap = document.createElement('div');
     wrap.className = 'cue-legend';
@@ -136,6 +148,7 @@
   }
 
   // ---------- 彈一下：一組可以點的東西第一次滑進畫面時，依序輕輕彈一次（之後就安靜） ----------
+  // WeakSet：記住「哪些元素已經彈過了」的集合；元素被刪掉時會自動忘記，不佔記憶體
   var bounced = typeof WeakSet !== 'undefined' ? new WeakSet() : null;
   var watched = typeof WeakSet !== 'undefined' ? new WeakSet() : null;
   var bounceIO = (!reduce && 'IntersectionObserver' in window && bounced) ? new IntersectionObserver(function (entries) {
@@ -157,6 +170,7 @@
       });
     });
   }, { threshold: [0.5] }) : null;
+  // 開始觀察所有 cue-tap 元素：一組第一次進入畫面時，一個接一個輕輕彈一下（間隔 0.09 秒）
   function watchBounce() {
     if (!bounceIO) return;
     document.querySelectorAll('.cue-tap').forEach(function (el) {
