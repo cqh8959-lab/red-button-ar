@@ -64,18 +64,23 @@
 
   // 把第 i 題畫到畫面上：題號、進度條、題目、三個選項按鈕
   function render() {
+    // Q[i]＝清單裡的第 i 題（從 0 開始數，所以畫面上顯示 i + 1）
     var item = Q[i];
     answered = false;
     idx.textContent = '第 ' + (i + 1) + ' 題 / ' + Q.length;
+    // 進度條寬度＝做完幾題 ÷ 總題數；直接改 style.width，CSS 裡的 transition 會讓它慢慢變長
     bar.style.width = (i / Q.length * 100) + '%';
     text.textContent = item.q;
+    // 先清空上一題的選項按鈕
     opts.innerHTML = '';
+    // forEach 對清單裡每一個東西做一次：o＝選項文字、k＝第幾個（0、1、2）
     item.o.forEach(function (o, k) {
       var b = document.createElement('button');
       b.className = 'opt';
       b.innerHTML = '<span class="letter">' + LETTERS[k] + '</span><span></span>';
       // 用 textContent 放字（不是 innerHTML），字裡就算有 < > 也只會當成文字，比較安全
       b.lastChild.textContent = o;
+      // 這裡的 function 會「記住」這一圈的 k 和 b（叫做閉包），所以按哪一顆就傳哪一顆進去
       b.addEventListener('click', function () { choose(k, b); });
       opts.appendChild(b);
     });
@@ -85,15 +90,20 @@
   }
   // 選了第 k 個選項：鎖住全部選項、標出最謹慎的做法、顯示「這樣做的話」的說明
   function choose(k, btn) {
+    // 已經選過就不理會，避免連點兩次算兩次分數
     if (answered) return;
     answered = true;
+    // === 是「完全相等」：選的是不是最謹慎的那一個
     var item = Q[i], right = k === item.a;
     if (right) score++;
+    // disabled＝按鈕不能再按；最謹慎的那顆加上 right（CSS 會把它標出來）
     opts.querySelectorAll('.opt').forEach(function (b, n) { b.disabled = true; if (n === item.a) b.classList.add('right'); });
     if (!right) btn.classList.add('wrong');
     explain.innerHTML = '<b>這樣做的話：</b>';                 // 不說對錯，只說這個做法會帶來什麼
+    // createTextNode 建立一段純文字，跟 textContent 一樣安全
     explain.appendChild(document.createTextNode(item.e[k]));
     explain.classList.add('show');
+    // 條件 ? A : B＝條件成立用 A，不成立用 B（還沒到最後一題顯示「下一題」）
     next.textContent = i < Q.length - 1 ? '下一題' : '看結果';
     next.classList.add('show');
     bar.style.width = ((i + 1) / Q.length * 100) + '%';
@@ -107,13 +117,17 @@
   // 算出結果角色，顯示 Q 版圖、建議和 MBTI 猜測
   function finish() {
     card.style.display = 'none';
+    // filter 留下所有「分數夠」的類型，[0] 拿第一個；TYPES 從分數高的排到低，所以拿到的就是最符合的那一型
     var type = TYPES.filter(function (t) { return score >= t.min; })[0];
     document.getElementById('qType').textContent = '你是「' + type.name + '」';
     var chibi = document.getElementById('qChibi');
     chibi.src = type.img; chibi.alt = type.name + '（Q 版）';
+    // 拿掉再加回 pop，中間讀一次 offsetWidth 讓瀏覽器重算，彈出來的動畫才會每次都重播
     chibi.classList.remove('pop'); void chibi.offsetWidth; chibi.classList.add('pop');
     document.getElementById('qAdvice').textContent = type.advice;
+    // CHARS 寫在檔案下面，但因為 finish() 是測驗做完才執行，那時 CHARS 早就準備好了
     var c = CHARS[type.name];
+    // .join('、') 把標籤清單用「、」接成一句話
     document.getElementById('qMbti').textContent = 'MBTI 猜測：' + c.mbti + '（' + c.mbtiName + '）・' + c.tags.join('、');
     myType = type.name;
     if (wide()) markWho(type.name);                       // 電腦版：結果留在右邊，只把你的角色框起來；想看介紹再點

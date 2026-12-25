@@ -32,7 +32,9 @@
         both: '同一個瞬間，兩個相反的頭條：紅色說她擺臭臉，藍色看見她受了傷、還忍痛說沒事。' } }
   ];
   var card = 0, base = stage.querySelector('.lens-base');
+  // window.fitOneLine 是 site.js 提供的工具（字太長就縮小到一行放得下）；先檢查它存在再用，site.js 沒載入也不會壞
   if (window.fitOneLine) window.fitOneLine(caption, caption.textContent, 10);
+  // 目前這張明信片的某一種說明：key 是 'red'、'blue' 或 'both'
   function captionText(key) { return CARDS[card].captions[key]; }
   // target＝手指希望鏡片在哪（0～1，0.5＝正中間）、cur＝鏡片現在在哪；每一幀 cur 往 target 靠近（緩動）
   var target = { x: 0.5, y: 0.5 }, cur = { x: 0.5, y: 0.5 }, dragging = false, touched = false;
@@ -41,15 +43,18 @@
 
   // 鏡片半徑：舞台短邊的 26%，最小 70 像素；fullRadius＝大到蓋滿整張明信片
   function lensRadius() { return Math.max(70, Math.min(stage.clientWidth, stage.clientHeight) * 0.26); }
+  // Math.hypot(寬, 高)＝對角線長度；乘 0.55 的圓就比整張明信片還大，等於全部都看得到
   function fullRadius() { return Math.hypot(stage.clientWidth, stage.clientHeight) * 0.55; }
   // 把位置、半徑寫成 CSS 變數（--x、--y、--r），site.css 用這些變數畫出圓形鏡片的範圍（clip-path）
   function render() {
     var css = { '--x': (cur.x * 100) + '%', '--y': (cur.y * 100) + '%', '--r': rCur + 'px', '--rpx': rCur + 'px' };
+    // for (var k in 物件) 一個一個跑過物件的名字；setProperty 把 CSS 變數寫到舞台上
     for (var k in css) stage.style.setProperty(k, css[k]);
   }
   // 把手指的螢幕位置換算成舞台裡的比例（0～1），超出邊界就卡在邊上
   function setFrom(e) {
     var b = stage.getBoundingClientRect();
+    // e.clientX＝手指在螢幕上的 x；減掉舞台左邊界、除以舞台寬度，就是「在舞台的幾成位置」
     target.x = Math.min(1, Math.max(0, (e.clientX - b.left) / b.width));
     target.y = Math.min(1, Math.max(0, (e.clientY - b.top) / b.height));
   }
@@ -57,6 +62,7 @@
     if (full) return;                           // 看完整畫面時不用拖
     dragging = true; touched = true; stage.setPointerCapture(e.pointerId); setFrom(e);
   });
+  // 只有按著的時候移動才算拖；pointerup（放開）和 pointercancel（被系統打斷，例如來電）都要停止拖
   stage.addEventListener('pointermove', function (e) { if (dragging) setFrom(e); });
   stage.addEventListener('pointerup', function () { dragging = false; });
   stage.addEventListener('pointercancel', function () { dragging = false; });
@@ -66,15 +72,18 @@
   // 每一幀：決定目標（還沒碰過時自己繞小圈示範）、讓位置和大小緩緩跟上、再更新畫面
   (function tick(now) {
     var dt = Math.min(0.05, (now - last) / 1000); last = now;
+    // 看整張的時候：鏡片移到正中間、半徑放到最大，畫面就像鏡片慢慢撐開蓋滿
     if (full === 'red' || full === 'blue') { target.x = 0.5; target.y = 0.5; rTarget = fullRadius(); }
     else {
       rTarget = lensRadius();
       if (!touched) {          // 還沒碰之前：鏡片自己慢慢繞一小圈，提示可以拖
         var t = now / 1000;
+        // cos 和 sin 一起用就是繞圓圈；x 繞 0.18、y 繞 0.12，所以是扁扁的橢圓；0.6 決定繞多快
         target.x = 0.5 + Math.cos(t * 0.6) * 0.18;
         target.y = 0.5 + Math.sin(t * 0.6) * 0.12;
       }
     }
+    // k 給位置用（比較快跟上）、kr 給大小用（慢一點，撐開時才柔和）
     var k = 1 - Math.exp(-dt * 10), kr = 1 - Math.exp(-dt * 6);   // 位置、大小都慢慢跟上（緩動）
     cur.x += (target.x - cur.x) * k;
     cur.y += (target.y - cur.y) * k;
@@ -90,6 +99,7 @@
   }
   // 只顯示紅色或藍色其中一片鏡片的圖
   function showLens(which) {
+    // 兩片鏡片的圖疊在一起，用透明度決定看到哪一片；CSS 的 transition 讓切換時淡入淡出
     red.style.opacity = which === 'red' ? '1' : '0';
     blue.style.opacity = which === 'blue' ? '1' : '0';
     ring.classList.toggle('blue', which === 'blue');
@@ -138,6 +148,7 @@
   // 換明信片：整張先淡出 → 換三張圖 → 等圖載好再淡入（說明文字也一起換）
   document.querySelectorAll('.lc').forEach(function (btn) {
     btn.addEventListener('click', function () {
+      // dataset.card 讀 HTML 上的 data-card="1"（拿到的是文字），前面的 + 把它變成數字
       var next = +btn.dataset.card;
       if (next === card) return;
       card = next;
@@ -151,6 +162,7 @@
           var done = function () { if (--left === 0) requestAnimationFrame(function () { stage.classList.remove('fading'); }); };
           pair[0].addEventListener('load', done, { once: true });
           pair[0].addEventListener('error', done, { once: true });
+          // 換圖片網址，瀏覽器就開始下載；圖已經在快取裡時可能「馬上就好」，load 事件不會來，所以下一行用 complete 自己檢查
           pair[0].src = pair[1];
           if (pair[0].complete) { pair[0].removeEventListener('load', done); pair[0].removeEventListener('error', done); done(); }
         });
