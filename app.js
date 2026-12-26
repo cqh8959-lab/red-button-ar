@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 
 // ---------------- 角色資料（換角色：改這裡、把圖放進 assets/） ----------------
+// const＝宣告之後不能再指定成別的東西（但陣列裡面的內容還是可以改）；let 可以重新指定；舊寫法 var 兩個都行
 const CHARACTERS = [
   { id: 'char1', name: '你', role: '實像媒體・新進編輯', text: '剛到實像媒體報到的新人。\n桌上那顆紅色按鈕，按下去就是流量。', image: 'assets/char1.png' },
   { id: 'char2', name: '李蔓緹', role: '實像媒體・主編', text: '你的上司。\n她只在乎一個數字：點閱。', image: 'assets/char2.png' },
@@ -18,26 +19,33 @@ const CHARACTERS = [
 
 const CARD_ASPECT = 591 / 1063;          // 名片（辨識圖）的高 ÷ 寬
 const CHAR_HEIGHT = 1.0;                  // 角色高度（名片寬度＝1）
+// 0x7fe9ff 是十六進位的顏色碼，跟 CSS 的 #7fe9ff 一樣（淡藍色）
 const TINT = new THREE.Color(0x7fe9ff);   // 全息的顏色
 
 // 讀網址後面的參數：例如 index.html?preview&c=2 → params.has('preview') 是 true、params.get('c') 是 '2'
 const params = new URLSearchParams(location.search);
+// location.search＝網址「?」後面那一段；URLSearchParams 幫我們把它拆開來讀
 const PREVIEW = params.has('preview');
 
 // ---------------- 緩動 ----------------
 // 箭頭函式 t => ...：輸入 0～1 的進度 t，回傳加上緩動後的進度（剛開始快、最後慢慢停之類）
 const easeOut = t => 1 - Math.pow(1 - t, 3);
 const easeIn = t => t * t * t;
+// 前半段（t < 0.5）慢慢加速、後半段慢慢減速：頭尾都溫和
 const easeInOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+// 把數字卡在 0～1 之間：小於 0 變 0、大於 1 變 1
 const clamp01 = t => Math.min(1, Math.max(0, t));
 
 // ---------------- 小工具：貼圖 ----------------
 // 在一張小畫布上畫「中間亮、外面透明」的圓形漸層，當成發光、粒子的貼圖
+// 參數後面的 = '...' 是「預設值」：呼叫時沒給就用它
 function radialTexture(inner = 'rgba(255,255,255,1)', outer = 'rgba(255,255,255,0)') {
   const c = document.createElement('canvas'); c.width = c.height = 128;
   const g = c.getContext('2d');
+  // 放射狀漸層：從圓心 (64,64) 半徑 0，擴到半徑 64；addColorStop(0, 中心色)、(1, 外圈色)
   const grd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
   grd.addColorStop(0, inner); grd.addColorStop(1, outer);
+  // 再下一行把畫好的 2D 畫布變成 3D 用的「貼圖」；colorSpace 設成 sRGB，顏色才會跟網頁上看到的一樣
   g.fillStyle = grd; g.fillRect(0, 0, 128, 128);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
@@ -48,6 +56,7 @@ function infoTexture(ch) {
   const c = document.createElement('canvas'); c.width = 640; c.height = 400;
   const g = c.getContext('2d');
   const r = 28;
+  // roundRect 畫一個圓角長方形（x, y, 寬, 高, 圓角半徑），下面 fill 填色、stroke 描邊
   g.beginPath(); g.roundRect(8, 8, 624, 384, r);
   g.fillStyle = 'rgba(12, 18, 48, 0.78)'; g.fill();
   g.lineWidth = 4; g.strokeStyle = 'rgba(127, 233, 255, 0.95)'; g.stroke();
@@ -58,6 +67,7 @@ function infoTexture(ch) {
   g.fillText(ch.role, 64, 118);
   g.fillStyle = 'rgba(127,233,255,0.5)'; g.fillRect(36, 172, 568, 3);
   g.fillStyle = '#e8f8ff'; g.font = '500 30px "Noto Sans TC", "PingFang TC", sans-serif';
+  // canvas 不會自己換行：用 split('\n') 把介紹切成一行一行，每行往下 48 像素
   ch.text.split('\n').forEach((line, i) => g.fillText(line, 40, 196 + i * 48));
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
@@ -67,8 +77,11 @@ function infoTexture(ch) {
 // uniforms＝從 JavaScript 傳給 shader 的變數，例如 reveal（出現了多少，0～1）
 function hologramMaterial(map) {
   return new THREE.ShaderMaterial({
+    // transparent＝可以半透明；depthTest: false＝不管前面有沒有東西都畫；DoubleSide＝正反兩面都看得到
     transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide,   // 永遠畫在最上面，不會被名片擋住
     uniforms: {
+      // 下面兩段：反引號 `...` 是「樣板字串」，可以跨很多行；裡面是 GLSL（顯示卡的程式語言），不是 JavaScript
+      // vertexShader 決定每個頂點在畫面上的位置，fragmentShader 決定每個像素是什麼顏色
       map: { value: map }, time: { value: 0 }, reveal: { value: 0 }, opacity: { value: 1 },
       tint: { value: TINT }, texel: { value: new THREE.Vector2(1 / 512, 1 / 1400) }, glitch: { value: 0 },
     },
@@ -104,6 +117,7 @@ function hologramMaterial(map) {
 function beamMaterial() {
   return new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+    // 上一行的 blending: AdditiveBlending＝顏色「加上去」，疊越多越亮，適合光、發光粒子
     uniforms: { time: { value: 0 }, strength: { value: 0 }, tint: { value: TINT } },
     vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
     fragmentShader: `
@@ -119,30 +133,40 @@ function beamMaterial() {
 // ---------------- 建立全息投影（放在名片上） ----------------
 // 組出整個全息投影：發光底座、兩個圓環、光柱、往上飄的粒子、掃描環、三個角色和資訊卡
 function buildHologram() {
+  // root 是整個全息投影的「最外層箱子」：AR 追蹤到名片時，只要移動 root，裡面所有東西就一起跟著動
   const root = new THREE.Group();                 // 名片座標：名片在 XY 平面，Z 是往名片外面
+  // 再下一行的 TextureLoader 負責從網址下載圖片變成貼圖；下載需要時間，所以下面用「下載完再做」的回呼函式
   const pivot = new THREE.Group(); root.add(pivot); // 繞名片法線轉，讓角色一直面向鏡頭
   const loader = new THREE.TextureLoader();
 
   // 底座：發光的圓盤＋兩圈光環
+  // Mesh＝形狀＋材質：這裡是「圓形（半徑 0.34、64 邊）」貼上「中間亮的藍色漸層」
   const glowTex = radialTexture('rgba(127,233,255,0.9)', 'rgba(127,233,255,0)');
   const disc = new THREE.Mesh(new THREE.CircleGeometry(0.34, 64),
     new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  // z 稍微抬高一點點（0.002），避免跟名片完全貼在同一個平面上閃爍（叫 z-fighting）
   disc.position.z = 0.002; root.add(disc);
   const ringMat = new THREE.MeshBasicMaterial({ color: TINT, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
   const ring1 = new THREE.Mesh(new THREE.RingGeometry(0.27, 0.285, 96), ringMat); ring1.position.z = 0.004; root.add(ring1);
+  // 第二圈只畫 1.6π（約 290 度），留一個缺口，轉起來才看得出在轉；.clone() 複製一份材質，兩圈的透明度才能分開調
   const ring2 = new THREE.Mesh(new THREE.RingGeometry(0.31, 0.318, 96, 1, 0, Math.PI * 1.6), ringMat.clone()); ring2.position.z = 0.004; root.add(ring2);
 
   // 光柱（沿著 Z 往上）
+  // 圓柱（上半徑、下半徑、高度、邊數、段數、不要上下蓋子）：下面寬上面窄的光柱
   const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.29, CHAR_HEIGHT * 1.15, 64, 1, true), beamMaterial());
+  // 圓柱預設是直立在 Y 軸上；轉 90 度（π/2）讓它沿著 Z 軸，也就是從名片往外長
   beam.rotation.x = Math.PI / 2; beam.position.z = CHAR_HEIGHT * 0.575; root.add(beam);
 
   // 往上飄的光點
+  // Float32Array＝專門裝小數的陣列，顯示卡讀得快；每個光點要 x、y、z 三個數，所以長度是 N * 3
   const N = 90, pos = new Float32Array(N * 3), speed = new Float32Array(N);
   for (let i = 0; i < N; i++) {
+    // 隨機一個角度 a 和距離 r，再用 cos/sin 換成 x、y：光點就會散在一個圓裡
     const a = Math.random() * Math.PI * 2, r = 0.05 + Math.random() * 0.24;
     pos[i * 3] = Math.cos(a) * r; pos[i * 3 + 1] = Math.sin(a) * r; pos[i * 3 + 2] = Math.random() * CHAR_HEIGHT * 1.2;
     speed[i] = 0.08 + Math.random() * 0.2;
   }
+  // 把位置陣列交給形狀；BufferAttribute(pos, 3) 表示「每 3 個數字是一個點」
   const pGeo = new THREE.BufferGeometry(); pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   const pMat = new THREE.PointsMaterial({ map: radialTexture(), color: TINT, size: 0.025, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 });
   const points = new THREE.Points(pGeo, pMat); root.add(points);
@@ -153,8 +177,11 @@ function buildHologram() {
   root.add(scanRing);
 
   // 角色（每個角色一片，站在名片上：先轉 90° 讓角色的「上」＝名片外面）
+  // 角色圖是直的（上下在 Y 軸），但名片平放時「往上」是 Z 軸，所以整組轉 90 度站起來
   const stand = new THREE.Group(); stand.rotation.x = Math.PI / 2; pivot.add(stand);   // 方向每一格由 orient() 決定
+  // 每個角色做一組：一片角色圖（mesh）、它的材質（mat）、旁邊的資料卡（info），最後回傳這三個
   const chars = CHARACTERS.map(ch => {
+    // 圖片下載完才知道真正的寬高，這時才把平面調成正確比例（圖片不變形）
     const tex = loader.load(ch.image, t => {
       t.colorSpace = THREE.SRGBColorSpace;
       const aspect = t.image.width / t.image.height;
@@ -163,19 +190,24 @@ function buildHologram() {
     });
     const mat = hologramMaterial(tex);
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat);
+    // 平面預設中心在原點；往上移 0.5，原點就變成腳底，放大縮小時腳都踩在名片上
     mesh.geometry.translate(0, 0.5, 0);          // 腳底在原點
+    // 一開始先藏起來，選到這個角色時才出現
     mesh.visible = false;
+    // renderOrder 越大越晚畫、蓋在越上面；資料卡是 11，所以會蓋在角色上
     mesh.renderOrder = 10;
     stand.add(mesh);
     // 資料卡：浮在角色右邊
     const info = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.25),
       new THREE.MeshBasicMaterial({ map: infoTexture(ch), transparent: true, depthWrite: false, depthTest: false, opacity: 0, side: THREE.DoubleSide }));
     info.renderOrder = 11;
+    // 注意：這一行最後的 info.visible = false 是寫在註解裡的，不會執行；資料卡靠 opacity: 0 先藏起來
     info.position.set(0.36, 0.86, 0.04); info.rotation.y = -0.3;   // 靠近角色，手機直拿也看得到 info.visible = false;
     stand.add(info);
     return { mesh, mat, info };
   });
 
+  // 回傳一個物件把所有零件交出去；{ root, pivot } 是 { root: root, pivot: pivot } 的簡寫，動畫程式之後就拿這些來動
   return { root, pivot, stand, disc, ring1, ring2, beam, points, pMat, speed, scanRing, chars };
 }
 
