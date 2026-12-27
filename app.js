@@ -40,6 +40,7 @@ const clamp01 = t => Math.min(1, Math.max(0, t));
 // 在一張小畫布上畫「中間亮、外面透明」的圓形漸層，當成發光、粒子的貼圖
 // 參數後面的 = '...' 是「預設值」：呼叫時沒給就用它
 function radialTexture(inner = 'rgba(255,255,255,1)', outer = 'rgba(255,255,255,0)') {
+  // HTML 對照：用程式做一個 <canvas width="128" height="128">，但不放進網頁，只拿來畫貼圖給 3D 場景用
   const c = document.createElement('canvas'); c.width = c.height = 128;
   const g = c.getContext('2d');
   // 放射狀漸層：從圓心 (64,64) 半徑 0，擴到半徑 64；addColorStop(0, 中心色)、(1, 外圈色)
@@ -322,6 +323,7 @@ function switchTo(index) {
 }
 // ---------------- 「回到正面」按鈕（像地圖的「回到目前位置」） ----------------
 //   轉了視角或打開了窗戶之後，右下角浮出這顆按鈕；按下去：鏡頭慢慢轉回正面、窗戶關上、角色重新投影
+// HTML 對照：抓到 index.html 裡 id="home" 的按鈕，跟 CSS 的 #home 指到同一個
 const homeBtn = document.getElementById('home');
 let previewCam = null, recenter = null, homePos = null, homeTarget = null;
 // 鏡頭被手指轉離原本的角度太多 → 顯示「回到正面」按鈕
@@ -471,6 +473,7 @@ const bar = document.getElementById('bar');
 // 畫面上方那排圓形按鈕：START、每個角色一顆、窗戶一顆
 function buildBar() {
   const start = document.createElement('div'); start.className = 'chip';
+  // HTML 對照：innerHTML ＝ 直接把一段 HTML 字串塞進這個元素裡面（只用在自己寫的固定字串，不要塞使用者輸入的文字）
   start.innerHTML = '<button aria-label="重新播放">START</button><label>重新投影</label>';
   start.querySelector('button').onclick = () => { if (arMode && !locked) lockOn(); else goHome(); };
   bar.appendChild(start);
@@ -478,10 +481,12 @@ function buildBar() {
     const chip = document.createElement('div'); chip.className = 'chip'; chip.dataset.index = i;
     const b = document.createElement('button');
     b.setAttribute('aria-label', ch.name);
+    // CSS 對照：等於寫 style="background-image: url(…); background-size: 300% auto"，把立繪放大到只露出頭像
     b.style.backgroundImage = `url(${ch.image})`;
     b.style.backgroundSize = '300% auto';          // 放大，只看到頭
     b.style.backgroundPosition = '50% 2%';
     b.onclick = () => { if (arMode && !locked) { current = i; setActiveChip(i); lockOn(); } else switchTo(i); };
+    // HTML 對照：做一個 <label>角色名字</label>；textContent 只放純文字，比 innerHTML 安全
     const l = document.createElement('label'); l.textContent = ch.name;
     chip.append(b, l); bar.appendChild(chip);
   });
@@ -497,6 +502,7 @@ function buildBar() {
   hint.innerHTML = '<span>點上面的頭像，換一個角色看</span>';
   bar.appendChild(hint);
   bar.querySelectorAll('.chip button').forEach(btn => btn.addEventListener('click', () => bar.classList.add('tried')));
+  // CSS 對照：拿掉 class="hidden"，CSS 裡 .hidden 的隱藏樣式就失效，角色列就出現了
   bar.classList.remove('hidden');
 }
 function setActiveChip(i) {
@@ -588,6 +594,7 @@ async function openViewer(overCamera) {
   viewer.controls.target.copy(v.target);
   viewer.camera.position.copy(v.pos).sub(v.target).multiplyScalar(1.9).add(v.target);
   flyTo(v.pos, v.target);
+  // CSS 對照：等下一幀再加 .on，CSS 的 transition 才會從「沒有 on」慢慢變到「有 on」（同一幀加上去會直接跳到結果）
   requestAnimationFrame(() => viewer.renderer.domElement.classList.add('on'));
   document.getElementById('preview-tip').classList.remove('hidden');
 }
