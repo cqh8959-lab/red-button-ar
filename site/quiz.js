@@ -1,6 +1,7 @@
 // 媒體識讀小測驗：8 個情境，選你最直覺的做法；選完告訴你「這樣做的話」會怎樣（不說對錯）；答完看你的處事風格像哪個角色
 (function () {
   // 網頁上沒有測驗區（例如別的頁面）就什麼都不做，避免找不到元素而出錯
+  // HTML 對照：抓到 <div id="quizBox">；之後題目、選項都用程式「長」在這個 div 裡面
   var box = document.getElementById('quizBox');
   if (!box) return;
   // 每題：q 情境、o 三種做法、a 最謹慎的做法（只拿來決定結果角色，畫面上不說對錯）
@@ -67,20 +68,24 @@
     // Q[i]＝清單裡的第 i 題（從 0 開始數，所以畫面上顯示 i + 1）
     var item = Q[i];
     answered = false;
+    // HTML 對照：把標籤中間的文字換掉；用 + 把文字和數字接起來
     idx.textContent = '第 ' + (i + 1) + ' 題 / ' + Q.length;
     // 進度條寬度＝做完幾題 ÷ 總題數；直接改 style.width，CSS 裡的 transition 會讓它慢慢變長
+    // CSS 對照：等於寫 style="width: 37.5%"（行內樣式）；進度條的長度就是這樣用 JS 改的
     bar.style.width = (i / Q.length * 100) + '%';
     text.textContent = item.q;
     // 先清空上一題的選項按鈕
     opts.innerHTML = '';
     // forEach 對清單裡每一個東西做一次：o＝選項文字、k＝第幾個（0、1、2）
     item.o.forEach(function (o, k) {
+      // HTML 對照：createElement 用程式做出一個 <button></button>；要 appendChild 放進網頁才看得到
       var b = document.createElement('button');
       b.className = 'opt';
       b.innerHTML = '<span class="letter">' + LETTERS[k] + '</span><span></span>';
       // 用 textContent 放字（不是 innerHTML），字裡就算有 < > 也只會當成文字，比較安全
       b.lastChild.textContent = o;
       // 這裡的 function 會「記住」這一圈的 k 和 b（叫做閉包），所以按哪一顆就傳哪一顆進去
+      // HTML 對照：跟 <button onclick="…"> 是同一件事，只是寫在 JS 檔裡
       b.addEventListener('click', function () { choose(k, b); });
       opts.appendChild(b);
     });
@@ -97,6 +102,7 @@
     var item = Q[i], right = k === item.a;
     if (right) score++;
     // disabled＝按鈕不能再按；最謹慎的那顆加上 right（CSS 會把它標出來）
+    // HTML／CSS 對照：b.disabled = true ＝ 加上 <button disabled>，CSS 的 :disabled 樣式就會出現；.right 是答對的綠色樣式
     opts.querySelectorAll('.opt').forEach(function (b, n) { b.disabled = true; if (n === item.a) b.classList.add('right'); });
     if (!right) btn.classList.add('wrong');
     explain.innerHTML = '<b>這樣做的話：</b>';                 // 不說對錯，只說這個做法會帶來什麼
@@ -164,8 +170,10 @@
   // myType＝測驗結果是哪個角色；whoOpen＝現在打開的是哪個角色的介紹（null＝沒打開）
   var myType = null, whoOpen = null;
   var detail = document.getElementById('whoDetail'), whoCard = document.getElementById('whoCard');
+  // CSS 對照：querySelector 用的就是 CSS 選擇器，'.quiz-stack' 找 class 是 quiz-stack 的第一個元素
   var stack = document.querySelector('.quiz-stack');
   // 螢幕寬度至少 900 像素就當作電腦版（跟 site.css 裡 @media (min-width: 900px) 一樣）
+  // CSS 對照：等於問「現在 @media (min-width: 900px) 成立嗎？」，回答 true 或 false
   function wide() { return window.matchMedia('(min-width: 900px)').matches; }
   // 在上排角色按鈕裡，把 name 這個角色框起來（其他的取消）
   function markWho(name) {

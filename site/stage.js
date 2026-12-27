@@ -5,6 +5,7 @@
 //   左邊的便利貼換角色：舊的沉下去、新的浮上來
 (function () {
   // 【資料區】先把要用到的網頁元素、角色、標題、留言都準備好；下面的程式只負責「動起來」
+  // HTML 對照：找到 index.html 裡 <section id="press"> 那個標籤，跟 CSS 寫 #press { } 指到的是同一個
   var stage = document.getElementById('press');
   // 這一頁沒有發布台（找不到 id="press"）就直接結束，後面的程式都不跑，才不會出錯
   if (!stage) return;
@@ -14,6 +15,7 @@
   var hero = document.getElementById('heroChar');
   var redBtn = document.getElementById('redBtn');
   // matchMedia 檢查一個 CSS 條件；.matches 是 true/false。前面的 window.matchMedia && 是防呆：很舊的瀏覽器沒有這個功能就當作 false
+  // CSS 對照：matchMedia 就是在 JS 裡問 @media 的條件；這裡等於 CSS 的 @media (prefers-reduced-motion: reduce)
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // 三個角色：圖片、替代文字（給看不到圖的人聽）、流量液體的顏色
@@ -62,6 +64,7 @@
     // 之後畫圖都用 CSS 像素算，這一行讓畫筆自動乘上 DPR
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   }
+  // CSS 對照：CSS 遇到視窗改變大小會自動重新排版；canvas 不會，所以要自己聽 resize 事件、重新算大小
   window.addEventListener('resize', resize);
   resize();
 
@@ -156,6 +159,7 @@
       ctx.fillStyle = rgba(color, 1); ctx.fillText(ch.text, 0, 1);
       ctx.restore();
     }
+    // CSS 對照：下一行的 requestAnimationFrame 請瀏覽器「下一幀再叫我」；CSS 的 transition／animation 是瀏覽器每一幀幫你算，JS 動畫要自己算
     if (!dragging) idle(t, dt);
     requestAnimationFrame(frame);
   }
@@ -173,11 +177,13 @@
     var from = views, start = performance.now();
     views = to;
     // 先拿掉 bump → void numEl.offsetWidth 逼瀏覽器「重新算一次版面」→ 再加回 bump；這樣同一個 CSS 動畫才能重播
+    // CSS 對照：.bump 在 site.css 裡是一段 @keyframes 動畫；先拿掉、讀一次 offsetWidth 讓瀏覽器「重新算版面」、再加回去，同一個動畫才會重新播一次
     numEl.classList.remove('bump'); void numEl.offsetWidth; numEl.classList.add('bump');
     (function tick(now) {
       // k＝過了 900 毫秒的幾成（0～1），e＝緩動後的進度：一開始跳得快、快到目標時變慢
       var k = Math.min(1, (now - start) / 900), e = 1 - Math.pow(1 - k, 3);
       // toLocaleString('zh-TW') 讓數字有千分位逗號，例如 12,345
+      // HTML 對照：textContent ＝ 改掉標籤裡面的文字，就像直接改 <span id="viewNum">0</span> 中間的 0
       numEl.textContent = Math.round(from + (to - from) * e).toLocaleString('zh-TW');
       if (k < 1) requestAnimationFrame(tick);
     })(start);
@@ -205,12 +211,14 @@
     else {
       redBtn.disabled = true;
       countEl.textContent = '發完了';
+      // CSS 對照：querySelector 括號裡就是 CSS 選擇器；加上 alarm 這個 class，site.css 裡 .ticker.alarm 的樣式就會套上
       document.querySelector('.ticker').classList.add('alarm');
       // 淹沒：角色慢慢沉到流量底下，點閱數字淡掉，只剩一句話
       // 等 0.9 秒（讓最後一次的水花先跑完），再開始淹沒角色
       setTimeout(function () {
         stage.classList.add('flooded-on');
         animate(sinkY, H * 0.75, reduce ? 1 : 1600, easeInOut, function (v) { sinkY = v; apply(); });
+        // CSS 對照：加上 .show，site.css 裡 .flooded 的 opacity、transform 會照 transition 慢慢浮出來
         document.getElementById('flooded').classList.add('show');
       }, 900);
     }
@@ -301,6 +309,7 @@
   function show(i) {
     if (i === current || switching || presses >= MAX) return;   // 淹沒的時候先不能換
     switching = true;
+    // CSS 對照：toggle('on', 條件)：條件成立就加上 class="on"，不成立就拿掉；CSS 再用 .on 決定被選中的樣子
     notes.forEach(function (n, k) { n.classList.toggle('on', k === i); n.setAttribute('aria-selected', k === i ? 'true' : 'false'); });
     // 沉到畫面 90% 那麼深，剛好整個看不到
     var depth = H * 0.9;

@@ -26,6 +26,7 @@
       if (el.closest('.topbar') || el.closest('.cue-legend')) return;
       // el.matches(選擇器)：這個元素符不符合，回傳 true/false
       var on = el.matches(SELECTED);
+      // CSS 對照：cue-on 在 site.css 裡是一圈黃色 outline（外框），有 transition；JS 只決定什麼時候加上、拿掉
       el.classList.toggle('cue-on', on);
       // 三個都成立才加上 cue-tap：沒被選取、還沒點過、按鈕沒被關掉
       el.classList.toggle('cue-tap', !on && !el.dataset.cueDone && !el.disabled);
@@ -80,6 +81,7 @@
   function placeFinger(el) {
     var r = el.getBoundingClientRect();
     // getBoundingClientRect 是「螢幕上」的位置；加上 scrollX/scrollY（已經捲了多少）才是「整頁」的位置
+    // CSS 對照：等於寫 style="left: 123px"；手指圖示是 position: absolute，所以改 left、top 就能移動
     finger.style.left = (r.left + r.width / 2 + window.scrollX) + 'px';
     finger.style.top = (r.top + r.height / 2 + window.scrollY) + 'px';
   }
@@ -93,6 +95,7 @@
     store(fingerKey(el, kind), '1');
     // 手指圖片只做一次，之後每次示範都用同一張搬位置
     if (!finger) {
+      // HTML 對照：用程式做出一個 <img>，之後設定 src、class 再放進網頁
       finger = document.createElement('img');
       finger.src = 'img/hand.png';
       finger.alt = '';
@@ -105,6 +108,7 @@
     // 濾鏡明信片的圈自己會慢慢繞：手指每一格都跟著圈的中心走，看起來就像手指在拖著圈
     //   發布台中間的角色：示範時角色自己左右滑一點，手指一樣跟著角色走
     var follow = el.id === 'lensRing' || el.id === 'heroChar';
+    // CSS 對照：cue-demo-move 是 CSS 的 @keyframes 左右示範動畫
     if (el.id === 'heroChar') { demoEl = el; el.classList.add('cue-demo-move'); }
     finger.dataset.kind = follow ? 'follow' : kind;
     // 先拿掉 show、讀一次 offsetWidth 強迫瀏覽器「重算版面」，再加回 show，CSS 動畫才會從頭播一次

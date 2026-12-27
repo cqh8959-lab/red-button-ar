@@ -4,6 +4,7 @@
 //   同一台裝置 30 秒內只能送一則，避免洗版
 (function () {
   // 整個檔案被 (function () { ... })(); 包起來，叫「立即執行的函式」：裡面的變數不會跟別的檔案撞名
+  // HTML 對照：抓到 <form id="cmtForm">；表單平常按送出會換頁，這裡會用 JS 攔下來自己送
   var form = document.getElementById('cmtForm');
   if (!form) return;
   // cfg＝forms.js 裡的設定（表單網址、每個欄位的代號）；|| {} 是「沒有的話就用空的」，避免出錯
@@ -66,6 +67,7 @@
     // aria-checked 告訴螢幕閱讀器「這顆有沒有被選」
     box.querySelectorAll('button').forEach(function (b) { var on = b === btn; b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); });
   }
+  // HTML 對照：closest('button') 從被點到的東西往外找最近的 <button>（像 CSS 選擇器往「外層」找）
   roleBox.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) pick(roleBox, b); });
   scoreBox.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
@@ -103,6 +105,7 @@
     e.preventDefault();
     var text = textEl.value.trim(), name = nameEl.value.trim();
     // 找被選起來的身分按鈕；沒選就用空物件 {} 代替，避免出錯，最後再用「玩家」當預設
+    // CSS 對照：'.on' 是 CSS 選擇器，找出目前被選中（有 class="on"）的那個按鈕
     var role = (roleBox.querySelector('.on') || {}).textContent || '玩家';
     var scoreBtn = scoreBox.querySelector('.on');
     if (hasBad(text) || hasBad(name)) { refresh(); textEl.focus(); return; }
@@ -121,12 +124,14 @@
     if (en.score) data.append(en.score, scoreBtn.dataset.v);
     data.append(en.text, text);
     // 送出中先把按鈕關掉，避免玩家連點送出好幾則
+    // HTML 對照：disabled ＝ <button disabled>，按鈕暫時不能按，CSS 的 :disabled 樣式會出現
     send.disabled = true; send.textContent = '送出中…';
     // fetch＝在背景送資料、不換頁。mode: 'no-cors'＝Google 不讓我們讀回應，但資料一樣會送到
     // .then(...) 接「送完之後」、.catch(...) 接「網路出錯時」要做的事
     fetch(cfg.feedbackPost, { method: 'POST', mode: 'no-cors', body: data })
       .then(function () {
         try { localStorage.setItem(KEY, String(Date.now())); } catch (err) {}
+        // CSS 對照：加上 class="sent"，site.css 的 .cmt.sent 會讓表單輕輕縮一下，表示送出了
         form.classList.add('sent');
         say('謝謝你的留言！我們每一則都會看。', 'ok');
         textEl.value = ''; nameEl.value = '';

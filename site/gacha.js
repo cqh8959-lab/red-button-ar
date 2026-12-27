@@ -13,6 +13,7 @@
     { color: '#e5283c', tag: '第三章', views: '3600 萬', headline: '《退圈後精神失控？宋羽晴天天靠藥物》', truthLabel: '被剪掉的前一句', truth: '「你打了我、拿影片威脅我……」\n她在向勒索她的人求救。' },
   ];
 
+  // HTML 對照：抓到 index.html 裡 id="gachaStage" 的扭蛋區
   var stage = document.getElementById('gachaStage');
   if (!stage) return;
   var spinBtn = document.getElementById('gachaSpin');
@@ -94,6 +95,7 @@
       card.classList.remove('flipped');
       // 把卡片身上還留著的動畫全部取消，下次重新開始才乾淨
       card.getAnimations().forEach(function (a) { a.cancel(); });
+      // CSS 對照：直接寫行內樣式 style="opacity: 0"，先把卡片藏起來
       card.style.opacity = '0';
     }
     // draw() 回傳一個號碼（0～5），用它從 ITEMS 拿出那一顆的內容
@@ -112,6 +114,7 @@
     await wait(820);
 
     // 3. 一顆膠囊從上面掉進出口，彈一下
+    // HTML 對照：SVG 也是 HTML 標籤；改 <path fill="…"> 這個屬性，扭蛋殼就換顏色
     dropCap.querySelector('path').setAttribute('fill', item.color);
     drop.setAttribute('opacity', '1');
     await anim(dropCap, [{ transform: 'translateY(-46px)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1, offset: 0.7 }, { transform: 'translateY(-6px)', offset: 0.85 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 520, easing: EASE_IN });
@@ -140,6 +143,7 @@
 
     // 6. 裂開：上半往上飛、下半往下掉，卡片從中間長出來
     // 裂開之前先把卡片的文字換成這一顆的內容（用 textContent，標題裡有符號也不會變成 HTML）
+    // HTML 對照：把標籤中間的文字換成這張卡的標籤文字
     $('gTag').textContent = item.tag;
     $('gHeadline').textContent = item.headline;
     $('gViews').textContent = item.views;
@@ -154,6 +158,7 @@
     card.style.opacity = '1';
     [capsule, top, bot].forEach(function (el) { el.getAnimations().forEach(function (a) { a.cancel(); }); });
     capsule.style.opacity = '0';
+    // CSS 對照：加上 .show，site.css 裡的 transition 會讓卡片慢慢出現
     card.classList.add('show');
 
     // indexOf 找出這一顆是第幾個，記在 got 裡；Object.keys(got).length 就是收集了幾種
@@ -166,6 +171,7 @@
   }
 
   // 點卡片（或用鍵盤按 Enter／空白鍵）翻面看真相
+  // CSS 對照：.flipped 在 CSS 裡是 transform: rotateY(180deg)，翻面的動畫完全交給 CSS
   function flip() { if (!busy && card.classList.contains('show')) card.classList.toggle('flipped'); }
   card.addEventListener('click', flip);
   // 鍵盤也能翻卡：e.key 是按了哪個鍵；e.preventDefault() 擋住空白鍵原本的「往下捲動」
