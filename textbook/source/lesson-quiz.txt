@@ -1,0 +1,175 @@
+# 1
+S | HTML gives the page its content, CSS gives it its look, and JavaScript makes it react. | HTML 給網頁內容，CSS 給網頁樣子，JavaScript 讓網頁有反應。
+S | Open the console to read the error message. | 打開主控台，看錯誤訊息。
+S | Read the code from top to bottom. | 由上往下讀程式碼。
+Q | 「點了按鈕之後，標題換成另一句」主要是誰負責？ | JavaScript ;; HTML ;; CSS | 「發生某件事時要改什麼」是 JavaScript 的工作。
+Q | 按鈕在滑鼠移上去時稍微放大，最適合用什麼寫？ | CSS 的 :hover 加 transform ;; JavaScript 的迴圈 ;; 一個新的 HTML 標籤 | 單純的樣子變化，CSS 就做得到。
+Q | 程式出錯時，最先該做的是？ | 按 F12 打開 Console，看錯誤寫第幾行 ;; 重新開機 ;; 把程式全部刪掉 | 錯誤訊息會告訴你在哪一行。
+# 2
+S | Store the number of presses in a variable. | 把按的次數存在一個變數裡。
+S | A string is text inside quotes. | 字串是用引號包起來的文字。
+S | Use const for values that never change. | 永遠不會變的值，用 const。
+Q | let presses = 0; presses = presses + 1; presses = presses + 1; 最後 presses 是？ | 2 ;; 1 ;; 0 | 每一行都把 presses 加 1 再存回去。
+Q | 下面哪一個是布林值？ | false ;; 'false' ;; 0 | 加了引號就變成字串了。
+Q | 哪一個變數名字最好懂？ | headlineIndex ;; x2 ;; aaa | 名字要說出它裝的是什麼。
+# 3
+S | If the score is over 100, show the trophy. | 如果分數超過 100，就顯示獎盃。
+S | Use && when both conditions must be true. | 兩個條件都要成立時，用 &&。
+S | The ternary operator is a short if. | 三元運算子是 if 的簡寫。
+Q | let n = 7; n > 5 && n < 10 的結果是？ | true ;; false ;; 7 | 7 大於 5，也小於 10，兩個都成立。
+Q | let ok = false; let t = ok ? '對' : '錯'; t 是？ | '錯' ;; '對' ;; false | ok 是 false，所以取冒號後面的值。
+Q | 哪一個條件表示「n 不是 0」？ | n !== 0 ;; n = 0 ;; n === 0 | !== 是「不等於」；一個等號是指定。
+# 4
+S | The loop adds one bubble each time. | 迴圈每一輪加一個泡泡。
+S | Use forEach to go through every item. | 用 forEach 走過每一個項目。
+S | A loop that never stops will freeze the page. | 停不下來的迴圈會讓網頁卡死。
+Q | for (let i = 1; i <= 3; i++) console.log(i); 會印出？ | 1、2、3 ;; 0、1、2 ;; 1、2、3、4 | i 從 1 開始，到 3 為止（<= 包含 3）。
+Q | let sum = 0; for (let i = 0; i < 4; i++) sum += 2; sum 是？ | 8 ;; 6 ;; 4 | 跑 4 輪，每輪加 2。
+Q | 下面哪一個迴圈會停不下來？ | for (let i = 0; i < 3; i--) ;; for (let i = 0; i < 3; i++) ;; for (let i = 3; i > 0; i--) | i 一直變小，永遠小於 3。
+# 5
+S | This function takes a title and returns it in upper case. | 這個函式接收一個標題，回傳大寫的版本。
+S | Split long code into small functions. | 把很長的程式拆成小函式。
+S | A function without return gives back undefined. | 沒有 return 的函式，會交回 undefined。
+Q | function double(n) { return n * 2; } double(double(3)) 是？ | 12 ;; 6 ;; 9 | 先算裡面 double(3) = 6，再 double(6) = 12。
+Q | function hi(name) { console.log('嗨 ' + name); } let r = hi('羽晴'); r 是？ | undefined ;; '嗨 羽晴' ;; '羽晴' | 這個函式只有印出來，沒有 return。
+Q | 把一段程式包成函式，最大的好處是？ | 同樣的步驟只寫一次，要用時叫它的名字 ;; 程式會快十倍 ;; 以後不用寫變數 | 要修改時，也只要改一個地方。
+# 6
+S | Each question is an object in the array. | 每一題都是陣列裡的一個物件。
+S | Get the second headline with HEADLINES[1]. | 用 HEADLINES[1] 拿第二個標題。
+S | Keep the data separate from the code. | 把資料和程式分開放。
+Q | let Q = [{ q: '甲' }, { q: '乙' }]; Q[1].q 是？ | '乙' ;; '甲' ;; undefined | Q[1] 是第二個物件，再拿它的 q。
+Q | let a = [5, 8, 2]; a[a.length - 1] 是？ | 2 ;; 8 ;; 3 | length 是 3，3 - 1 = 2，拿到最後一個。
+Q | 要存一個角色的名字、年齡、職業，最適合用？ | 一個物件 ;; 三個陣列 ;; 一個數字 | 一包有名字的資料，用物件。
+# 7
+S | Give the element an id so the script can find it. | 給元素一個 id，程式才找得到它。
+S | Store extra information in a data attribute. | 把額外的資訊存在 data 屬性裡。
+S | Put the script tag at the end of the body. | 把 script 標籤放在 body 的最後面。
+Q | <button data-level="2">，JavaScript 要怎麼讀到 2？ | btn.dataset.level ;; btn.level ;; btn.data-level | data- 後面的名字，用 dataset 讀。
+Q | script 放在 <head> 而且沒加 defer，最可能出什麼問題？ | 程式跑的時候，下面的元素還沒出現，找不到 ;; 網頁變成黑白 ;; 圖片變大 | 放在最下面，元素都出現了才執行。
+Q | 好幾顆按鈕要套同一種樣式，該用什麼？ | 同一個 class ;; 同一個 id ;; 同一個 aria-label | id 只能用一次，class 可以共用。
+# 8
+S | The script only adds the class; CSS does the animation. | 程式只加上 class，動畫交給 CSS。
+S | Remove the class to play the animation again. | 把 class 拿掉，才能再播一次動畫。
+S | Add a transition so the change is smooth. | 加上轉場，變化才會順。
+Q | CSS 寫了 .card.show { opacity: 1; }，要讓卡片出現，JavaScript 該做什麼？ | card.classList.add('show') ;; card.style = 'show' ;; card.show() | 加上 show，CSS 那條規則就生效了。
+Q | 只換顏色、沒有寫 transition，畫面會？ | 一下子跳過去 ;; 慢慢變過去 ;; 不會變 | 要有 transition 才會慢慢變。
+Q | 哪一種情況比較適合用 JavaScript 做動畫，而不是 CSS？ | 每一幀都要照水位、速度重新計算 ;; 按鈕滑過時稍微放大 ;; 選單淡入 | 固定的變化交給 CSS；要一直計算的交給 JavaScript。
+# 9
+S | Find the title and change its text. | 找到標題，換掉它的文字。
+S | Use textContent for plain text. | 純文字用 textContent。
+S | Create a new element and append it to the list. | 做一個新元素，加到清單裡。
+Q | const li = document.createElement('li'); li.textContent = '新留言'; list.appendChild(li); 做完畫面會？ | 清單最後多一則「新留言」 ;; 清單最前面多一則 ;; 什麼都沒變 | appendChild 會放在最後面。
+Q | el.classList.toggle('on') 連續執行兩次，最後 el 有沒有 on？ | 沒有 ;; 有 ;; 有兩個 on | 第一次加上，第二次拿掉。
+Q | 玩家打的字要顯示在網頁上，用哪一個比較安全？ | textContent ;; innerHTML ;; 兩個一樣 | innerHTML 會把玩家打的標籤當真，可能被塞進奇怪的東西。
+# 10
+S | The page waits until the player clicks. | 網頁一直等到玩家點擊。
+S | Pass the function itself, not the result of calling it. | 要交出函式本身，不是呼叫它的結果。
+S | One listener on the parent handles every option. | 在父元素登記一次，就能處理每個選項。
+Q | btn.addEventListener('click', go()) 哪裡寫錯了？ | go() 會馬上執行，應該寫 go ;; click 要大寫 ;; 少了分號 | 加了小括號，就變成「現在就呼叫」。
+Q | 想在按下 Enter 時送出，要聽哪一個事件？ | keydown ;; click ;; scroll | 按鍵盤是 keydown。
+Q | 選項是程式後來才加進去的，最簡單的登記方式是？ | 在外層的選項區登記一次，用 e.target.closest 找是哪一顆 ;; 每加一顆就重新整理網頁 ;; 沒辦法登記 | 這是事件委派：新加的按鈕也收得到。
+# 11
+S | The browser calls your function before the next frame. | 瀏覽器會在下一幀之前呼叫你的函式。
+S | Without easing, the motion looks stiff. | 沒有緩動，動作看起來很僵硬。
+S | The number counts up quickly at first, then slows down. | 數字一開始跳得快，接著慢下來。
+Q | 等速從 0 走到 100，總共 1 秒。0.5 秒時在哪裡？ | 50 ;; 25 ;; 75 | 等速就是：時間過一半，距離也走一半。
+Q | 用 ease-out 從 0 走到 100，總共 1 秒。0.5 秒時大概在哪裡？ | 超過 50，例如 87 ;; 剛好 50 ;; 少於 50，例如 12 | ease-out 前面快，一半的時間已經走了一大半。
+Q | level += (target - level) * 0.1; 每一幀做一次，level 會？ | 越靠近目標走得越慢，慢慢停下 ;; 一下子跳到目標 ;; 越走越快 | 每次只走剩下距離的一成，這是「追目標」的緩動。
+# 12
+S | Clear the canvas at the start of every frame. | 每一幀開始時，先把畫布擦乾淨。
+S | Save the state before you rotate, then restore it. | 旋轉之前先存起狀態，畫完再恢復。
+S | Draw the background first and the bubbles last. | 先畫背景，最後畫泡泡。
+Q | 每一幀都沒有 clearRect，會看到什麼？ | 舊的畫面留著，變成一條拖影 ;; 畫面變白 ;; 程式出錯 | 新的畫在舊的上面，舊的不會自己消失。
+Q | 後畫的東西會在先畫的東西的？ | 上面 ;; 下面 ;; 看顏色決定 | canvas 跟畫畫一樣，後畫的蓋在上面。
+Q | 為什麼旋轉一張卡片前要 ctx.save()，畫完要 ctx.restore()？ | 不然之後畫的東西也會跟著轉 ;; 為了存檔 ;; 為了讓顏色更亮 | 旋轉會改變整支筆的狀態。
+# 13
+S | await pauses this function until the animation finishes. | await 會讓這個函式等到動畫播完。
+S | The rest of the page keeps running while it waits. | 等待的時候，網頁其他部分照樣在動。
+S | A Promise is a receipt that tells you when the work is done. | Promise 是一張「做完會通知你」的收據。
+Q | console.log('A'); setTimeout(() => console.log('B'), 0); console.log('C'); 印出的順序是？ | A、C、B ;; A、B、C ;; B、A、C | setTimeout 就算是 0，也要等目前的程式跑完。
+Q | async function go() { await wait(1000); show(); } 裡的 show() 什麼時候執行？ | 大約 1 秒後 ;; 馬上 ;; 永遠不會 | await 等 wait 做完才往下走。
+Q | 三段動畫都沒有寫 await，會怎樣？ | 三段幾乎同時開始 ;; 一段一段照順序播 ;; 只播第一段 | 沒有 await 就不會等。
+# 14
+S | Save the time of the last message in localStorage. | 把上一則留言的時間存在 localStorage。
+S | localStorage can only store strings. | localStorage 只能存字串。
+S | fetch sends the data without changing the page. | fetch 送出資料，不用換頁。
+Q | localStorage.setItem('n', 5); 之後 localStorage.getItem('n') 拿到的是？ | 字串 '5' ;; 數字 5 ;; undefined | 存進去都會變成文字，要數字得用 Number() 轉回來。
+Q | 要把一個陣列存進 localStorage，正確的做法是？ | 先 JSON.stringify 再存，讀出來用 JSON.parse ;; 直接存陣列 ;; 陣列不能存 | 陣列要先變成文字。
+Q | 為什麼送出一則留言後，要等 30 秒才能再送？ | 避免有人一直狂按、塞爆表單 ;; 因為網路很慢 ;; 因為 fetch 只能用一次 | 這是保護用的小限制。
+# 15
+S | In C#, every variable needs a type. | 在 C# 裡，每個變數都要有型別。
+S | All code lives inside a class. | 所有程式都住在類別裡。
+S | Don't forget the semicolon at the end of each line. | 別忘了每一行最後的分號。
+Q | JavaScript 的 let speed = 1.5; 寫成 C# 是？ | float speed = 1.5f; ;; let speed = 1.5f; ;; speed float = 1.5; | 型別寫在前面，小數加 f。
+Q | JavaScript 的 console.log 在 Unity 裡要換成？ | Debug.Log ;; print.log ;; Console.Write.log | Unity 的訊息會出現在 Console 視窗。
+Q | C# 為什麼要先寫型別？ | 編譯時就能抓到「把字串放進數字」這種錯 ;; 為了讓程式比較長 ;; 為了讓遊戲比較漂亮 | 錯誤越早被抓到越好修。
+# 16
+S | Attach the script to the button as a component. | 把程式當作元件，掛到按鈕上。
+S | Start runs once; Update runs every frame. | Start 跑一次，Update 每一幀都跑。
+S | Get another component with GetComponent. | 用 GetComponent 拿到另一個元件。
+Q | 一個物件上掛了 Image、Button、Level3Game，它總共有幾個元件？ | 4 個（還有 Transform） ;; 3 個 ;; 1 個 | 每個物件一定有 Transform。
+Q | 「遊戲開始時讀一次存檔」放在哪裡最適合？ | Start ;; Update ;; 每個按鈕裡 | 只要做一次，放 Start。
+Q | 要拿到同一個物件上的 Image 元件，怎麼寫？ | GetComponent<Image>() ;; new Image() ;; Find("Image") | 角括號裡寫要拿的元件型別。
+# 17
+S | Anchors use ratios from 0 to 1. | 錨點用 0 到 1 的比例。
+S | The panel stretches when the screen gets wider. | 螢幕變寬時，面板跟著拉長。
+S | A full-screen image can block clicks on the buttons below it. | 全螢幕的圖片可能擋住下面按鈕的點擊。
+Q | 想讓一塊 UI 佔畫面的「左半邊」，anchorMin 和 anchorMax 是？ | (0, 0) 和 (0.5, 1) ;; (0.5, 0) 和 (1, 1) ;; (0, 0) 和 (1, 0.5) | x 從 0 到 0.5，y 從 0 到 1。
+Q | anchorMin 和 anchorMax 都是 (0.5, 0.5)，這個元素會？ | 黏在父元素正中央，大小固定 ;; 填滿整個父元素 ;; 消失 | 兩個錨點在同一點，就不會跟著拉伸。
+Q | 推桿拉不動，最可能的原因是？ | 上面蓋了一層會接收點擊的 UI ;; 推桿太紅 ;; Update 跑太快 | 把上面那層的 raycastTarget 關掉就好。
+# 18
+S | The coroutine waits one frame and then continues. | 協程等一幀，然後繼續。
+S | Use unscaledDeltaTime so it still moves when the game is paused. | 用 unscaledDeltaTime，遊戲暫停時它也會動。
+S | Stop the coroutine when the object is destroyed. | 物件被刪掉時，停止協程。
+Q | IEnumerator Blink() { a(); yield return new WaitForSeconds(2f); b(); } 裡的 b() 什麼時候執行？ | a() 之後大約 2 秒 ;; 跟 a() 同時 ;; 永遠不會 | yield 在這裡等 2 秒。
+Q | 直接寫 Shake(box, 12f, 0.3f); 沒有用 StartCoroutine，會怎樣？ | 什麼都不會發生 ;; 正常抖一下 ;; 抖兩次 | 協程要用 StartCoroutine 啟動才會跑。
+Q | Time.timeScale = 0（遊戲暫停）時，哪一個還會繼續變？ | Time.unscaledDeltaTime ;; Time.deltaTime ;; 兩個都停 | deltaTime 會被暫停乘成 0。
+# 19
+S | The singleton survives when the scene changes. | 換場景時，單例會留下來。
+S | Each story is saved as a ScriptableObject file. | 每段劇情都存成一個 ScriptableObject 檔案。
+S | Too many static variables make the code hard to test. | static 變數太多，程式會很難測試。
+Q | 換到第二關之後，第一關場景裡的物件會？ | 被丟掉，除非用了 DontDestroyOnLoad ;; 全部留下來 ;; 自己搬到第二關 | 所以要記住的資料，放在不會被丟掉的 GameManager。
+Q | 單例的 Awake 裡，發現 Instance 已經有了，該做什麼？ | 把自己刪掉 ;; 把舊的刪掉 ;; 兩個都留著 | 確保全遊戲只有一個。
+Q | 劇情台詞為什麼存成 ScriptableObject，而不是寫在程式裡？ | 改台詞不用改程式，在 Unity 裡就能編輯 ;; 因為程式裡不能寫中文 ;; 因為比較快 | 資料和程式分開。
+# 20
+S | The story flow decides which scene comes next. | 劇情流程決定下一個場景是哪一個。
+S | Read a big file by looking at its function names first. | 讀大檔案時，先看它有哪些函式。
+S | Follow one click from start to finish. | 跟著一次點擊，從頭追到尾。
+Q | 照教材的劇情流程表，Story_3 播完會到哪裡？ | 第二關（Level2） ;; Story_4 ;; 主選單 | Story_3 的下一站是 Level2 場景。
+Q | 讀一個上千行的檔案，比較好的第一步是？ | 先看有哪些函式、它們叫什麼名字 ;; 從第一行一字一字讀到最後 ;; 隨便挑一行改改看 | 先看地圖，再看細節。
+Q | 換場景時，「下一段要播哪個劇情」記在哪裡？ | GameManager 的 targetDialogueID ;; 按鈕的顏色 ;; 背景音樂 | 單例換場景不會被丟掉。
+# 21
+S | Add a light ring and a light beam to the scene. | 在場景裡加一個光圈和一道光柱。
+S | The camera decides what we see. | 攝影機決定我們看到什麼。
+S | A mesh is a shape plus a material. | 網格就是形狀加上材質。
+Q | 3D 畫面一定要有哪三樣，才畫得出來？ | 場景、攝影機、渲染器 ;; 場景、音樂、滑鼠 ;; 圖片、文字、按鈕 | 放東西的空間、從哪裡看、誰來畫。
+Q | 想做一顆藍色的球，要準備什麼？ | 球形的幾何加上藍色的材質，組成 Mesh ;; 一張藍色圖片就好 ;; 一台藍色的攝影機 | Mesh = 形狀 + 材質。
+Q | 光柱做出來是躺著的，最可能少做了什麼？ | 把它轉 90 度立起來 ;; 把它改成紅色 ;; 把攝影機刪掉 | 圓柱預設的方向跟名片的座標不一樣。
+# 22
+S | The camera looks for the name card. | 鏡頭在找名片。
+S | When the target is found, show the character. | 找到辨識圖時，顯示角色。
+S | Ask for camera permission before starting AR. | 開始 AR 之前，先要相機權限。
+Q | 我們的 AR 名片用的是哪一種追蹤方式？ | 認圖片（名片） ;; 認人臉 ;; 只靠 GPS 定位 | 先記住名片長什麼樣，看到就把角色貼上去。
+Q | 名片被手指擋住一大半，最可能發生什麼？ | 認不出來，角色消失或亂跳 ;; 角色變大 ;; 沒有影響 | 特徵點被擋住，就追蹤不到。
+Q | 手機上 AR 打不開鏡頭，第一個要檢查什麼？ | 有沒有允許相機權限、網址是不是 https ;; 螢幕亮度 ;; 音量 | 沒有權限，或不是安全連線，瀏覽器不讓網頁用鏡頭。
+# 23
+S | Convert the camera position into the card's own coordinates. | 把鏡頭的位置換算成名片自己的座標。
+S | Turn toward the camera a little every frame. | 每一幀都往鏡頭轉一點點。
+S | Normalize the vector to keep only its direction. | 把向量正規化，只留下方向。
+Q | 名片在桌上轉了 90 度，角色要面向手機。為什麼要先換成名片的座標？ | 角色放在名片上，用名片的方向來算才對 ;; 因為世界座標不能用 ;; 為了讓數字變小 | 角色跟著名片，就用名片的角度來想。
+Q | 從 A(1, 0, 0) 指向 B(4, 0, 0) 的向量是？ | (3, 0, 0) ;; (5, 0, 0) ;; (-3, 0, 0) | 終點減起點：B - A。
+Q | 角色一下子就轉向手機，看起來很生硬，怎麼改？ | 每一幀用 slerp 轉一點點 ;; 把角色刪掉 ;; 把攝影機放遠一點 | 慢慢轉過去，就是轉向的緩動。
+# 24
+S | The shader runs once for every pixel. | 著色器每個像素都跑一次。
+S | Send the time to the shader every frame. | 每一幀都把時間傳給著色器。
+S | Pixels below the reveal line are visible. | 在顯示線以下的像素看得到。
+Q | 把 reveal 從 0 慢慢加到 1，畫面會？ | 角色由下往上慢慢出現 ;; 角色一直閃 ;; 角色往右移 | 比 reveal 低的部分才看得到。
+Q | 為什麼著色器能同時算幾百萬個像素？ | 它跑在顯示卡上，顯示卡可以同時算很多 ;; 因為它很短 ;; 因為它只算一次 | GPU 專門做大量的平行計算。
+Q | 掃描線會動，是因為？ | 每一幀都把新的 time 傳進去 ;; 圖片本身是動圖 ;; 攝影機在抖 | sin(uv.y * 700.0 - time * 6.0) 裡的 time 一直在變。
+# 25
+S | In VR you cannot see the real room. | 在 VR 裡，你看不到真實的房間。
+S | Keep the frame rate high to avoid motion sickness. | 保持高幀率，才不會暈。
+S | 6DoF means you can turn your head and walk around. | 6DoF 代表可以轉頭，也可以走動。
+Q | 下面哪一種做法最容易讓 VR 玩家頭暈？ | 玩家沒動，畫面卻自己晃來晃去 ;; 畫面保持高幀率 ;; 用瞬間移動代替走路 | 眼睛看到在動、身體卻沒動，就會暈。
+Q | 3DoF 的頭盔可以做到哪件事？ | 轉頭看四周 ;; 在房間裡走來走去 ;; 用手抓東西 | 3DoF 只有旋轉，6DoF 才能移動。
+Q | 要讓 three.js 的網頁可以進入 VR，要打開什麼？ | renderer.xr.enabled = true ;; renderer.vr = 'on' ;; scene.add(VR) | 再加上 VRButton，就會出現 ENTER VR。

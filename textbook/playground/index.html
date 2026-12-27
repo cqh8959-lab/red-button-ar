@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>程式練習場</title>
+<meta name="claude:search" content="一個線上程式練習場，25 課每課有兩題簡單的小練習和一題挑戰，按「檢查答案」會自動檢驗每一項並給提示。左邊寫 HTML、CSS、JavaScript，右邊馬上看到做出來的效果，下面有主控台顯示訊息和錯誤。內建配合教材各頁的範例，例如紅色按鈕、迴圈產生留言、緩動動畫、Canvas 畫三角形和百分比排版。類似 CodePen 或 JSFiddle 的程式碼沙盒。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ec,#121116);--panel:light-dark(#fff,#1c1b22);--ink:light-dark(#1d1b20,#eeeaf2);--mute:light-dark(#6b6670,#a39dab);--line:light-dark(#e2ddd6,#2e2c36);--red:#d32b2b;--code:light-dark(#fbfaf7,#16151b);--blue:light-dark(#2457c5,#8fb0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--red);color:#fff;padding:14px clamp(14px,3vw,28px);display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+h1{font-size:clamp(22px,3vw,30px);line-height:1.05;margin:0;font-weight:900;margin-inline-end:auto}
+h1 small{display:block;font-size:13px;font-weight:400;opacity:.9;margin-top:4px}
+select,button{font:inherit;font-size:16px;min-height:44px;border-radius:10px}
+select{border:0;padding:0 12px;background:#fff;color:#1d1b20;max-width:100%}
+button{cursor:pointer;border:2px solid transparent;padding:0 16px;font-weight:700;transition:transform .15s ease-out,background .2s ease-out}
+button:active{transform:scale(.95)}
+:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
+.hb{background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.4)}
+.hb.main{background:#fff;color:var(--red)}
+.task{margin:14px clamp(14px,3vw,28px) 0;background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:12px;padding:12px 16px}
+.task b{color:var(--blue)}
+.task p{margin:2px 0}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;padding:14px clamp(14px,3vw,28px) 24px;height:calc(100vh - 190px);min-height:520px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;overflow:hidden}
+.tabs{display:flex;gap:4px;padding:8px 8px 0;border-bottom:1px solid var(--line)}
+.tab{background:none;color:var(--mute);border-radius:10px 10px 0 0;min-height:40px;padding:0 14px;border:0;border-bottom:3px solid transparent}
+.tab.on{color:var(--ink);border-bottom-color:var(--red)}
+.tab small{font-weight:400;font-size:13px;margin-inline-start:4px}
+.ed{flex:1;display:flex;background:var(--code);overflow:hidden}
+.nums{padding:14px 8px 14px 12px;text-align:end;color:var(--mute);font:14px/24px "JetBrains Mono",ui-monospace,monospace;user-select:none;overflow:hidden;white-space:pre;opacity:.7}
+.edw{flex:1;position:relative;min-width:0}
+#hl,textarea{position:absolute;inset:0;margin:0;border:0;font:15px/24px "JetBrains Mono",ui-monospace,monospace;padding:14px 14px 14px 6px;tab-size:2;white-space:pre;letter-spacing:normal}
+#hl{color:var(--ink);overflow:hidden;pointer-events:none;background:transparent}
+#hl .cm{color:#2f7d4f}
+textarea{width:100%;height:100%;resize:none;background:transparent;color:transparent;caret-color:var(--ink);outline:none;overflow:auto}
+textarea::selection{background:rgba(36,87,197,.25);color:transparent}
+.bar{display:flex;align-items:center;gap:10px;padding:8px 12px;border-top:1px solid var(--line);font-size:14px;color:var(--mute);flex-wrap:wrap}
+.bar label{display:flex;align-items:center;gap:6px;min-height:44px;cursor:pointer}
+.bar input{width:20px;height:20px;accent-color:var(--red)}
+.bar button{background:none;color:var(--ink);border-color:var(--line);min-height:40px;font-size:14px}
+.bar .sp{margin-inline-start:auto}
+.pv{flex:1;position:relative;background:#fff}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.ph{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);font-weight:700}
+.dot{width:10px;height:10px;border-radius:50%;background:#3cb371;transition:background .3s ease-out}
+.dot.busy{background:#f0a020}
+.con{height:150px;overflow:auto;border-top:1px solid var(--line);background:var(--code);font:13.5px/1.55 "JetBrains Mono",ui-monospace,monospace;padding:8px 12px}
+.con .h{font-family:"Noto Sans TC",sans-serif;font-weight:700;color:var(--mute);font-size:13px;display:flex;justify-content:space-between;align-items:center}
+.con .h button{min-height:32px;font-size:13px;background:none;color:var(--mute);border-color:var(--line);padding:0 10px}
+.ln{padding:3px 0;border-bottom:1px dashed var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
+.ln.error{color:#e5484d}.ln.warn{color:#d08a00}
+.ln .tip{display:block;font-family:"Noto Sans TC",sans-serif;color:var(--ink);background:light-dark(#fde8e8,#3a1d1f);border-radius:8px;padding:6px 10px;margin-top:4px}
+.empty{color:var(--mute);font-family:"Noto Sans TC",sans-serif}
+.prog{display:flex;align-items:center;gap:8px;font-size:13px;width:100%;order:9}
+.prog .tr{flex:1;height:6px;background:rgba(255,255,255,.3);border-radius:3px;overflow:hidden;max-width:360px}
+.prog .tr i{display:block;height:100%;width:0;background:#fff;transition:width .6s ease-out}
+.tt{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:4px}
+.tn{background:var(--red);color:#fff;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:700}
+.tt b{font-size:18px}.lesson{color:var(--mute);font-size:13px}
+.goal{margin:4px 0 8px!important}
+.checks{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+.checks li{display:grid;grid-template-columns:22px 1fr;gap:2px 8px;align-items:start;padding:4px 0}
+.checks .st{width:14px;height:14px;border-radius:50%;border:2px solid var(--mute);margin-top:5px;transition:background .3s ease-out,border-color .3s ease-out,transform .3s ease-out}
+.checks li.run .st{border-color:#f0a020;transform:scale(1.2)}
+.checks li.pass .st{background:#2e9e5b;border-color:#2e9e5b}
+.checks li.fail .st{background:#e5484d;border-color:#e5484d}
+.checks li.pass .d{color:#2e9e5b}
+.checks .h{grid-column:2;font-size:14px;background:light-dark(#fde8e8,#3a1d1f);border-radius:8px;padding:6px 10px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.acts button{background:none;color:var(--ink);border-color:var(--line)}
+.acts .pri,.acts #next{background:var(--red);color:#fff}
+#verdict{font-weight:700}#verdict.ok{color:#2e9e5b}#verdict.no{color:#e5484d}
+main{height:calc(100vh - 120px)}
+.steps{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:8px}
+.stp{min-height:36px;padding:0 12px;font-size:14px;background:none;color:var(--mute);border:2px solid var(--line);border-radius:999px;display:inline-flex;align-items:center;gap:6px}
+.stp i{width:10px;height:10px;border-radius:50%;border:2px solid currentColor}
+.stp.done i{background:#2e9e5b;border-color:#2e9e5b}
+.stp.cur{color:var(--ink);border-color:var(--red)}
+.arr{width:14px;height:2px;background:var(--line)}
+.steps .lesson{margin-inline-start:6px}
+.checks .tip0{background:light-dark(#e8effc,#1d2638)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:#1d1b20;color:#fff;padding:10px 18px;border-radius:999px;transition:opacity .25s ease-out,transform .25s ease-out;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);height:auto}.ed{min-height:320px}.pv{min-height:340px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>程式練習場<small>每課先做兩題小練習，再挑戰一題；寫完按「檢查答案」</small></h1>
+  <select id="ex" aria-label="選一個範例"></select>
+  <div class="prog"><span id="progT"></span><span class="tr"><i id="prog"></i></span></div>
+  <button class="hb main" id="run">執行（Ctrl＋Enter）</button>
+  <button class="hb" id="reset">重來</button>
+  <button class="hb" id="copy">複製程式碼</button>
+</header>
+
+<div class="task" id="task"></div>
+
+<main>
+  <section class="box" aria-label="程式碼">
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-k="html" role="tab">HTML<small>有什麼</small></button>
+      <button class="tab" data-k="css" role="tab">CSS<small>長怎樣</small></button>
+      <button class="tab" data-k="js" role="tab">JavaScript<small>做什麼</small></button>
+    </div>
+    <div class="ed"><div class="nums" id="nums">1</div><div class="edw"><pre id="hl" aria-hidden="true"></pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="在這裡寫程式"></textarea></div></div>
+    <div class="bar">
+      <label><input type="checkbox" id="auto" checked>打字後自動執行</label>
+      <span class="sp">Tab 鍵會空兩格</span>
+    </div>
+  </section>
+
+  <section class="box" aria-label="結果">
+    <div class="ph"><span class="dot" id="dot"></span>做出來的效果</div>
+    <div class="pv"><iframe id="out" sandbox="allow-scripts allow-modals" title="程式執行結果"></iframe></div>
+    <div class="con" id="con" aria-live="polite">
+      <div class="h">主控台（console.log 和錯誤訊息會出現在這裡）<button id="clr">清空</button></div>
+      <div id="logs"><div class="empty">還沒有訊息。在 JavaScript 裡寫 console.log('哈囉') 試試看。</div></div>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const EX = [
+{
+  id: 'p1', name: '第 1 頁：紅色按鈕（HTML＋CSS＋JS）',
+  task: ['三種語言一起合作：HTML 放一顆按鈕，CSS 把它變紅，JavaScript 讓它被按時數字加一。', '把 count + 1 改成 count + 10，再按按鈕。'],
+  html: `<!-- 一行字：「點閱數：」後面的數字放在 id="num" 的 <b> 裡 -->
+<p>點閱數：<b id="num">0</b></p>
+<!-- 一顆按鈕：id 是 redBtn（JavaScript 用），class 是 red-btn（CSS 用） -->
+<button id="redBtn" class="red-btn">發布</button>`,
+  css: `/* 整頁：字型、文字置中、上方留白 */
+body { font-family: sans-serif; text-align: center; padding-top: 40px; }
+/* id="num" 的數字：很大、紅色 */
+#num { font-size: 40px; color: #d32b2b; }
+/* class="red-btn" 的按鈕 */
+.red-btn {
+  /* 背景：紅色 */
+  background: #d32b2b;
+  /* 字：白色 */
+  color: white;
+  /* 不要外框 */
+  border: 0;
+  /* 圓角：很大的數字會變成膠囊形 */
+  border-radius: 999px;
+  /* 內距：上下 16px、左右 40px */
+  padding: 16px 40px;
+  /* 字的大小 */
+  font-size: 22px;
+  /* 滑鼠移上去變成手指 */
+  cursor: pointer;
+/* .red-btn 到這裡結束 */
+}`,
+  js: `// 用 id 找到按鈕（跟 CSS 的 #redBtn 指到同一個）
+const btn = document.getElementById('redBtn');
+// 用 id 找到顯示數字的地方
+const num = document.getElementById('num');
+// 記錄按了幾次，一開始是 0
+let count = 0;
+
+// 登記：按鈕被點的時候，做大括號裡的事
+btn.addEventListener('click', function () {
+  // 次數加 1
+  count = count + 1;
+  // 把新的數字放到畫面上
+  num.textContent = count;
+  // 在下面的主控台印出訊息
+  console.log('按了，現在是', count);
+// 登記到這裡結束
+});`
+},
+{
+  id: 'p3', name: '第 3 頁：if 判斷（超過就變色）',
+  task: ['if 就像 CSS 的 :hover 或 @media：「如果……就……」。點閱數超過 5，文字就變成警告。', '把 5 改成 3；再加一個 else if，讓超過 8 時顯示「爆紅了！」。'],
+  html: `<!-- 狀態文字，id 是 msg -->
+<p id="msg">還很安靜</p>
+<!-- 點閱數，數字放在 id="num" 的 <b> 裡 -->
+<p>點閱數：<b id="num">0</b></p>
+<!-- 按鈕，id 是 btn -->
+<button id="btn">再多一點</button>`,
+  css: `/* 整頁：字型、文字置中、上方留白 */
+body { font-family: sans-serif; text-align: center; padding-top: 40px; }
+/* 狀態文字的大小 */
+#msg { font-size: 24px; }
+/* 有 class="hot" 時：紅色粗體 */
+.hot { color: #d32b2b; font-weight: bold; }
+/* 按鈕：字的大小、內距 */
+button { font-size: 18px; padding: 10px 24px; }`,
+  js: `// 記錄點閱數，一開始是 0
+let count = 0;
+// 找到狀態文字
+const msg = document.getElementById('msg');
+
+// 登記：按鈕被點的時候……
+document.getElementById('btn').addEventListener('click', function () {
+  // ……點閱數加 1
+  count = count + 1;
+  // ……把數字放到畫面上
+  document.getElementById('num').textContent = count;
+
+  // 如果點閱數大於 5……
+  if (count > 5) {
+    // ……文字改成「開始有人轉發了」
+    msg.textContent = '開始有人轉發了';
+    // ……加上 hot，CSS 讓它變紅
+    msg.classList.add('hot');
+  // 否則……
+  } else {
+    // ……維持「還很安靜」
+    msg.textContent = '還很安靜';
+  // if 到這裡結束
+  }
+// 登記到這裡結束
+});`
+},
+{
+  id: 'p4', name: '第 4 頁：迴圈（一次做出很多留言）',
+  task: ['for 迴圈讓同一件事做很多次。這裡用陣列裡的留言，一次做出好幾個 <div>。', '在陣列裡多加一句留言；或把 i + 1 改成 i * 2，看看編號怎麼變。'],
+  html: `<!-- 標題 -->
+<h2>網友留言</h2>
+<!-- 放留言的地方，id 是 list -->
+<div id="list"></div>`,
+  css: `/* 整頁：字型、四周留白 */
+body { font-family: sans-serif; padding: 20px; }
+/* 每一則留言 */
+.cmt {
+  /* 米色背景 */
+  background: #f4f1ec;
+  /* 圓角 */
+  border-radius: 12px;
+  /* 內距 */
+  padding: 10px 14px;
+  /* 下面留一點空 */
+  margin-bottom: 8px;
+/* .cmt 到這裡結束 */
+}
+/* 留言裡的編號：紅色、右邊留空 */
+.cmt b { color: #d32b2b; margin-right: 8px; }`,
+  js: `// 一個陣列，放四句留言
+const comments = ['真的假的？', '先轉再說', '有人查證過嗎', '太扯了吧'];
+// 找到放留言的地方
+const list = document.getElementById('list');
+
+// i 從 0 開始，每圈加 1，跑到陣列的長度為止
+for (let i = 0; i < comments.length; i++) {
+  // 做出一個 <div>
+  const div = document.createElement('div');
+  // 等於 class="cmt"，CSS 會幫它加樣式
+  div.className = 'cmt';
+  // 放進編號（i + 1，因為 i 從 0 開始）和第 i 句留言
+  div.innerHTML = '<b>#' + (i + 1) + '</b>' + comments[i];
+  // 放進網頁
+  list.appendChild(div);
+// 一圈到這裡結束
+}
+// 在主控台印出做了幾則
+console.log('共做出', comments.length, '則留言');`
+},
+{
+  id: 'p8', name: '第 8 頁：換 class，動畫交給 CSS',
+  task: ['JavaScript 只負責加上、拿掉 class；縮一下、彈回來的動畫都寫在 CSS 的 transition 裡。', '把 .3s 改成 1s，或把 scale(.9) 改成 scale(1.2)。'],
+  html: `<!-- 一顆按鈕：id 是 btn，class 是 red-btn -->
+<button id="btn" class="red-btn">按我</button>`,
+  css: `/* 整頁：用格線把按鈕放在正中間 */
+body { display: grid; place-items: center; height: 90vh; margin: 0; }
+/* class="red-btn" 的按鈕 */
+.red-btn {
+  /* 紅色背景 */
+  background: #d32b2b;
+  /* 白字 */
+  color: white;
+  /* 不要外框 */
+  border: 0;
+  /* 膠囊形圓角 */
+  border-radius: 999px;
+  /* 內距 */
+  padding: 20px 48px;
+  /* 字的大小 */
+  font-size: 24px;
+  /* 形狀改變時用 0.3 秒慢慢變（一開始快、後面慢） */
+  transition: transform .3s ease-out;
+/* .red-btn 到這裡結束 */
+}
+/* 有 pressed 時（被按下去） */
+.red-btn.pressed {
+  /* 縮成 0.9 倍 */
+  transform: scale(.9);
+/* .red-btn.pressed 到這裡結束 */
+}`,
+  js: `// 找到按鈕
+const btn = document.getElementById('btn');
+
+// 登記：按鈕被點的時候……
+btn.addEventListener('click', function () {
+  // 加上 class → CSS 讓它縮小
+  btn.classList.add('pressed');
+  // 等一下再做大括號裡的事
+  setTimeout(function () {
+    // 拿掉 class → 彈回來
+    btn.classList.remove('pressed');
+  // 要等 160 毫秒（0.16 秒）
+  }, 160);
+// 登記到這裡結束
+});`
+},
+{
+  id: 'p11', name: '第 11 頁：緩動（自己算動畫）',
+  task: ['上面那顆是等速（linear），下面那顆用 ease-out：一開始快、快到時慢下來，比較像真的東西在動。', '把 duration 改成 3000，慢慢比較兩顆球。'],
+  html: `<!-- 第一條跑道：球 a，標示「等速」 -->
+<div class="track"><div class="ball" id="a"></div><span>等速</span></div>
+<!-- 第二條跑道：球 b，標示「ease-out」 -->
+<div class="track"><div class="ball" id="b"></div><span>ease-out</span></div>
+<!-- 開始按鈕，id 是 go -->
+<button id="go">開始</button>`,
+  css: `/* 整頁：字型、四周留白 */
+body { font-family: sans-serif; padding: 20px; }
+/* 跑道：球以它為基準定位、高 60、下面一條虛線 */
+.track { position: relative; height: 60px; border-bottom: 1px dashed #ccc; }
+/* 跑道右邊的文字：灰色 */
+.track span { position: absolute; right: 0; top: 18px; color: #888; }
+/* 球 */
+.ball {
+  /* 從跑道最左邊開始 */
+  position: absolute; left: 0; top: 10px;
+  /* 40×40 的圓形 */
+  width: 40px; height: 40px; border-radius: 50%;
+  /* 紅色 */
+  background: #d32b2b;
+/* .ball 到這裡結束 */
+}
+/* 球 b 改成藍色 */
+#b { background: #2457c5; }
+/* 按鈕：上面留空、字的大小、內距 */
+button { margin-top: 16px; font-size: 18px; padding: 8px 24px; }`,
+  js: `// 找到球 a
+const a = document.getElementById('a');
+// 找到球 b
+const b = document.getElementById('b');
+// 動畫要跑多久（毫秒）
+const duration = 1200;
+
+// ease-out 的公式：一開始快、後面慢
+function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+
+// 登記：按下「開始」時……
+document.getElementById('go').addEventListener('click', function () {
+  // 記下開始的時間
+  const start = performance.now();
+  // 球要跑的距離：跑道寬度減掉右邊文字的空間
+  const dist = a.parentElement.clientWidth - 120;
+
+  // 每一幀都會跑一次的函式，now 是現在的時間
+  function frame(now) {
+    // 算出進度 t：從 0 走到 1
+    const t = Math.min((now - start) / duration, 1);
+    // 球 a：直接用 t（等速）
+    a.style.left = (dist * t) + 'px';
+    // 球 b：用 easeOut(t)（ease-out）
+    b.style.left = (dist * easeOut(t)) + 'px';
+    // 還沒跑完，請瀏覽器下一幀再叫我
+    if (t < 1) requestAnimationFrame(frame);
+  // frame 到這裡結束
+  }
+  // 開始第一幀
+  requestAnimationFrame(frame);
+// 登記到這裡結束
+});`
+},
+{
+  id: 'p12', name: '第 12 頁：Canvas 畫圖（用程式畫三角形）',
+  task: ['Canvas 是一塊畫布，用程式一筆一筆畫。這裡畫一顆紅色按鈕和一個播放三角形。', '把 fillStyle 改成別的顏色，或改 moveTo、lineTo 的數字讓三角形變大。'],
+  html: `<!-- 一塊 300×300 的畫布，id 是 cv -->
+<canvas id="cv" width="300" height="300"></canvas>`,
+  css: `/* 整頁：畫布放正中間、深色背景 */
+body { display: grid; place-items: center; height: 90vh; margin: 0; background: #1d1b20; }`,
+  js: `// 找到畫布，拿到 2D 畫筆 ctx
+const ctx = document.getElementById('cv').getContext('2d');
+
+// 畫筆顏色：紅色
+ctx.fillStyle = '#d32b2b';
+// 開始一個新的形狀
+ctx.beginPath();
+// 畫圓：圓心 (150, 150)、半徑 110、繞一整圈
+ctx.arc(150, 150, 110, 0, Math.PI * 2);
+// 塗滿
+ctx.fill();
+
+// 畫筆顏色：白色
+ctx.fillStyle = 'white';
+// 開始一個新的形狀（三角形）
+ctx.beginPath();
+// 筆移到第一個點（左上）
+ctx.moveTo(120, 100);
+// 畫線到第二個點（右邊中間）
+ctx.lineTo(205, 150);
+// 畫線到第三個點（左下）
+ctx.lineTo(120, 200);
+// 把最後一個點連回第一個點
+ctx.closePath();
+// 塗滿
+ctx.fill();`
+},
+{
+  id: 'p13', name: '第 13 頁：等一下再做（倒數）',
+  task: ['setTimeout、setInterval 讓程式「等一下再做」。這裡每秒倒數一次，到 0 就發布。', '把 1000 改成 300，倒數就會變快。'],
+  html: `<!-- 倒數的數字，id 是 t -->
+<p id="t">5</p>
+<!-- 開始按鈕，id 是 go -->
+<button id="go">開始倒數</button>`,
+  css: `/* 整頁：字型、文字置中、上方留白 */
+body { font-family: sans-serif; text-align: center; padding-top: 30px; }
+/* 倒數數字：很大、很粗、紅色 */
+#t { font-size: 72px; font-weight: 900; margin: 0; color: #d32b2b; }
+/* 按鈕：字的大小、內距 */
+button { font-size: 18px; padding: 10px 24px; }`,
+  js: `// 找到倒數的數字
+const t = document.getElementById('t');
+
+// 登記：按下「開始倒數」時……
+document.getElementById('go').addEventListener('click', function () {
+  // 從 5 開始
+  let n = 5;
+  // 先把 5 顯示出來
+  t.textContent = n;
+  // 每隔一段時間就做一次大括號裡的事，timer 用來之後停止
+  const timer = setInterval(function () {
+    // 數字減 1
+    n = n - 1;
+    // 顯示新的數字
+    t.textContent = n;
+    // 如果到 0 了……
+    if (n === 0) {
+      // ……停止重複
+      clearInterval(timer);
+      // ……顯示「已發布」
+      t.textContent = '已發布';
+      // ……在主控台印出訊息
+      console.log('時間到');
+    // if 到這裡結束
+    }
+  // 每 1000 毫秒（1 秒）做一次
+  }, 1000);
+// 登記到這裡結束
+});`
+},
+{
+  id: 'p17', name: '第 17 頁：Unity 的 anchor ＝ 百分比位置',
+  task: ['Unity 的 anchorMin、anchorMax 很像用百分比寫的 position: absolute。拉動滑桿，看看方塊怎麼跟著比例變。', '把視窗拉寬拉窄，方塊會照比例縮放，就像 Unity 換螢幕尺寸。'],
+  html: `<!-- 外面是螢幕，裡面是面板（id="p"） -->
+<div class="screen"><div class="panel" id="p">選單面板</div></div>
+<!-- 滑桿：調整面板左邊（0～50%） -->
+<label>anchorMin.x（left）<input type="range" id="l" min="0" max="50" value="10"></label>
+<!-- 滑桿：調整面板右邊（50～100%） -->
+<label>anchorMax.x（right）<input type="range" id="r" min="50" max="100" value="90"></label>`,
+  css: `/* 整頁：字型、四周留白 */
+body { font-family: sans-serif; padding: 16px; }
+/* 螢幕：裡面的東西以它為基準定位、高 200、深色、圓角 */
+.screen { position: relative; height: 200px; background: #1d1b20; border-radius: 10px; }
+/* 面板 */
+.panel {
+  /* 絕對定位：用上下左右的距離決定位置 */
+  position: absolute;
+  /* 上下各留 20%（就像 anchor 的 y） */
+  top: 20%; bottom: 20%;
+  /* 左右各留 10%（就像 anchor 的 x） */
+  left: 10%; right: 10%;
+  /* 紅底白字 */
+  background: #d32b2b; color: white;
+  /* 字放正中間、圓角 */
+  display: grid; place-items: center; border-radius: 8px;
+/* .panel 到這裡結束 */
+}
+/* 每個滑桿自己一行、上面留空 */
+label { display: block; margin-top: 10px; }`,
+  js: `// 找到面板
+const p = document.getElementById('p');
+// 找到左邊的滑桿
+const l = document.getElementById('l');
+// 找到右邊的滑桿
+const r = document.getElementById('r');
+
+// 函式 update：依照滑桿的值重新擺面板
+function update() {
+  // 左邊距離 ＝ 左滑桿的值（就像 anchorMin.x）
+  p.style.left = l.value + '%';
+  // 右邊距離 ＝ 100 減右滑桿的值（就像 anchorMax.x）
+  p.style.right = (100 - r.value) + '%';
+  // 把換算成 0～1 的 anchor 值印在主控台
+  console.log('anchorMin.x =', l.value / 100, ' anchorMax.x =', r.value / 100);
+// 函式到這裡結束
+}
+// 拉動左滑桿時執行 update
+l.addEventListener('input', update);
+// 拉動右滑桿時執行 update
+r.addEventListener('input', update);`
+},
+{
+  id: 'free', name: '自由練習（空白）',
+  task: ['這裡是空白的，想寫什麼就寫什麼。', '寫錯了也沒關係，下面的主控台會用中文提示可能的原因。'],
+  html: `<!-- 一個大標題 -->
+<h1>哈囉</h1>`,
+  css: `/* 整頁：字型、四周留白 */
+body { font-family: sans-serif; padding: 20px; }`,
+  js: `// 在主控台印出一句話
+console.log('開始寫程式吧');`
+}];
+
+const TRY = [{"title": "改按鈕上的字", "goal": "只改 HTML：把按鈕上的「按我」改成「發布」。", "html": "<!-- 一顆按鈕：id=\"btn\" 是它的名字，中間的字就是畫面上看到的字 -->\n<button id=\"btn\">按我<\/button>", "css": "/* 整頁：字型、四周留白、字的大小 */\nbody { font-family: sans-serif; padding: 20px; font-size: 20px; }", "js": "// 這題只改 HTML，不用寫 JavaScript\n", "checks": [{"d": "按鈕上寫著「發布」", "h": "HTML 標籤中間的字就是畫面上的字：<button id=\"btn\">發布<\/button>", "t": "return txt('#btn') === '發布';"}], "answer": "<!-- 一顆按鈕：id=\"btn\" 是它的名字，中間的字就是畫面上看到的字 -->\n<button id=\"btn\">發布<\/button>", "answer_k": "html", "n": 1, "id": "t1a", "step": "小練習 1"}, {"title": "填空：用 id 找到東西", "goal": "把 ___ 換成正確的 id，讓程式找到那行字，並把它改成「你好」。", "html": "<!-- 一行字：id=\"msg\" 是它的名字，JavaScript 會用這個名字找到它 -->\n<p id=\"msg\">還沒改<\/p>", "css": "/* 整頁：字型、四周留白、字的大小 */\nbody { font-family: sans-serif; padding: 20px; font-size: 20px; }", "js": "// 用 id 找到那行字，取名叫 msg（把 ___ 換成 HTML 裡寫的 id）\nconst msg = document.getElementById('___');\n// 把它的文字換成「你好」\nmsg.textContent = '你好';\n", "checks": [{"d": "畫面上變成「你好」", "h": "HTML 裡寫的是 id=\"msg\"，所以填 msg。", "t": "return txt('#msg') === '你好';"}], "answer": "// 用 id 找到那行字，取名叫 msg\nconst msg = document.getElementById('msg');\n// 把它的文字換成「你好」\nmsg.textContent = '你好';\n", "answer_k": "js", "n": 1, "id": "t1b", "step": "小練習 2"}, {"n": 1, "title": "讓按鈕改變文字", "goal": "按下「發布」按鈕之後，下面那行字要從「草稿」變成「已發布」。", "html": "<!-- 發布按鈕，id 是 btn -->\n<button id=\"btn\">發布<\/button>\n<!-- 狀態文字，id 是 msg，一開始寫「草稿」 -->\n<p id=\"msg\">草稿<\/p>", "css": "/* 整頁：字型、四周留白 */\nbody { font-family: sans-serif; padding: 20px; }", "js": "// 第 1 步：用 getElementById 抓到按鈕（btn）和文字（msg）\n\n// 第 2 步：按鈕被點的時候，把 msg 的 textContent 改成「已發布」\n", "checks": [{"d": "有用 getElementById 抓東西", "s": ["js", "getElementById\\("], "h": "先寫 const btn = document.getElementById('btn');"}, {"d": "按下按鈕後，文字變成「已發布」", "t": "click('#btn'); await wait(50); return txt('#msg') === '已發布';", "h": "用 btn.addEventListener('click', function () { … }) 登記按下去要做的事。"}], "answer": "// 用 id 找到按鈕，取名叫 btn\nconst btn = document.getElementById('btn');\n// 用 id 找到狀態文字，取名叫 msg\nconst msg = document.getElementById('msg');\n\n// 登記：按鈕被「點一下（click）」時，做大括號裡的事\nbtn.addEventListener('click', function () {\n  // 把狀態文字換成「已發布」\n  msg.textContent = '已發布';\n// 登記到這裡結束\n});\n", "answer_k": "js", "id": "t1", "step": "挑戰"}, {"title": "改一個數字", "goal": "把 views 的 0 改成 120，畫面就會顯示「點閱數：120」。", "html": "<!-- 顯示結果的地方，id 是 out，JavaScript 會用這個名字找到它 -->\n<p id=\"out\"><\/p>", "css": "/* 整頁：字型、四周留白、字的大小 */\nbody { font-family: sans-serif; padding: 20px; font-size: 20px; }", "js": "// 宣告一個會變的變數 views（點閱數），現在是 0（改這裡的數字）\nlet views = 0;\n\n// 找到 #out，把「點閱數：」和 views 接起來放進去\ndocument.getElementById('out').textContent = '點閱數：' + views;\n", "checks": [{"d": "畫面顯示「點閱數：120」", "h": "只改第一行：let views = 120;", "t": "return txt('#out') === '點閱數：120';"}], "answer": "// 宣告一個會變的變數 views（點閱數），現在是 120\nlet views = 120;\n\n// 找到 #out，把「點閱數：」和 views 接起來放進去\ndocument.getElementById('out').textContent = '點閱數：' + views;\n", "answer_k": "js", "n": 2, "id": "t2a", "step": "小練習 1"}, {"title": "布林值：true 或 false", "goal": "把 ___ 換成 true，畫面就會顯示「熱門」。", "html": "<!-- 顯示結果的地方，id 是 out，JavaScript 會用這個名字找到它 -->\n<p id=\"out\"><\/p>", "css": "/* 整頁：字型、四周留白、字的大小 */\nbody { font-family: sans-serif; padding: 20px; font-size: 20px; }", "js": "// 宣告 isHot（是不是熱門），只能是 true（是）或 false（不是）\nlet isHot = ___;\n\n// 如果 isHot 是 true……\nif (isHot) {\n  // ……就在畫面顯示「熱門」\n  document.getElementById('out').textContent = '熱門';\n// 否則（isHot 是 false）……\n} else {\n  // ……就顯示「普通」\n  document.getElementById('out').textContent = '普通';\n// if 到這裡結束\n}\n", "checks": [{"d": "isHot 是 true，畫面顯示「熱門」", "h": "true 不用加引號：let isHot = true;", "t": "return isHot === true && txt('#out') === '熱門';"}], "answer": "// 宣告 isHot（是不是熱門），設成 true（是）\nlet isHot = true;\n\n// 如果 isHot 是 true……\nif (isHot) {\n  // ……就在畫面顯示「熱門」\n  document.getElementById('out').textContent = '熱門';\n// 否則（isHot 是 false）……\n} else {\n  // ……就顯示「普通」\n  document.getElementById('out').textContent = '普通';\n// if 到這裡結束\n}\n", "answer_k": "js", "n": 2, "id": "t2b", "step": "小練習 2"}, {"n": 2, "title": "用變數組出一句話", "goal": "宣告兩個變數：name 是「宋羽晴」（文字），views 是 120（數字）。再把「宋羽晴 的點閱數：120」放進 #out。", "html": "<!-- 顯示結果的地方，id 是 out，JavaScript 會用這個名字找到它 -->\n<p id=\"out\"><\/p>", "css": "/* 整頁：字型、四周留白 */\nbody { font-family: sans-serif; padding: 20px; }\n/* #out 的字大一點 */\n#out { font-size: 24px; }", "js": "// 第 1 步：宣告 name（文字「宋羽晴」）和 views（數字 120）\n\n// 第 2 步：把「宋羽晴 的點閱數：120」放進 #out\n", "checks": [{"d": "views 是數字 120（不是文字 \"120\"）", "t": "return typeof views === 'number' && views === 120;", "h": "數字不要加引號：let views = 120;"}, {"d": "name 是文字「宋羽晴」", "t": "return name === '宋羽晴';", "h": "文字要加引號：const name = '宋羽晴';"}, {"d": "畫面顯示「宋羽晴 的點閱數：120」", "t": "return txt('#out') === '宋羽晴 的點閱數：120';", "h": "用 + 把變數和文字接起來，或用 `${name} 的點閱數：${views}`。"}], "answer": "// 宣告 name（名字），是文字，所以要加引號\nconst name = '宋羽晴';\n// 宣告 views（點閱數），是數字，所以不加引號\nlet views = 120;\n\n// 用 + 把名字、文字、數字接成一句，放進 #out\ndocument.getElementById('out').textContent = name + ' 的點閱數：' + views;\n", "answer_k": "js", "id": "t2", "step": "挑戰"}, {"title": "改門檻", "goal": "點閱數是 500，可是畫面說「普通」。把 if 裡的 1000 改成 100，讓它變成「熱門」（views 不要改）。", "html": "<!-- 顯示結果的地方，id 是 out，JavaScript 會用這個名字找到它 -->\n<p id=\"out\"><\/p>", "css": "/* 整頁：字型、四周留白、字的大小 */\nbody { font-family: sans-serif; padding: 20px; font-size: 20px; }", "js": "// 點閱數是 500（這行不要改）\nlet views = 500;\n\n// 如果點閱數大於 1000……（改這裡的數字）\nif (views > 1000) {\n  // ……顯示「熱門」\n  document.getElementById('out').textContent = '熱門';\n// 否則……\n} else {\n  // ……顯示「普通」\n  document.getElementById('out').textContent = '普通';\n// if 到這裡結束\n}\n", "checks": [{"d": "views 還是 500，畫面變成「熱門」", "h": "if (views > 100) { … }", "t": "return views === 500 && txt('#out') === '熱門';"}], "answer": "// 點閱數是 500（這行不要改）\nlet views = 500;\n\n// 如果點閱數大於 100……\nif (views > 100) {\n  // ……顯示「熱門」\n  document.getElementById('out').textContent = '熱門';\n// 否則……\n} else {\n  // ……顯示「普通」\n  document.getElementById('out').textContent = '普通';\n// if 到這裡結束\n}\n", "answer_k": "js", "n": 3, "id": "t3a", "step": "小練習 1"}, {"title": "填空：否則", "goal": "把 ___ 換成一個關鍵字，讓點閱數不夠時顯示「冷門」。", "html": "<!-- 顯示結果的地方，id 是 out，JavaScript 會用這個名字找到它 -->\n<p id=\"out\"><\/p>", "css": "/* 整頁：字型、四周留白、字的大小 */\nbody { font-family: sans-serif; padding: 20px; font-size: 20px; }", "js": "// 點閱數只有 20\nlet views = 20;\n\n// 如果點閱數大於 100……\nif (views > 100) {\n  // ……顯示「熱門」\n  document.getElementById('out').textContent = '熱門';\n// 「否則」……（把 ___ 換成「否則」的英文）\n} ___ {\n  // ……顯示「冷門」\n  document.getElementById('out').textContent = '冷門';\n// if 到這裡結束\n}\n", "checks": [{"d": "畫面顯示「冷門」", "h": "「否則」的英文是 else。", "t": "return txt('#out') === '冷門';"}], "answer": "// 點閱數只有 20\nlet views = 20;\n\n// 如果點閱數大於 100……\nif (views > 100) {\n  // ……顯示「熱門」\n  document.getElementById('out').textContent = '熱門';\n// 否則……\n} else {\n  // ……顯示「冷門」\n  document.getElementById('out').textContent = '冷門';\n// if 到這裡結束\n}\n", "answer_k": "js", "n": 3, "id": "t3b", "step": "小練習 2"}, {"n": 3, "title": "判斷熱門程度", "goal": "寫一個函式 level(v)：點閱數小於 100 回傳「冷門」，小於 1000 回傳「熱門」，其他回傳「爆紅」。", "html": "<!-- 這題的結果會印在下面的主控台（console） -->\n<p>結果印在下面的 console<\/p>", "css": "/* 整頁：字型、四周留白 */\nbody { font-family: sans-serif; padding: 20px; }", "js": "// 定義函式 level：丟進一個點閱數 v，交回熱門程度\nfunction level(v) {\n  // 在這裡用 if / else if / else 交回三種文字\n// 函式到這裡結束\n}\n\n// 試三個數字，把結果印在主控台\nconsole.log(level(5), level(500), level(5000));\n", "checks": [{"d": "level(5) 是「冷門」", "t": "return level(5) === '冷門';", "h": "第一個 if：if (v < 100) return '冷門';"}, {"d": "level(500) 是「熱門」", "t": "return level(500) === '熱門';", "h": ""}, {"d": "level(5000) 是「爆紅」", "t": "return level(5000) === '爆紅';", "h": "最後用 else 接住剩下的情況。"}, {"d": "剛好 100 時是「熱門」（邊界要對）", "t": "return level(100) === '熱門';", "h": "「小於 100」是 v < 100，不是 v <= 100。"}], "answer": "// 定義函式 level：丟進一個點閱數 v，交回熱門程度\nfunction level(v) {\n  // 如果小於 100……\n  if (v < 100) {\n    // ……交回「冷門」\n    return '冷門';\n  // 不然，如果小於 1000……\n  } else if (v < 1000) {\n    // ……交回「熱門」\n    return '熱門';\n  // 剩下的（1000 以上）……\n  } else {\n    // ……交回「爆紅」\n    return '爆紅';\n  // if 到這裡結束\n  }\n// 函式到這裡結束\n}\n\n// 試三個數字，把結果印在主控台\nconsole.log(level(5), level(500), level(5000));\n", "answer_k": "js", "id": "t3", "step": "挑戰"}, {"title": "讓泡泡變多", "goal": "迴圈現在只做 3 個泡泡。改一個數字，讓它做出 10 個。", "html": "<!-- 放泡泡的盒子，id 是 box -->\n<div id=\"box\"><\/div>", "css": "/* 整頁：字型、四周留白、字的大小 */\nbody { font-family: sans-serif; padding: 20px; font-size: 20px; }\n/* 每個泡泡：排成一列、24px 大、圓形、紅色 */\n.dot { display: inline-block; width: 24px; height: 24px; margin: 4px; border-radius: 50%; background: #d32b2b; }", "js": "// 找到放泡泡的盒子\nconst box = document.getElementById('box');\n\n// 迴圈：i 從 0 開始，每圈加 1，i 小於 3 就繼續（改這裡的數字）\nfor (let i = 0; i < 3; i++) {\n  // 做出一個新的 <span>\n  const d = document.createElement('span');\n  // 加上 class=\"dot\"，CSS 就會把它畫成泡泡\n  d.className = 'dot';\n  // 放進盒子裡，畫面上才看得到\n  box.appendChild(d);\n// 一圈到這裡結束\n}\n", "checks": [{"d": "剛好 10 個泡泡", "h": "i < 3 代表跑 3 圈（0、1、2）。改成 i < 10。", "t": "return $$('.dot').length === 10;"}], "answer": "// 找到放泡泡的盒子\nconst box = document.getElementById('box');\n\n// 迴圈：i 從 0 開始，每圈加 1，i 小於 10 就繼續（共 10 圈）\nfor (let i = 0; i < 10; i++) {\n  // 做出一個新的 <span>\n  const d = document.createElement('span');\n  // 加上 class=\"dot\"，CSS 就會把它畫成泡泡\n  d.className = 'dot';\n  // 放進盒子裡，畫面上才看得到\n  box.appendChild(d);\n// 一圈到這裡結束\n}\n", "answer_k": "js", "n": 4, "id": "t4a", "step": "小練習 1"}, {"title": "數到 5", "goal": "把 ___ 換成一個數字，讓畫面顯示「1 2 3 4 5」。", "html": "<!-- 顯示結果的地方，id 是 out，JavaScript 會用這個名字找到它 -->\n<p id=\"out\"><\/p>", "css": "/* 整頁：字型、四周留白、字的大小 */\nbody { font-family: sans-serif; padding: 20px; font-size: 20px; }", "js": "// 準備一個空字串，用來慢慢接數字\nlet text = '';\n\n// i 從 1 開始，每圈加 1，跑到 i 等於 ___ 為止\nfor (let i = 1; i <= ___; i++) {\n  // 把目前的 i 和一個空格接到 text 後面\n  text = text + i + ' ';\n// 一圈到這裡結束\n}\n\n// 把接好的文字放進 #out\ndocument.getElementById('out').textContent = text;\n", "checks": [{"d": "畫面顯示「1 2 3 4 5」", "h": "從 1 開始，<= 5 會跑到 5 為止。", "t": "return txt('#out') === '1 2 3 4 5';"}], "answer": "// 準備一個空字串，用來慢慢接數字\nlet text = '';\n\n// i 從 1 開始，每圈加 1，跑到 i 等於 5 為止\nfor (let i = 1; i <= 5; i++) {\n  // 把目前的 i 和一個空格接到 text 後面\n  text = text + i + ' ';\n// 一圈到這裡結束\n}\n\n// 把接好的文字放進 #out\ndocument.getElementById('out').textContent = text;\n", "answer_k": "js", "n": 4, "id": "t4b", "step": "小練習 2"}, {"n": 4, "title": "用迴圈排出 10 則留言", "goal": "用迴圈在 #list 裡做出 10 個 <li>，文字分別是「留言 1」到「留言 10」。", "html": "<!-- 留言清單，id 是 list；程式會在裡面放 <li> -->\n<ul id=\"list\"><\/ul>", "css": "/* 整頁：字型、四周留白 */\nbody { font-family: sans-serif; padding: 20px; }", "js": "// 找到留言清單\nconst list = document.getElementById('list');\n\n// 在這裡用 for 迴圈做 10 次：createElement('li')、設定文字、appendChild\n", "checks": [{"d": "有用 for 或 while 迴圈", "s": ["js", "\\b(for|while)\\s*\\("], "h": "不要手寫 10 次，用 for (let i = 1; i <= 10; i++) { … }"}, {"d": "剛好有 10 個 <li>", "t": "return $$('#list li').length === 10;", "h": "數數看迴圈跑了幾次：從 1 開始要用 <= 10。"}, {"d": "第一個是「留言 1」，最後一個是「留言 10」", "t": "const l = $$('#list li'); return l.length && l[0].textContent.trim() === '留言 1' && l[l.length-1].textContent.trim() === '留言 10';", "h": "文字寫成 '留言 ' + i（留言後面有一個空格）。"}], "answer": "// 找到留言清單\nconst list = document.getElementById('list');\n\n// i 從 1 跑到 10，總共 10 圈\nfor (let i = 1; i <= 10; i++) {\n  // 做出一個新的 <li>\n  const li = document.createElement('li');\n  // 文字是「留言 」加上現在的號碼\n  li.textContent = '留言 ' + i;\n  // 放進清單\n  list.appendChild(li);\n// 一圈到這裡結束\n}\n", "answer_k": "js", "id": "t4", "step": "挑戰"}, {"title": "呼叫函式", "goal": "函式 hello 已經寫好了。把 ___ 換成「宋羽晴」，畫面就會顯示「你好，宋羽晴」。", "html": "<!-- 顯示結果的地方，id 是 out，JavaScript 會用這個名字找到它 -->\n<p id=\"out\"><\/p>", "css": "/* 整頁：字型、四周留白、字的大小 */\nbody { font-family: sans-serif; padding: 20px; font-size: 20px; }", "js": "// 定義函式 hello：收到一個名字 name\nfunction hello(name) {\n  // 交回「你好，」加上名字\n  return '你好，' + name;\n// 函式到這裡結束\n}\n\n// 呼叫 hello，把結果放進 #out（把 ___ 換成名字）\ndocument.getElementById('out').textContent = hello('___');\n", "checks": [{"d": "畫面顯示「你好，宋羽晴」", "h": "hello('宋羽晴') 會把「宋羽晴」交給 name。", "t": "return txt('#out') === '你好，宋羽晴';"}], "answer": "// 定義函式 hello：收到一個名字 name\nfunction hello(name) {\n  // 交回「你好，」加上名字\n  return '你好，' + name;\n// 函式到這裡結束\n}\n\n// 呼叫 hello，把結果放進 #out\ndocument.getElementById('out').textContent = hello('宋羽晴');\n", "answer_k": "js", "n": 5, "id": "t5a", "step": "小練習 1"}, {"title": "少了 return", "goal": "double(4) 應該是 8，可是現在畫面顯示 undefined。在函式裡加上一個字，讓它把答案交出來。", "html": "<!-- 顯示結果的地方，id 是 out，JavaScript 會用這個名字找到它 -->\n<p id=\"out\"><\/p>", "css": "/* 整頁：字型、四周留白、字的大小 */\nbody { font-family: sans-serif; padding: 20px; font-size: 20px; }", "js": "// 定義函式 double：收到一個數字 n\nfunction double(n) {\n  // 算出 n 的兩倍……可是沒有交出去（這行要改）\n  n * 2;\n// 函式到這裡結束\n}\n\n// 呼叫 double(4)，把結果放進 #out\ndocument.getElementById('out').textContent = double(4);\n", "checks": [{"d": "double(4) 是 8", "h": "在 n * 2 前面加 return：return n * 2;", "t": "return double(4) === 8 && txt('#out') === '8';"}], "answer": "// 定義函式 double：收到一個數字 n\nfunction double(n) {\n  // 算出 n 的兩倍，用 return 交出去\n  return n * 2;\n// 函式到這裡結束\n}\n\n// 呼叫 double(4)，把結果放進 #out\ndocument.getElementById('out').textContent = double(4);\n", "answer_k": "js", "n": 5, "id": "t5b", "step": "小練習 2"}, {"n": 5, "title": "寫兩個小函式", "goal": "寫 total(a, b) 回傳兩數相加；寫 percent(part, whole) 回傳百分比（四捨五入成整數）。", "html": "<!-- 這題的結果會印在下面的主控台（console） -->\n<p>結果印在下面的 console<\/p>", "css": "/* 整頁：字型、四周留白 */\nbody { font-family: sans-serif; padding: 20px; }", "js": "// 函式 total：收到 a 和 b，要交回相加的結果\nfunction total(a, b) {\n  // 在這裡寫 return …\n// 函式到這裡結束\n}\n\n// 函式 percent：收到部分 part 和全部 whole，要交回百分比\nfunction percent(part, whole) {\n  // 提示：Math.round(…) 可以四捨五入\n// 函式到這裡結束\n}\n\n// 試試看，結果印在主控台\nconsole.log(total(3, 4), percent(1, 3));\n", "checks": [{"d": "total(3, 4) 等於 7", "t": "return total(3, 4) === 7;", "h": "函式要用 return 把結果交出去。"}, {"d": "percent(1, 4) 等於 25", "t": "return percent(1, 4) === 25;", "h": "百分比 = part / whole * 100。"}, {"d": "percent(1, 3) 等於 33（有四捨五入）", "t": "return percent(1, 3) === 33;", "h": "用 Math.round(…) 把 33.33… 變成 33。"}], "answer": "// 函式 total：收到 a 和 b\nfunction total(a, b) {\n  // 交回兩個數字相加\n  return a + b;\n// 函式到這裡結束\n}\n\n// 函式 percent：收到部分 part 和全部 whole\nfunction percent(part, whole) {\n  // 算出百分比，再用 Math.round 四捨五入成整數\n  return Math.round(part / whole * 100);\n// 函式到這裡結束\n}\n\n// 試試看，結果印在主控台\nconsole.log(total(3, 4), percent(1, 3));\n", "answer_k": "js", "id": "t5", "step": "挑戰"}, {"title": "陣列多加一句", "goal": "在 comments 陣列裡多加一句你自己的留言（記得用逗號隔開），畫面就會多一則。", "html": "<!-- 留言清單，id 是 list -->\n<ul id=\"list\"><\/ul>", "css": "/* 整頁：字型、四周留白、字的大小 */\nbody { font-family: sans-serif; padding: 20px; font-size: 20px; }", "js": "// 一個陣列，放兩句留言，用逗號隔開（在這裡多加一句）\nconst comments = ['真的假的？', '先轉再說'];\n\n// 從陣列裡一句一句拿出來，每次叫它 c\nfor (const c of comments) {\n  // 做出一個新的 <li>\n  const li = document.createElement('li');\n  // 文字是這一句留言\n  li.textContent = c;\n  // 放進 #list 清單\n  document.getElementById('list').appendChild(li);\n// 一圈到這裡結束\n}\n", "checks": [{"d": "有 3 則以上的留言", "h": "['真的假的？', '先轉再說', '有人查證過嗎']", "t": "return $$('#list li').length >= 3;"}], "answer": "// 一個陣列，放三句留言，用逗號隔開\nconst comments = ['真的假的？', '先轉再說', '有人查證過嗎'];\n\n// 從陣列裡一句一句拿出來，每次叫它 c\nfor (const c of comments) {\n  // 做出一個新的 <li>\n  const li = document.createElement('li');\n  // 文字是這一句留言\n  li.textContent = c;\n  // 放進 #list 清單\n  document.getElementById('list').appendChild(li);\n// 一圈到這裡結束\n}\n", "answer_k": "js", "n": 6, "id": "t6a", "step": "小練習 1"}, {"title": "從物件拿值", "goal": "post 是一個物件。把 ___ 換成正確的名字，讓畫面顯示新聞標題「片場爆料」。", "html": "<!-- 顯示結果的地方，id 是 out，JavaScript 會用這個名字找到它 -->\n<p id=\"out\"><\/p>", "css": "/* 整頁：字型、四周留白、字的大小 */\nbody { font-family: sans-serif; padding: 20px; font-size: 20px; }", "js": "// 一個物件：用 { } 包起來，裡面是「名字: 值」\nconst post = { title: '片場爆料', views: 820 };\n\n// 用「post.名字」拿出值，放進 #out（把 ___ 換成名字）\ndocument.getElementById('out').textContent = post.___;\n", "checks": [{"d": "畫面顯示「片場爆料」", "h": "物件裡標題的名字叫 title：post.title", "t": "return txt('#out') === '片場爆料';"}], "answer": "// 一個物件：用 { } 包起來，裡面是「名字: 值」\nconst post = { title: '片場爆料', views: 820 };\n\n// 用 post.title 拿出標題，放進 #out\ndocument.getElementById('out').textContent = post.title;\n", "answer_k": "js", "n": 6, "id": "t6b", "step": "小練習 2"}, {"n": 6, "title": "找出最紅的那則新聞", "goal": "posts 是一個陣列，每則新聞是一個物件。寫 topPost(posts) 回傳點閱數最高那則的 title，並把它顯示在 #top。", "html": "<!-- 顯示最紅標題的地方，id 是 top -->\n<p>今日最紅：<b id=\"top\"><\/b><\/p>", "css": "/* 整頁：字型、四周留白 */\nbody { font-family: sans-serif; padding: 20px; }", "js": "// 一個陣列，放三則新聞，每則是一個物件\nconst posts = [\n  // 第一則：標題和點閱數\n  { title: '片場爆料', views: 820 },\n  // 第二則\n  { title: '紅毯穿搭', views: 1500 },\n  // 第三則\n  { title: '深夜道歉', views: 640 },\n// 陣列到這裡結束\n];\n\n// 函式 topPost：收到一串新聞 list，交回最紅那則的標題\nfunction topPost(list) {\n  // 先假設第一則最紅\n  let best = list[0];\n  // 一則一則拿出來，每次叫它 p\n  for (const p of list) {\n    // 在這裡寫：如果 p.views 比 best.views 大，就把 best 換成 p\n  // 一圈到這裡結束\n  }\n  // 交回最紅那則的標題\n  return best.title;\n// 函式到這裡結束\n}\n\n// 把結果放進 #top\ndocument.getElementById('top').textContent = topPost(posts);\n", "checks": [{"d": "topPost(posts) 回傳「紅毯穿搭」", "t": "return topPost(posts) === '紅毯穿搭';", "h": "先假設第一則最大，再用迴圈遇到更大的就換掉。"}, {"d": "換一組資料也對", "t": "return topPost([{title:'A',views:1},{title:'B',views:9},{title:'C',views:3}]) === 'B';", "h": "不要直接寫死「紅毯穿搭」，要真的比 views。"}, {"d": "畫面上顯示最紅的標題", "t": "return txt('#top') === '紅毯穿搭';", "h": ""}], "answer": "// 一個陣列，放三則新聞，每則是一個物件\nconst posts = [\n  // 第一則：標題和點閱數\n  { title: '片場爆料', views: 820 },\n  // 第二則\n  { title: '紅毯穿搭', views: 1500 },\n  // 第三則\n  { title: '深夜道歉', views: 640 },\n// 陣列到這裡結束\n];\n\n// 函式 topPost：收到一串新聞 list，交回最紅那則的標題\nfunction topPost(list) {\n  // 先假設第一則最紅\n  let best = list[0];\n  // 一則一則拿出來，每次叫它 p\n  for (const p of list) {\n    // 如果 p 比 best 紅，就把 best 換成 p\n    if (p.views > best.views) best = p;\n  // 一圈到這裡結束\n  }\n  // 交回最紅那則的標題\n  return best.title;\n// 函式到這裡結束\n}\n\n// 把結果放進 #top\ndocument.getElementById('top').textContent = topPost(posts);\n", "answer_k": "js", "id": "t6", "step": "挑戰"}, {"title": "幫標籤加 id", "goal": "JavaScript 想找 id=\"hi\" 的標籤，可是 HTML 裡沒有。只改 HTML，幫 <p> 加上 id=\"hi\"。", "html": "<!-- 這個 <p> 還沒有 id：請幫它加上 id=\"hi\" -->\n<p>等一下這裡會變<\/p>", "css": "/* 整頁：字型、四周留白、字的大小 */\nbody { font-family: sans-serif; padding: 20px; font-size: 20px; }", "js": "// 用 id 找到 hi，把文字改成「找到你了」\ndocument.getElementById('hi').textContent = '找到你了';\n", "checks": [{"d": "畫面顯示「找到你了」", "h": "<p id=\"hi\">等一下這裡會變<\/p>", "t": "return txt('#hi') === '找到你了';"}], "answer": "<!-- 有了 id=\"hi\"，JavaScript 就找得到它 -->\n<p id=\"hi\">等一下這裡會變<\/p>", "answer_k": "html", "n": 7, "id": "t7a", "step": "小練習 1"}, {"title": "幫標籤加 class", "goal": "CSS 會把 class=\"card\" 的卡片變紅。只改 HTML，讓第二個 <div> 也變紅。", "html": "<!-- 有 class=\"card\"，CSS 會把它變紅 -->\n<div class=\"card\">記者<\/div>\n<!-- 還沒有 class：請幫它加上 class=\"card\" -->\n<div>主編<\/div>", "css": "/* 整頁：字型、四周留白、字的大小 */\nbody { font-family: sans-serif; padding: 20px; font-size: 20px; }\n/* class=\"card\" 的樣子：紅底、白字、留白、上下間距、圓角 */\n.card { background: #d32b2b; color: white; padding: 8px; margin: 6px 0; border-radius: 8px; }", "js": "// 這題只改 HTML，不用寫 JavaScript\n", "checks": [{"d": "兩個 <div> 都有 class=\"card\"", "h": "<div class=\"card\">主編<\/div>", "t": "return $$('.card').length === 2;"}], "answer": "<!-- 有 class=\"card\"，CSS 會把它變紅 -->\n<div class=\"card\">記者<\/div>\n<!-- 加上 class=\"card\" 之後，也一起變紅 -->\n<div class=\"card\">主編<\/div>", "answer_k": "html", "n": 7, "id": "t7b", "step": "小練習 2"}, {"n": 7, "title": "幫程式留好把手", "goal": "在 HTML 裡做出：一個 id=\"send\" 的 <button>；三個 class=\"card\" 的 <div>；其中一個卡片加上 data-role=\"editor\"。", "html": "<!-- 在這裡寫 HTML：一顆 id=\"send\" 的按鈕、三個 class=\"card\" 的 div -->\n", "css": "/* 整頁：字型、四周留白 */\nbody { font-family: sans-serif; padding: 20px; }\n/* class=\"card\" 的樣子：灰框、圓角、留白、上下間距 */\n.card { border: 1px solid #ccc; border-radius: 8px; padding: 8px; margin: 6px 0; }", "js": "// 這題只寫 HTML。寫好之後，下面這行會在主控台印出你的按鈕\nconsole.log(document.getElementById('send'));\n", "checks": [{"d": "有一個 id=\"send\" 的按鈕", "t": "const b = $('#send'); return !!b && b.tagName === 'BUTTON';", "h": "<button id=\"send\">送出<\/button>"}, {"d": "剛好有 3 個 class=\"card\"", "t": "return $$('.card').length === 3;", "h": "class 可以重複用：三個 <div class=\"card\">…<\/div>。"}, {"d": "有一個卡片是 data-role=\"editor\"", "t": "const e = $('[data-role=\"editor\"]'); return !!e && e.classList.contains('card');", "h": "<div class=\"card\" data-role=\"editor\">主編<\/div>"}], "answer_k": "html", "answer": "<!-- 送出按鈕：id=\"send\"，整頁只能有一個 -->\n<button id=\"send\">送出<\/button>\n\n<!-- 第一張卡片：class=\"card\" 可以重複用 -->\n<div class=\"card\">記者<\/div>\n<!-- 第二張卡片：多一個 data-role，程式可以用它認出「主編」 -->\n<div class=\"card\" data-role=\"editor\">主編<\/div>\n<!-- 第三張卡片 -->\n<div class=\"card\">攝影<\/div>\n", "id": "t7", "step": "挑戰"}, {"title": "換按鈕顏色", "goal": "只改 CSS：把 .btn 的背景色從灰色改成紅色 #d32b2b。", "html": "<!-- 一顆按鈕：class 是 btn（CSS 用），id 是 b（檢查用） -->\n<button class=\"btn\" id=\"b\">發布<\/button>", "css": "/* 整頁：字型、四周留白、字的大小 */\nbody { font-family: sans-serif; padding: 20px; font-size: 20px; }\n/* class=\"btn\" 的按鈕 */\n.btn {\n  /* 背景色：現在是灰色（改這裡） */\n  background: #999999;\n  /* 字的顏色：白色 */\n  color: white;\n  /* 不要外框 */\n  border: 0;\n  /* 內距：上下 12px、左右 32px */\n  padding: 12px 32px;\n  /* 字的大小 */\n  font-size: 20px;\n/* .btn 到這裡結束 */\n}", "js": "// 這題只改 CSS，不用寫 JavaScript\n", "checks": [{"d": "按鈕變成紅色", "h": "background: #d32b2b;", "t": "return st('#b','backgroundColor') === 'rgb(211, 43, 43)';"}], "answer": "/* 整頁：字型、四周留白、字的大小 */\nbody { font-family: sans-serif; padding: 20px; font-size: 20px; }\n/* class=\"btn\" 的按鈕 */\n.btn {\n  /* 背景色：紅色 */\n  background: #d32b2b;\n  /* 字的顏色：白色 */\n  color: white;\n  /* 不要外框 */\n  border: 0;\n  /* 內距：上下 12px、左右 32px */\n  padding: 12px 32px;\n  /* 字的大小 */\n  font-size: 20px;\n/* .btn 到這裡結束 */\n}", "answer_k": "css", "n": 8, "id": "t8a", "step": "小練習 1"}, {"title": "讓動畫變慢", "goal": "只改 CSS：把 transition 的 .1s 改成 1s，再把滑鼠移到按鈕上，看放大變慢的樣子。", "html": "<!-- 一顆按鈕：滑鼠移上去會放大 -->\n<button class=\"btn\" id=\"b\">移過來<\/button>", "css": "/* 整頁：字型、四周留白、字的大小 */\nbody { font-family: sans-serif; padding: 20px; font-size: 20px; }\n/* class=\"btn\" 的按鈕 */\n.btn {\n  /* 字的大小 */\n  font-size: 20px;\n  /* 內距 */\n  padding: 12px 32px;\n  /* 變化要花多久：現在 .1 秒（改這裡） */\n  transition: transform .1s ease-out;\n/* .btn 到這裡結束 */\n}\n/* 滑鼠移到按鈕上的時候 */\n.btn:hover {\n  /* 放大成 1.2 倍 */\n  transform: scale(1.2);\n/* :hover 到這裡結束 */\n}", "js": "// 這題只改 CSS，不用寫 JavaScript\n", "checks": [{"d": "transition 是 1 秒", "h": "transition: transform 1s ease-out;", "t": "return st('#b','transitionDuration') === '1s';"}], "answer": "/* 整頁：字型、四周留白、字的大小 */\nbody { font-family: sans-serif; padding: 20px; font-size: 20px; }\n/* class=\"btn\" 的按鈕 */\n.btn {\n  /* 字的大小 */\n  font-size: 20px;\n  /* 內距 */\n  padding: 12px 32px;\n  /* 變化要花多久：1 秒 */\n  transition: transform 1s ease-out;\n/* .btn 到這裡結束 */\n}\n/* 滑鼠移到按鈕上的時候 */\n.btn:hover {\n  /* 放大成 1.2 倍 */\n  transform: scale(1.2);\n/* :hover 到這裡結束 */\n}", "answer_k": "css", "n": 8, "id": "t8b", "step": "小練習 2"}, {"n": 8, "title": "讓按鈕按下去縮一下", "goal": "只寫 CSS：.btn 要有 transition；加上 .pressed 時要縮成 0.9 倍。JavaScript 已經寫好了。", "html": "<!-- 一顆按鈕：class 是 btn（CSS 用），id 是 b（JavaScript 用） -->\n<button id=\"b\" class=\"btn\">按我<\/button>", "css": "/* 整頁：用格線把按鈕放在正中間 */\nbody { display: grid; place-items: center; height: 90vh; margin: 0; }\n/* class=\"btn\" 的按鈕 */\n.btn {\n  /* 紅底、白字、沒有外框 */\n  background: #d32b2b; color: white; border: 0;\n  /* 圓角、內距、字的大小 */\n  border-radius: 999px; padding: 18px 44px; font-size: 22px;\n  /* 在這裡加 transition */\n/* .btn 到這裡結束 */\n}\n\n/* 在這裡寫 .btn.pressed（被按下去的樣子） */\n", "js": "// 找到按鈕\nconst b = document.getElementById('b');\n// 登記：按鈕被點的時候……\nb.addEventListener('click', function () {\n  // ……加上 pressed，CSS 讓它縮小\n  b.classList.add('pressed');\n  // 0.2 秒後拿掉 pressed，按鈕彈回來\n  setTimeout(function () { b.classList.remove('pressed'); }, 200);\n// 登記到這裡結束\n});\n", "checks": [{"d": ".btn 有 transition（時間不是 0）", "t": "return st('#b','transitionDuration') !== '0s';", "h": "transition: transform .2s ease-out;"}, {"d": "加上 .pressed 後縮成 0.9 倍", "t": "const b=$('#b'); b.style.transition='none'; b.classList.add('pressed'); const m=getComputedStyle(b).transform; b.classList.remove('pressed'); b.style.transition=''; return /^matrix\\(0\\.9,/.test(m);", "h": ".btn.pressed { transform: scale(0.9); }"}], "answer_k": "css", "answer": "/* 整頁：用格線把按鈕放在正中間 */\nbody { display: grid; place-items: center; height: 90vh; margin: 0; }\n/* class=\"btn\" 的按鈕 */\n.btn {\n  /* 紅底、白字、沒有外框 */\n  background: #d32b2b; color: white; border: 0;\n  /* 圓角、內距、字的大小 */\n  border-radius: 999px; padding: 18px 44px; font-size: 22px;\n  /* 形狀改變時，用 0.2 秒慢慢變（一開始快、後面慢） */\n  transition: transform .2s ease-out;\n/* .btn 到這裡結束 */\n}\n\n/* 有 pressed 的按鈕（被按下去的樣子） */\n.btn.pressed {\n  /* 縮成 0.9 倍 */\n  transform: scale(0.9);\n/* .btn.pressed 到這裡結束 */\n}\n", "id": "t8", "step": "挑戰"}, {"title": "換題號的樣子", "goal": "把「第 3 題」改成「Q3」的樣子：只改 textContent 那一行的文字。", "html": "<!-- 顯示題號的地方，id 是 idx -->\n<p id=\"idx\"><\/p>", "css": "/* 整頁：字型、四周留白、字的大小 */\nbody { font-family: sans-serif; padding: 20px; font-size: 20px; }", "js": "// i 是第幾題的「索引」，從 0 開始數，所以 2 代表第 3 題\nconst i = 2;\n\n// 把「第 3 題」放進 #idx（改這行的文字）\ndocument.getElementById('idx').textContent = '第 ' + (i + 1) + ' 題';\n", "checks": [{"d": "畫面顯示「Q3」", "h": "'Q' + (i + 1)", "t": "return txt('#idx') === 'Q3';"}], "answer": "// i 是第幾題的「索引」，從 0 開始數，所以 2 代表第 3 題\nconst i = 2;\n\n// 把「Q3」放進 #idx\ndocument.getElementById('idx').textContent = 'Q' + (i + 1);\n", "answer_k": "js", "n": 9, "id": "t9a", "step": "小練習 1"}, {"title": "放進網頁", "goal": "程式做出了一個 <li>，可是還沒放進網頁。把 ___ 換成正確的方法名稱。", "html": "<!-- 清單，id 是 list；程式會在裡面放 <li> -->\n<ul id=\"list\"><\/ul>", "css": "/* 整頁：字型、四周留白、字的大小 */\nbody { font-family: sans-serif; padding: 20px; font-size: 20px; }", "js": "// 做出一個新的 <li>（還沒放進網頁）\nconst li = document.createElement('li');\n// 設定它的文字\nli.textContent = '第一則留言';\n\n// 把 li 放進清單（把 ___ 換成「放進去」的方法名稱）\ndocument.getElementById('list').___(li);\n", "checks": [{"d": "清單裡有一則「第一則留言」", "h": "放進去的方法叫 appendChild。", "t": "const l = $$('#list li'); return l.length === 1 && l[0].textContent === '第一則留言';"}], "answer": "// 做出一個新的 <li>（還沒放進網頁）\nconst li = document.createElement('li');\n// 設定它的文字\nli.textContent = '第一則留言';\n\n// 用 appendChild 把 li 放進清單，畫面上才看得到\ndocument.getElementById('list').appendChild(li);\n", "answer_k": "js", "n": 9, "id": "t9b", "step": "小練習 2"}, {"n": 9, "title": "新增一則留言", "goal": "在輸入框打字、按「送出」後，#list 要多一個 <li>，內容是剛剛打的字，而且輸入框要清空。空白的不能送出。", "html": "<!-- 輸入框，id 是 text；placeholder 是還沒打字時的灰色提示 -->\n<input id=\"text\" placeholder=\"寫點什麼\">\n<!-- 送出按鈕，id 是 add -->\n<button id=\"add\">送出<\/button>\n<!-- 清單，id 是 list；程式會在裡面放 <li> -->\n<ul id=\"list\"><\/ul>", "css": "/* 整頁：字型、四周留白 */\nbody { font-family: sans-serif; padding: 20px; }", "js": "// 找到輸入框，取名叫 input\nconst input = document.getElementById('text');\n// 找到清單，取名叫 list\nconst list = document.getElementById('list');\n\n// 登記：送出按鈕被點的時候，做下面的事\ndocument.getElementById('add').addEventListener('click', function () {\n  // 1. 讀 input.value\n  // 2. 空的就 return\n  // 3. 做一個 li 放進 list\n  // 4. 清空 input\n// 到這裡結束\n});\n", "checks": [{"d": "送出後多一則，內容正確", "t": "$('#text').value='先查證'; click('#add'); await wait(30); const l=$$('#list li'); return l.length===1 && l[0].textContent.trim()==='先查證';", "h": "li.textContent = input.value; list.appendChild(li);"}, {"d": "送出後輸入框清空", "t": "$('#text').value='再想想'; click('#add'); await wait(30); return $('#text').value==='';", "h": "最後寫 input.value = '';"}, {"d": "空白時不會多出一則", "t": "const n=$$('#list li').length; $('#text').value='   '; click('#add'); await wait(30); return $$('#list li').length===n;", "h": "if (input.value.trim() === '') return;"}], "answer": "// 找到輸入框，取名叫 input\nconst input = document.getElementById('text');\n// 找到清單，取名叫 list\nconst list = document.getElementById('list');\n\n// 登記：送出按鈕被點的時候，做下面的事\ndocument.getElementById('add').addEventListener('click', function () {\n  // 讀出輸入框裡的字，trim() 去掉前後空白\n  const text = input.value.trim();\n  // 如果是空的，就直接結束，不要新增\n  if (text === '') return;\n  // 做出一個新的 <li>（還沒放進網頁）\n  const li = document.createElement('li');\n  // 文字是剛剛打的字\n  li.textContent = text;\n  // 放進清單\n  list.appendChild(li);\n  // 把輸入框清空，方便打下一則\n  input.value = '';\n// 到這裡結束\n});\n", "answer_k": "js", "id": "t9", "step": "挑戰"}, {"title": "按下去久一點", "goal": "按鈕按下去只壓 0.16 秒。把 160 改成 1000，讓它壓 1 秒才彈回來。", "html": "<!-- 按鈕：id 是 b（JavaScript 用），class 是 btn（CSS 用） -->\n<button id=\"b\" class=\"btn\">按我<\/button>", "css": "/* 整頁：字型、四周留白、字的大小 */\nbody { font-family: sans-serif; padding: 20px; font-size: 20px; }\n/* 按鈕：字的大小、內距；形狀改變時用 0.15 秒慢慢變 */\n.btn { font-size: 20px; padding: 12px 32px; transition: transform .15s ease-out; }\n/* 有 pressed 時（被按下去）：縮成 0.9 倍 */\n.btn.pressed { transform: scale(.9); }", "js": "// 找到按鈕，取名叫 b\nconst b = document.getElementById('b');\n\n// 登記：按鈕被點的時候……\nb.addEventListener('click', function () {\n  // ……加上 pressed，CSS 讓它縮小\n  b.classList.add('pressed');\n  // 等一段時間之後，再做大括號裡的事\n  setTimeout(function () {\n    // 拿掉 pressed，按鈕彈回來\n    b.classList.remove('pressed');\n  // 要等多久：160 毫秒（1000 毫秒＝1 秒）\n  }, 160);\n// 到這裡結束\n});\n", "checks": [{"d": "按下 0.5 秒後還是壓著", "h": "把 160 改成 1000（1000 毫秒 = 1 秒）。", "t": "click('#b'); await wait(500); return $('#b').classList.contains('pressed');"}], "answer": "// 找到按鈕，取名叫 b\nconst b = document.getElementById('b');\n\n// 登記：按鈕被點的時候……\nb.addEventListener('click', function () {\n  // ……加上 pressed，CSS 讓它縮小\n  b.classList.add('pressed');\n  // 等一段時間之後，再做大括號裡的事\n  setTimeout(function () {\n    // 拿掉 pressed，按鈕彈回來\n    b.classList.remove('pressed');\n  // 要等多久：1000 毫秒＝1 秒\n  }, 1000);\n// 到這裡結束\n});\n", "answer_k": "js", "n": 10, "id": "t10a", "step": "小練習 1"}, {"title": "記住按了幾次", "goal": "每按一次，count 要加 1。在 ___ 填上讓 count 加一的寫法。", "html": "<!-- 按鈕，id 是 b -->\n<button id=\"b\">按我<\/button>\n<!-- 顯示次數，數字放在 id=\"n\" 的 <b> 裡 -->\n<p>按了 <b id=\"n\">0<\/b> 次<\/p>", "css": "/* 整頁：字型、四周留白、字的大小 */\nbody { font-family: sans-serif; padding: 20px; font-size: 20px; }", "js": "// 記錄按了幾次，一開始是 0\nlet count = 0;\n\n// 登記：按鈕被點的時候……\ndocument.getElementById('b').addEventListener('click', function () {\n  // 讓 count 加 1（把 ___ 換成加一的寫法）\n  ___;\n  // 把次數放進 #n\n  document.getElementById('n').textContent = count;\n// 到這裡結束\n});\n", "checks": [{"d": "按 3 次會顯示 3", "h": "count = count + 1; 或簡寫 count++;", "t": "click('#b'); click('#b'); click('#b'); await wait(30); return txt('#n') === '3';"}], "answer": "// 記錄按了幾次，一開始是 0\nlet count = 0;\n\n// 登記：按鈕被點的時候……\ndocument.getElementById('b').addEventListener('click', function () {\n  // count 加 1（等於 count = count + 1）\n  count++;\n  // 把次數放進 #n\n  document.getElementById('n').textContent = count;\n// 到這裡結束\n});\n", "answer_k": "js", "n": 10, "id": "t10b", "step": "小練習 2"}, {"n": 10, "title": "點一下翻面，再點翻回來", "goal": "點卡片時切換 class「flipped」（點一次加上、再點一次拿掉）。滑鼠移進卡片時加上 class「hover」，移出時拿掉。", "html": "<!-- 一張卡片，id 是 card -->\n<div id=\"card\">點我翻面<\/div>", "css": "/* 整頁：字型、四周留白 */\nbody { font-family: sans-serif; padding: 20px; }\n/* 卡片：寬度、內距、字置中、灰底、圓角；變大變小用 0.3 秒 */\n#card { width: 200px; padding: 40px 0; text-align: center; background: #eee; border-radius: 12px; transition: transform .3s ease-out; }\n/* 有 flipped 時（翻面）：紅底白字 */\n#card.flipped { background: #d32b2b; color: white; }\n/* 有 hover 時（滑鼠在上面）：放大一點點 */\n#card.hover { transform: scale(1.05); }", "js": "// 找到卡片，取名叫 card\nconst card = document.getElementById('card');\n\n// click → toggle('flipped')\n// mouseenter → add('hover')；mouseleave → remove('hover')\n", "checks": [{"d": "點一次會有 flipped", "t": "click('#card'); await wait(30); return $('#card').classList.contains('flipped');", "h": "card.classList.toggle('flipped');"}, {"d": "再點一次 flipped 會拿掉", "t": "click('#card'); await wait(30); click('#card'); await wait(30); return !$('#card').classList.contains('flipped');", "h": ""}, {"d": "滑鼠移進加 hover、移出拿掉", "t": "const c=$('#card'); c.dispatchEvent(new MouseEvent('mouseenter')); await wait(30); const a=c.classList.contains('hover'); c.dispatchEvent(new MouseEvent('mouseleave')); await wait(30); return a && !c.classList.contains('hover');", "h": "card.addEventListener('mouseenter', …) 和 'mouseleave'。"}], "answer": "// 找到卡片，取名叫 card\nconst card = document.getElementById('card');\n\n// 登記：卡片被點的時候……\ncard.addEventListener('click', function () {\n  // ……切換 flipped：沒有就加上，有就拿掉\n  card.classList.toggle('flipped');\n// 到這裡結束\n});\n// 登記：滑鼠移進卡片的時候……\ncard.addEventListener('mouseenter', function () {\n  // ……加上 hover\n  card.classList.add('hover');\n// 到這裡結束\n});\n// 登記：滑鼠離開卡片的時候……\ncard.addEventListener('mouseleave', function () {\n  // ……拿掉 hover\n  card.classList.remove('hover');\n// 到這裡結束\n});\n", "answer_k": "js", "id": "t10", "step": "挑戰"}, {"title": "讓動畫慢一點", "goal": "方塊 0.3 秒就跑完了。把 duration 的 300 改成 2000，讓它跑 2 秒。", "html": "<!-- 一個方塊，id 是 box；CSS 會幫它上色 -->\n<div id=\"box\"><\/div>", "css": "/* 整頁：字型、四周留白、字的大小 */\nbody { font-family: sans-serif; padding: 20px; font-size: 20px; }\n/* 方塊：可以用 left 移動、40×40、紅色、圓角 */\n#box { position: relative; width: 40px; height: 40px; background: #d32b2b; border-radius: 8px; }", "js": "// 動畫要跑多久：300 毫秒（改這裡）\nconst duration = 300;\n// 找到方塊\nconst box = document.getElementById('box');\n// 記下動畫開始的時間（毫秒）\nconst start = performance.now();\n\n// 每一幀都會跑一次的函式，now 是現在的時間\nfunction frame(now) {\n  // 算出進度 t：從 0 走到 1，到 1 就停在 1\n  const t = Math.min((now - start) / duration, 1);\n  // 依照進度把方塊往右移，最多 200px\n  box.style.left = (200 * t) + 'px';\n  // 還沒跑完，就請瀏覽器下一幀再叫 frame\n  if (t < 1) requestAnimationFrame(frame);\n// 到這裡結束\n}\n// 開始：請瀏覽器下一幀叫 frame\nrequestAnimationFrame(frame);\n", "checks": [{"d": "過了 0.6 秒還在路上", "h": "const duration = 2000;", "t": "await wait(600); const x = parseFloat(st('#box','left')); return x > 10 && x < 190;"}], "answer": "// 動畫要跑多久：2000 毫秒＝2 秒\nconst duration = 2000;\n// 找到方塊\nconst box = document.getElementById('box');\n// 記下動畫開始的時間（毫秒）\nconst start = performance.now();\n\n// 每一幀都會跑一次的函式，now 是現在的時間\nfunction frame(now) {\n  // 算出進度 t：從 0 走到 1，到 1 就停在 1\n  const t = Math.min((now - start) / duration, 1);\n  // 依照進度把方塊往右移，最多 200px\n  box.style.left = (200 * t) + 'px';\n  // 還沒跑完，就請瀏覽器下一幀再叫 frame\n  if (t < 1) requestAnimationFrame(frame);\n// 到這裡結束\n}\n// 開始：請瀏覽器下一幀叫 frame\nrequestAnimationFrame(frame);\n", "answer_k": "js", "n": 11, "id": "t11a", "step": "小練習 1"}, {"title": "換成 ease-out", "goal": "ease(k) 現在直接回傳 k（等速）。把它改成 1 - Math.pow(1 - k, 3)，一開始快、後面慢。", "html": "<!-- 這題的結果會印在下面的主控台（console） -->\n<p>結果印在 console<\/p>", "css": "/* 整頁：字型、四周留白、字的大小 */\nbody { font-family: sans-serif; padding: 20px; font-size: 20px; }", "js": "// 緩動函式：收到進度 k（0～1），交回調整過的進度\nfunction ease(k) {\n  // 直接交回 k，就是等速（改這行）\n  return k;\n// 到這裡結束\n}\n\n// 印出跑到一半時的值\nconsole.log(ease(0.5));\n", "checks": [{"d": "ease(0.5) 大於 0.5，ease(1) 是 1", "h": "return 1 - Math.pow(1 - k, 3);", "t": "return ease(0.5) > 0.5 && Math.abs(ease(1) - 1) < 1e-9;"}], "answer": "// 緩動函式：收到進度 k（0～1），交回調整過的進度\nfunction ease(k) {\n  // ease-out 的公式：一開始快、後面慢\n  return 1 - Math.pow(1 - k, 3);\n// 到這裡結束\n}\n\n// 印出跑到一半時的值\nconsole.log(ease(0.5));\n", "answer_k": "js", "n": 11, "id": "t11b", "step": "小練習 2"}, {"n": 11, "title": "自己寫一個緩動動畫", "goal": "寫 easeOut(t)：t 從 0 到 1，回傳也從 0 到 1，但一開始快、後面慢。再用它讓方塊在 0.8 秒內從 0 移到 200px。", "html": "<!-- 一個方塊，id 是 box；CSS 會幫它上色 -->\n<div id=\"box\"><\/div>\n<!-- 開始按鈕，id 是 go -->\n<button id=\"go\">開始<\/button>", "css": "/* 整頁：字型、四周留白 */\nbody { font-family: sans-serif; padding: 20px; }\n/* 方塊：從 left 0 開始、40×40、紅色、圓角、下面留空 */\n#box { position: relative; left: 0; width: 40px; height: 40px; background: #d32b2b; border-radius: 8px; margin-bottom: 12px; }", "js": "// 緩動函式 easeOut：收到 t（0～1），交回 ease-out 的進度\nfunction easeOut(t) {\n  // 提示：1 - (1 - t) * (1 - t)\n// 到這裡結束\n}\n\n// 登記：按鈕被點的時候，做下面的事\ndocument.getElementById('go').addEventListener('click', function () {\n  // 找到方塊\n  const box = document.getElementById('box');\n  // 記下動畫開始的時間（毫秒）\n  const start = performance.now();\n  // 每一幀都會跑一次的函式，now 是現在的時間\n  function frame(now) {\n    // 算出進度 t（0 到 1），800 毫秒跑完\n    const t = Math.min((now - start) / 800, 1);\n    // 用 easeOut(t) 算出 left\n    // 還沒跑完，就請瀏覽器下一幀再叫 frame\n    if (t < 1) requestAnimationFrame(frame);\n  // 到這裡結束\n  }\n  // 開始：請瀏覽器下一幀叫 frame\n  requestAnimationFrame(frame);\n// 到這裡結束\n});\n", "checks": [{"d": "easeOut(0) 是 0，easeOut(1) 是 1", "t": "return Math.abs(easeOut(0)) < 1e-6 && Math.abs(easeOut(1) - 1) < 1e-6;", "h": "開頭和結尾一定要剛好是 0 和 1。"}, {"d": "一開始比較快：easeOut(0.5) 大於 0.5", "t": "return easeOut(0.5) > 0.5;", "h": "等速是 t 本身；ease-out 在一半時已經走超過一半。"}, {"d": "按「開始」後，方塊最後停在 200px", "t": "click('#go'); await wait(1100); return Math.abs(parseFloat(st('#box','left')) - 200) < 2;", "h": "在 frame 裡寫 box.style.left = (200 * easeOut(t)) + 'px';"}], "answer": "// 緩動函式 easeOut：收到 t（0～1），交回 ease-out 的進度\nfunction easeOut(t) {\n  // ease-out 的公式：一開始快、後面慢\n  return 1 - (1 - t) * (1 - t);\n// 到這裡結束\n}\n\n// 登記：按鈕被點的時候，做下面的事\ndocument.getElementById('go').addEventListener('click', function () {\n  // 找到方塊\n  const box = document.getElementById('box');\n  // 記下動畫開始的時間（毫秒）\n  const start = performance.now();\n  // 每一幀都會跑一次的函式，now 是現在的時間\n  function frame(now) {\n    // 算出進度 t（0 到 1），800 毫秒跑完\n    const t = Math.min((now - start) / 800, 1);\n    // 用 easeOut 調整過的進度移動方塊\n    box.style.left = (200 * easeOut(t)) + 'px';\n    // 還沒跑完，就請瀏覽器下一幀再叫 frame\n    if (t < 1) requestAnimationFrame(frame);\n  // 到這裡結束\n  }\n  // 開始：請瀏覽器下一幀叫 frame\n  requestAnimationFrame(frame);\n// 到這裡結束\n});\n", "answer_k": "js", "id": "t11", "step": "挑戰"}, {"title": "換畫筆顏色", "goal": "程式畫了一個灰色方塊。把 fillStyle 改成紅色 #d32b2b。", "html": "<!-- 一塊 200×200 的畫布，id 是 cv -->\n<canvas id=\"cv\" width=\"200\" height=\"200\"><\/canvas>", "css": "/* 整頁：去掉預設外距、四周留白 */\nbody { margin: 0; padding: 20px; }", "js": "// 找到畫布，拿到 2D 畫筆 ctx\nconst ctx = document.getElementById('cv').getContext('2d');\n\n// 畫筆顏色：灰色（改這裡）\nctx.fillStyle = '#999999';\n// 畫一個實心方塊：從 (50, 50) 開始，寬 100、高 100\nctx.fillRect(50, 50, 100, 100);\n", "checks": [{"d": "方塊是紅色", "h": "ctx.fillStyle = '#d32b2b';", "t": "const d = $('#cv').getContext('2d').getImageData(100,100,1,1).data; return d[0] > 180 && d[1] < 90 && d[2] < 90;"}], "answer": "// 找到畫布，拿到 2D 畫筆 ctx\nconst ctx = document.getElementById('cv').getContext('2d');\n\n// 畫筆顏色：紅色\nctx.fillStyle = '#d32b2b';\n// 畫一個實心方塊：從 (50, 50) 開始，寬 100、高 100\nctx.fillRect(50, 50, 100, 100);\n", "answer_k": "js", "n": 12, "id": "t12a", "step": "小練習 1"}, {"title": "把圓畫大", "goal": "圓的半徑只有 20。把 20 改成 90，讓它幾乎塞滿畫布。", "html": "<!-- 一塊 200×200 的畫布，id 是 cv -->\n<canvas id=\"cv\" width=\"200\" height=\"200\"><\/canvas>", "css": "/* 整頁：去掉預設外距、四周留白 */\nbody { margin: 0; padding: 20px; }", "js": "// 找到畫布，拿到 2D 畫筆 ctx\nconst ctx = document.getElementById('cv').getContext('2d');\n\n// 畫筆顏色：紅色\nctx.fillStyle = '#d32b2b';\n// 開始一個新的形狀\nctx.beginPath();\n// 畫一個圓：圓心 (100, 100)、半徑 20（改這裡）、繞一整圈\nctx.arc(100, 100, 20, 0, Math.PI * 2);\n// 把形狀塗滿顏色\nctx.fill();\n", "checks": [{"d": "離中心 70 的地方也是紅色", "h": "arc(x, y, 半徑, …) 的第三個數字是半徑。", "t": "const d = $('#cv').getContext('2d').getImageData(170,100,1,1).data; return d[0] > 180 && d[3] > 200;"}], "answer": "// 找到畫布，拿到 2D 畫筆 ctx\nconst ctx = document.getElementById('cv').getContext('2d');\n\n// 畫筆顏色：紅色\nctx.fillStyle = '#d32b2b';\n// 開始一個新的形狀\nctx.beginPath();\n// 畫一個圓：圓心 (100, 100)、半徑 90、繞一整圈\nctx.arc(100, 100, 90, 0, Math.PI * 2);\n// 把形狀塗滿顏色\nctx.fill();\n", "answer_k": "js", "n": 12, "id": "t12b", "step": "小練習 2"}, {"n": 12, "title": "在 Canvas 畫紅色按鈕", "goal": "在 300×300 的畫布正中央畫一個紅色（#d32b2b）實心圓，半徑至少 80；四個角要保持空白。", "html": "<!-- 一塊 300×300 的畫布，id 是 cv -->\n<canvas id=\"cv\" width=\"300\" height=\"300\"><\/canvas>", "css": "/* 整頁：四周留白、米色背景 */\nbody { margin: 0; padding: 20px; background: #f4f1ec; }\n/* 畫布：白色背景，看得出範圍 */\ncanvas { background: white; }", "js": "// 找到畫布，拿到 2D 畫筆 ctx\nconst ctx = document.getElementById('cv').getContext('2d');\n\n// fillStyle → beginPath → arc(x, y, 半徑, 0, Math.PI * 2) → fill\n", "checks": [{"d": "中心點是紅色", "t": "const d=$('#cv').getContext('2d').getImageData(150,150,1,1).data; return d[0]>180 && d[1]<90 && d[2]<90 && d[3]>200;", "h": "圓心是 (150, 150)：ctx.arc(150, 150, 100, 0, Math.PI * 2);"}, {"d": "半徑夠大（離中心 75 的地方也是紅色）", "t": "const d=$('#cv').getContext('2d').getImageData(225,150,1,1).data; return d[0]>180 && d[3]>200;", "h": "半徑改大一點，例如 100。"}, {"d": "角落保持空白", "t": "const d=$('#cv').getContext('2d').getImageData(5,5,1,1).data; return d[3]===0;", "h": "不要用 fillRect 填滿整張畫布。"}], "answer": "// 找到畫布，拿到 2D 畫筆 ctx\nconst ctx = document.getElementById('cv').getContext('2d');\n\n// 畫筆顏色：紅色\nctx.fillStyle = '#d32b2b';\n// 開始一個新的形狀\nctx.beginPath();\n// 畫一個圓：圓心在正中央 (150, 150)、半徑 100、繞一整圈\nctx.arc(150, 150, 100, 0, Math.PI * 2);\n// 把形狀塗滿顏色\nctx.fill();\n", "answer_k": "js", "id": "t12", "step": "挑戰"}, {"title": "等短一點", "goal": "按下按鈕要等 3 秒才顯示「完成」。把 3000 改成 500。", "html": "<!-- 開始按鈕，id 是 go -->\n<button id=\"go\">開始<\/button>\n<!-- 狀態文字，id 是 t，一開始寫「等待中」 -->\n<p id=\"t\">等待中<\/p>", "css": "/* 整頁：字型、四周留白、字的大小 */\nbody { font-family: sans-serif; padding: 20px; font-size: 20px; }", "js": "// 登記：按鈕被點的時候，做下面的事\ndocument.getElementById('go').addEventListener('click', function () {\n  // 等一段時間之後，再做大括號裡的事\n  setTimeout(function () {\n    // 把狀態改成「完成」\n    document.getElementById('t').textContent = '完成';\n  // 要等多久：3000 毫秒＝3 秒（改這裡）\n  }, 3000);\n// 到這裡結束\n});\n", "checks": [{"d": "按下後 0.8 秒內就「完成」", "h": "1000 毫秒是 1 秒，500 是半秒。", "t": "click('#go'); await wait(800); return txt('#t') === '完成';"}], "answer": "// 登記：按鈕被點的時候，做下面的事\ndocument.getElementById('go').addEventListener('click', function () {\n  // 等一段時間之後，再做大括號裡的事\n  setTimeout(function () {\n    // 把狀態改成「完成」\n    document.getElementById('t').textContent = '完成';\n  // 要等多久：500 毫秒＝半秒\n  }, 500);\n// 到這裡結束\n});\n", "answer_k": "js", "n": 13, "id": "t13a", "step": "小練習 1"}, {"title": "填空：等一下再做", "goal": "把 ___ 換成一個關鍵字，讓程式真的「等 0.5 秒」才換到第二步。", "html": "<!-- 顯示文字的地方，id 是 t -->\n<p id=\"t\"><\/p>", "css": "/* 整頁：字型、四周留白、字的大小 */\nbody { font-family: sans-serif; padding: 20px; font-size: 20px; }", "js": "// 工具函式 wait：等 ms 毫秒（配合 await 使用）\nfunction wait(ms) {\n  // 交回一個「時間到才完成」的承諾（Promise）\n  return new Promise(function (r) { setTimeout(r, ms); });\n// 到這裡結束\n}\n\n// async 函式：裡面可以用 await 等待\nasync function go() {\n  // 找到顯示文字的地方\n  const t = document.getElementById('t');\n  // 先顯示「第一步」\n  t.textContent = '第一步';\n  // 等 0.5 秒（把 ___ 換成「等它做完」的關鍵字）\n  ___ wait(500);\n  // 等完之後顯示「第二步」\n  t.textContent = '第二步';\n// 到這裡結束\n}\n\n// 執行 go\ngo();\n", "checks": [{"d": "一開始停在「第一步」", "h": "「等它做完」的關鍵字是 await。", "t": "go(); await wait(150); return txt('#t') === '第一步';"}, {"d": "0.5 秒後變「第二步」", "h": "", "t": "go(); await wait(800); return txt('#t') === '第二步';"}], "answer": "// 工具函式 wait：等 ms 毫秒（配合 await 使用）\nfunction wait(ms) {\n  // 交回一個「時間到才完成」的承諾（Promise）\n  return new Promise(function (r) { setTimeout(r, ms); });\n// 到這裡結束\n}\n\n// async 函式：裡面可以用 await 等待\nasync function go() {\n  // 找到顯示文字的地方\n  const t = document.getElementById('t');\n  // 先顯示「第一步」\n  t.textContent = '第一步';\n  // await：在這裡等 0.5 秒，等完才往下\n  await wait(500);\n  // 等完之後顯示「第二步」\n  t.textContent = '第二步';\n// 到這裡結束\n}\n\n// 執行 go\ngo();\n", "answer_k": "js", "n": 13, "id": "t13b", "step": "小練習 2"}, {"n": 13, "title": "「發布中…」等一秒", "goal": "按下 #go 後，#status 要馬上變成「發布中…」，1 秒後再變成「已發布」。", "html": "<!-- 發布按鈕，id 是 go -->\n<button id=\"go\">發布<\/button>\n<!-- 狀態文字，id 是 status，一開始寫「草稿」 -->\n<p id=\"status\">草稿<\/p>", "css": "/* 整頁：字型、四周留白 */\nbody { font-family: sans-serif; padding: 20px; }", "js": "// 找到狀態文字，取名叫 status\nconst status = document.getElementById('status');\n\n// 登記：按鈕被點的時候，做下面的事\ndocument.getElementById('go').addEventListener('click', function () {\n  // 先改成「發布中…」\n  // setTimeout 1000 毫秒後改成「已發布」\n// 到這裡結束\n});\n", "checks": [{"d": "按下後馬上顯示「發布中…」", "t": "click('#go'); await wait(50); return txt('#status') === '發布中…';", "h": "第一行就改：status.textContent = '發布中…';（用 … 這個符號）"}, {"d": "還沒到 1 秒時不會先變「已發布」", "t": "click('#go'); await wait(500); return txt('#status') === '發布中…';", "h": "「已發布」要寫在 setTimeout 的函式裡面。"}, {"d": "1 秒後變成「已發布」", "t": "click('#go'); await wait(1250); return txt('#status') === '已發布';", "h": "setTimeout(function () { … }, 1000);"}], "answer": "// 找到狀態文字，取名叫 status\nconst status = document.getElementById('status');\n\n// 登記：按鈕被點的時候，做下面的事\ndocument.getElementById('go').addEventListener('click', function () {\n  // 馬上改成「發布中…」\n  status.textContent = '發布中…';\n  // 等一段時間之後，再做大括號裡的事\n  setTimeout(function () {\n    // 時間到，改成「已發布」\n    status.textContent = '已發布';\n  // 要等多久：1000 毫秒＝1 秒\n  }, 1000);\n// 到這裡結束\n});\n", "answer_k": "js", "id": "t13", "step": "挑戰"}, {"title": "存一筆資料", "goal": "把 ___ 換成鍵的名字 player，把「小紅」存進 localStorage。", "html": "<!-- 這題看不到畫面變化，按「檢查答案」看結果 -->\n<p>存好了嗎？看檢查結果<\/p>", "css": "/* 整頁：字型、四周留白、字的大小 */\nbody { font-family: sans-serif; padding: 20px; font-size: 20px; }", "js": "// 存一筆資料：setItem(鍵, 值)（把 ___ 換成鍵的名字）\nlocalStorage.setItem('___', '小紅');\n", "checks": [{"d": "localStorage 的 player 是「小紅」", "h": "localStorage.setItem('player', '小紅');", "t": "return localStorage.getItem('player') === '小紅';"}], "answer": "// 存一筆資料：鍵是 player，值是「小紅」\nlocalStorage.setItem('player', '小紅');\n", "answer_k": "js", "n": 14, "id": "t14a", "step": "小練習 1"}, {"title": "讀回來", "goal": "第一行已經存好了。把 ___ 換成「讀出來」的方法名稱，讓畫面顯示「小紅」。", "html": "<!-- 歡迎詞，名字會放在 id=\"hi\" 的 <b> 裡 -->\n<p>歡迎，<b id=\"hi\"><\/b><\/p>", "css": "/* 整頁：字型、四周留白、字的大小 */\nbody { font-family: sans-serif; padding: 20px; font-size: 20px; }", "js": "// 存一筆資料：鍵是 player，值是「小紅」\nlocalStorage.setItem('player', '小紅');\n\n// 讀出 player 放進 #hi（把 ___ 換成「讀」的方法）\ndocument.getElementById('hi').textContent = localStorage.___('player');\n", "checks": [{"d": "畫面顯示「小紅」", "h": "存是 setItem，讀是 getItem。", "t": "return txt('#hi') === '小紅';"}], "answer": "// 存一筆資料：鍵是 player，值是「小紅」\nlocalStorage.setItem('player', '小紅');\n\n// 用 getItem 讀出 player，放進 #hi\ndocument.getElementById('hi').textContent = localStorage.getItem('player');\n", "answer_k": "js", "n": 14, "id": "t14b", "step": "小練習 2"}, {"n": 14, "title": "記住玩家的名字", "goal": "寫 save(name) 把名字存進 localStorage（鍵是 \"player\"）；寫 load() 讀回來，沒有存過就回傳「訪客」。（練習場用的是暫時的 localStorage，重新執行就會清空。）", "html": "<!-- 輸入名字的框，id 是 name -->\n<input id=\"name\" placeholder=\"你的名字\">\n<!-- 「記住我」按鈕，id 是 ok -->\n<button id=\"ok\">記住我<\/button>\n<!-- 歡迎詞，名字會放在 id=\"hi\" 的 <b> 裡 -->\n<p>歡迎，<b id=\"hi\"><\/b><\/p>", "css": "/* 整頁：字型、四周留白 */\nbody { font-family: sans-serif; padding: 20px; }", "js": "// 函式 save：把名字存起來\nfunction save(name) {\n  // localStorage.setItem(鍵, 值)\n// 到這裡結束\n}\n\n// 函式 load：把名字讀回來\nfunction load() {\n  // localStorage.getItem(鍵)，沒有就回傳 '訪客'\n// 到這裡結束\n}\n\n// 把讀回來的名字放進 #hi\ndocument.getElementById('hi').textContent = load();\n// 登記：「記住我」被點的時候……\ndocument.getElementById('ok').addEventListener('click', function () {\n  // ……把輸入框的名字存起來\n  save(document.getElementById('name').value);\n  // 把讀回來的名字放進 #hi\n  document.getElementById('hi').textContent = load();\n// 到這裡結束\n});\n", "checks": [{"d": "沒存過時 load() 回傳「訪客」", "t": "localStorage.removeItem('player'); return load() === '訪客';", "h": "getItem 找不到會回傳 null：return localStorage.getItem('player') || '訪客';"}, {"d": "save 之後 load 讀得回來", "t": "save('小紅'); return load() === '小紅' && localStorage.getItem('player') === '小紅';", "h": "localStorage.setItem('player', name);"}], "answer": "// 函式 save：把名字存起來\nfunction save(name) {\n  // 存進 localStorage，鍵是 player\n  localStorage.setItem('player', name);\n// 到這裡結束\n}\n\n// 函式 load：把名字讀回來\nfunction load() {\n  // 讀出 player；沒有存過（null）就用「訪客」\n  return localStorage.getItem('player') || '訪客';\n// 到這裡結束\n}\n\n// 把讀回來的名字放進 #hi\ndocument.getElementById('hi').textContent = load();\n// 登記：「記住我」被點的時候……\ndocument.getElementById('ok').addEventListener('click', function () {\n  // ……把輸入框的名字存起來\n  save(document.getElementById('name').value);\n  // 把讀回來的名字放進 #hi\n  document.getElementById('hi').textContent = load();\n// 到這裡結束\n});\n", "answer_k": "js", "id": "t14", "step": "挑戰"}, {"title": "翻成 C#：數字", "goal": "JavaScript 寫 var views = 0;。C# 要把 var 換成型別。在引號裡寫出 C# 版本（整數的型別叫 int）。", "html": "<!-- 這題寫在 JavaScript 的引號裡，寫好按「檢查答案」 -->\n<p>寫好按「檢查答案」<\/p>", "css": "/* 整頁：字型、四周留白、字的大小 */\nbody { font-family: sans-serif; padding: 20px; font-size: 20px; }", "js": "// 把答案寫在引號裡（換掉 ___）\nconst answer = '___';\n", "checks": [{"d": "寫成 int views = 0;", "h": "int views = 0;（最後要有分號）", "t": "return answer.replace(/\\s+/g,' ').trim() === 'int views = 0;';"}], "answer": "// C#：整數型別叫 int\nconst answer = 'int views = 0;';\n", "answer_k": "js", "n": 15, "id": "t15a", "step": "小練習 1"}, {"title": "翻成 C#：文字", "goal": "JavaScript 寫 var title = '標題';。C# 的文字型別叫 string，而且文字要用雙引號。寫出 C# 版本。", "html": "<!-- 這題寫在 JavaScript 的引號裡，寫好按「檢查答案」 -->\n<p>寫好按「檢查答案」<\/p>", "css": "/* 整頁：字型、四周留白、字的大小 */\nbody { font-family: sans-serif; padding: 20px; font-size: 20px; }", "js": "// 把答案寫在引號裡（換掉 ___）\nconst answer = '___';\n", "checks": [{"d": "寫成 string title = \"標題\";", "h": "string title = \"標題\";（外面的單引號是 JavaScript 的，裡面用雙引號）", "t": "return answer.replace(/\\s+/g,' ').trim() === 'string title = \"標題\";';"}], "answer": "// C#：文字型別叫 string，文字用雙引號\nconst answer = 'string title = \"標題\";';\n", "answer_k": "js", "n": 15, "id": "t15b", "step": "小練習 2"}, {"n": 15, "title": "JS 的值，在 C# 叫什麼型別？", "goal": "C# 宣告變數時要寫型別。寫 typeName(v)：整數回傳 \"int\"、有小數的數字回傳 \"float\"、文字回傳 \"string\"、true/false 回傳 \"bool\"。", "html": "<!-- 這題的結果會印在下面的主控台（console） -->\n<p>結果印在 console<\/p>", "css": "/* 整頁：字型、四周留白 */\nbody { font-family: sans-serif; padding: 20px; }", "js": "// 函式 typeName：收到一個值 v，交回它在 C# 的型別名稱\nfunction typeName(v) {\n  // 提示：typeof v、Number.isInteger(v)\n// 到這裡結束\n}\n\n// 試四種值，印在主控台\nconsole.log(typeName(3), typeName(0.5), typeName('hi'), typeName(true));\n", "checks": [{"d": "3 → \"int\"", "t": "return typeName(3) === 'int';", "h": "if (typeof v === 'number') 再用 Number.isInteger(v) 分 int 和 float。"}, {"d": "0.5 → \"float\"", "t": "return typeName(0.5) === 'float';", "h": ""}, {"d": "\"宋羽晴\" → \"string\"", "t": "return typeName('宋羽晴') === 'string';", "h": ""}, {"d": "false → \"bool\"", "t": "return typeName(false) === 'bool';", "h": "JS 的 typeof 會說 'boolean'，C# 寫成 bool。"}], "answer": "// 函式 typeName：收到一個值 v，交回它在 C# 的型別名稱\nfunction typeName(v) {\n  // 如果 v 是數字……\n  if (typeof v === 'number') {\n    // ……是整數就交回 int，有小數就交回 float\n    return Number.isInteger(v) ? 'int' : 'float';\n  // 到這裡結束\n  }\n  // 如果是文字，交回 string\n  if (typeof v === 'string') return 'string';\n  // 如果是 true／false，交回 bool\n  if (typeof v === 'boolean') return 'bool';\n// 到這裡結束\n}\n\n// 試四種值，印在主控台\nconsole.log(typeName(3), typeName(0.5), typeName('hi'), typeName(true));\n", "answer_k": "js", "id": "t15", "step": "挑戰"}, {"title": "調快速度", "goal": "方塊每秒只走 20px。把 speed 改成 100，讓它每秒走 100px。", "html": "<!-- 一個方塊，代表 Unity 裡的物件，id 是 obj -->\n<div id=\"obj\"><\/div>", "css": "/* 整頁：字型、四周留白、字的大小 */\nbody { font-family: sans-serif; padding: 20px; font-size: 20px; }\n/* 物件方塊：可以用 left 移動、40×40、藍色、圓角 */\n#obj { position: relative; width: 40px; height: 40px; background: #2457c5; border-radius: 8px; }", "js": "// 物件：位置 x，速度 speed（每秒走幾 px，改這裡）\nconst obj = { x: 0, speed: 20 };\n\n// Update：每一幀跑一次，dt 是這一幀過了幾秒\nfunction Update(dt) {\n  // 位置加上「速度 × 時間」，快慢電腦都一樣\n  obj.x = obj.x + obj.speed * dt;\n// 到這裡結束\n}\n\n// ---- 假的 Unity，不用改 ----\n// 記下上一幀的時間\nlet last = performance.now();\n// 每一幀都會跑的迴圈（假的 Unity）\nfunction loop(now) {\n  // 算出過了幾秒，交給 Update\n  Update((now - last) / 1000);\n  // 把現在記成「上一幀」\n  last = now;\n  // 把物件畫到 x 的位置\n  document.getElementById('obj').style.left = obj.x + 'px';\n  // 請瀏覽器下一幀再叫 loop\n  requestAnimationFrame(loop);\n// 到這裡結束\n}\n// 請瀏覽器下一幀再叫 loop\nrequestAnimationFrame(loop);\n", "checks": [{"d": "speed 是 100", "h": "const obj = { x: 0, speed: 100 };", "t": "return obj.speed === 100;"}], "answer": "// 物件：位置 x，速度每秒 100px\nconst obj = { x: 0, speed: 100 };\n\n// Update：每一幀跑一次，dt 是這一幀過了幾秒\nfunction Update(dt) {\n  // 位置加上「速度 × 時間」，快慢電腦都一樣\n  obj.x = obj.x + obj.speed * dt;\n// 到這裡結束\n}\n\n// ---- 假的 Unity，不用改 ----\n// 記下上一幀的時間\nlet last = performance.now();\n// 每一幀都會跑的迴圈（假的 Unity）\nfunction loop(now) {\n  // 算出過了幾秒，交給 Update\n  Update((now - last) / 1000);\n  // 把現在記成「上一幀」\n  last = now;\n  // 把物件畫到 x 的位置\n  document.getElementById('obj').style.left = obj.x + 'px';\n  // 請瀏覽器下一幀再叫 loop\n  requestAnimationFrame(loop);\n// 到這裡結束\n}\n// 請瀏覽器下一幀再叫 loop\nrequestAnimationFrame(loop);\n", "answer_k": "js", "n": 16, "id": "t16a", "step": "小練習 1"}, {"title": "乘上 dt", "goal": "Update 現在每一幀都走 speed 那麼多，快的電腦會跑得比較快。在 ___ 填上 dt，讓快慢電腦都一樣。", "html": "<!-- 這題的結果會印在下面的主控台（console） -->\n<p>結果印在 console<\/p>", "css": "/* 整頁：字型、四周留白、字的大小 */\nbody { font-family: sans-serif; padding: 20px; font-size: 20px; }", "js": "// 物件：位置 x，速度每秒 100px\nconst obj = { x: 0, speed: 100 };\n\n// Update：每一幀跑一次，dt 是這一幀過了幾秒\nfunction Update(dt) {\n  // 位置加上「速度 × ___」（把 ___ 換成 dt）\n  obj.x = obj.x + obj.speed * ___;\n// 到這裡結束\n}\n\n// 假裝過了 0.5 秒\nUpdate(0.5);\n// 印出現在的位置\nconsole.log(obj.x);\n", "checks": [{"d": "Update(0.5) 讓 x 多 50", "h": "obj.x = obj.x + obj.speed * dt;", "t": "obj.x = 0; Update(0.5); return Math.abs(obj.x - 50) < 1e-6;"}], "answer": "// 物件：位置 x，速度每秒 100px\nconst obj = { x: 0, speed: 100 };\n\n// Update：每一幀跑一次，dt 是這一幀過了幾秒\nfunction Update(dt) {\n  // 位置加上「速度 × 時間」，快慢電腦都一樣\n  obj.x = obj.x + obj.speed * dt;\n// 到這裡結束\n}\n\n// 假裝過了 0.5 秒\nUpdate(0.5);\n// 印出現在的位置\nconsole.log(obj.x);\n", "answer_k": "js", "n": 16, "id": "t16b", "step": "小練習 2"}, {"n": 16, "title": "模擬 Unity 的 Start 和 Update", "goal": "下面有一個假的 Unity：Start() 只跑一次，Update(dt) 每一幀都跑（dt 是這一幀過了幾秒）。讓方塊每秒往右移動 100px。", "html": "<!-- 一個方塊，代表 Unity 裡的物件，id 是 obj -->\n<div id=\"obj\"><\/div>", "css": "/* 整頁：字型、四周留白 */\nbody { font-family: sans-serif; padding: 20px; }\n/* 物件方塊：可以用 left 移動、40×40、藍色、圓角 */\n#obj { position: relative; width: 40px; height: 40px; background: #2457c5; border-radius: 8px; }", "js": "// 物件：位置 x，速度每秒 100px\nconst obj = { x: 0, speed: 100 };\n\n// Start：開始時只跑一次\nfunction Start() {\n  // 一開始把 x 設成 0\n// 到這裡結束\n}\n\n// Update：每一幀跑一次，dt 是這一幀過了幾秒\nfunction Update(dt) {\n  // x 加上 speed * dt，再把位置畫到畫面上\n// 到這裡結束\n}\n\n// ---- 以下是假的 Unity，不用改 ----\n// 先跑一次 Start\nStart();\n// 記下上一幀的時間\nlet last = performance.now();\n// 每一幀都會跑的迴圈（假的 Unity）\nfunction loop(now) {\n  // 算出過了幾秒，交給 Update\n  Update((now - last) / 1000);\n  // 把現在記成「上一幀」\n  last = now;\n  // 把物件畫到 x 的位置\n  document.getElementById('obj').style.left = obj.x + 'px';\n  // 請瀏覽器下一幀再叫 loop\n  requestAnimationFrame(loop);\n// 到這裡結束\n}\n// 請瀏覽器下一幀再叫 loop\nrequestAnimationFrame(loop);\n", "checks": [{"d": "Start 把 x 設成 0", "t": "obj.x = 77; Start(); return obj.x === 0;", "h": "function Start() { obj.x = 0; }"}, {"d": "Update(0.5) 讓 x 多 50", "t": "obj.x = 0; Update(0.5); const r = Math.abs(obj.x - 50) < 0.01; obj.x = 0; return r;", "h": "obj.x = obj.x + obj.speed * dt;（乘上 dt，快慢電腦都一樣）"}, {"d": "1 秒後大約移動 100px", "t": "obj.x = 0; await wait(1000); return obj.x > 80 && obj.x < 120;", "h": ""}], "answer": "// 物件：位置 x，速度每秒 100px\nconst obj = { x: 0, speed: 100 };\n\n// Start：開始時只跑一次\nfunction Start() {\n  // 把位置設回 0\n  obj.x = 0;\n// 到這裡結束\n}\n\n// Update：每一幀跑一次，dt 是這一幀過了幾秒\nfunction Update(dt) {\n  // 位置加上「速度 × 時間」，快慢電腦都一樣\n  obj.x = obj.x + obj.speed * dt;\n// 到這裡結束\n}\n\n// ---- 以下是假的 Unity，不用改 ----\n// 先跑一次 Start\nStart();\n// 記下上一幀的時間\nlet last = performance.now();\n// 每一幀都會跑的迴圈（假的 Unity）\nfunction loop(now) {\n  // 算出過了幾秒，交給 Update\n  Update((now - last) / 1000);\n  // 把現在記成「上一幀」\n  last = now;\n  // 把物件畫到 x 的位置\n  document.getElementById('obj').style.left = obj.x + 'px';\n  // 請瀏覽器下一幀再叫 loop\n  requestAnimationFrame(loop);\n// 到這裡結束\n}\n// 請瀏覽器下一幀再叫 loop\nrequestAnimationFrame(loop);\n", "answer_k": "js", "id": "t16", "step": "挑戰"}, {"title": "看懂 anchor", "goal": "右邊的紅色方塊是 anchorMin (0.6, 0.8)、anchorMax (0.95, 0.95)。它在螢幕的哪裡？把 ___ 換成「左上」「右上」「左下」「右下」其中一個。", "html": "<!-- 外面是螢幕（id=\"screen\"），裡面是紅色面板（class=\"panel\"） -->\n<div id=\"screen\"><div class=\"panel\"><\/div><\/div>", "css": "/* 整頁：字型、四周留白、字的大小 */\nbody { font-family: sans-serif; padding: 20px; font-size: 20px; }\n/* 螢幕：裡面的東西以它為基準定位、高 200、深色 */\n#screen { position: relative; height: 200px; background: #1d1b20; border-radius: 10px; }\n/* 面板：用百分比貼在螢幕裡（就像 Unity 的 anchor） */\n.panel { position: absolute; left: 60%; right: 5%; bottom: 80%; top: 5%; background: #d32b2b; }", "js": "// 把位置寫在引號裡（換掉 ___）\nconst where = '___';\n", "checks": [{"d": "答對位置", "h": "x 從 0.6 到 0.95 是右邊；y 從 0.8 到 0.95，Unity 的 y 從下往上，所以是上面。", "t": "return where === '右上';"}], "answer": "// 答案：右上\nconst where = '右上';\n", "answer_k": "js", "n": 17, "id": "t17a", "step": "小練習 1"}, {"title": "Unity 顏色換成 CSS", "goal": "Unity 的 Color(1, 0.82, 0.29) 用 0～1，CSS 用 0～255。乘以 255 換算綠色那格，填進 ___。", "html": "<!-- 一塊色塊，id 是 c；背景色寫在 CSS -->\n<div id=\"c\">金色<\/div>", "css": "/* 整頁：字型、四周留白、字的大小 */\nbody { font-family: sans-serif; padding: 20px; font-size: 20px; }\n/* 色塊：背景是 rgb(紅, 綠, 藍)，每格 0～255（把 ___ 換成綠色的值） */\n#c { padding: 20px; background: rgb(255, ___, 74); }", "js": "// 這題只改 CSS\n", "checks": [{"d": "綠色算對（0.82 × 255）", "h": "0.82 × 255 = 209.1，填 209。", "t": "const m = st('#c','backgroundColor').match(/\\d+/g); return m && +m[0] === 255 && Math.abs(+m[1] - 209) <= 1;"}], "answer": "/* 整頁：字型、四周留白、字的大小 */\nbody { font-family: sans-serif; padding: 20px; font-size: 20px; }\n/* 色塊：背景是 rgb(255, 209, 74)，金色 */\n#c { padding: 20px; background: rgb(255, 209, 74); }", "answer_k": "css", "n": 17, "id": "t17b", "step": "小練習 2"}, {"n": 17, "title": "用 anchor 擺一個面板", "goal": "寫 makePanel(minX, minY, maxX, maxY)，像 Unity 的 anchorMin、anchorMax 一樣用 0～1 的比例擺一個 div。注意：Unity 的 y 是從下面往上算。", "html": "<!-- 螢幕，id 是 screen；程式會在裡面放面板 -->\n<div id=\"screen\"><\/div>", "css": "/* 整頁：字型、四周留白 */\nbody { font-family: sans-serif; padding: 20px; }\n/* 螢幕：裡面的東西以它為基準定位、高 240、深色 */\n#screen { position: relative; height: 240px; background: #1d1b20; border-radius: 10px; }\n/* 面板：絕對定位（位置由程式設定）、紅色、圓角 */\n.panel { position: absolute; background: #d32b2b; border-radius: 6px; }", "js": "// 函式 makePanel：用 0～1 的比例擺一塊面板\nfunction makePanel(minX, minY, maxX, maxY) {\n  // 做出一個新的 <div>\n  const d = document.createElement('div');\n  // 加上 class=\"panel\"，CSS 會幫它上色\n  d.className = 'panel';\n  // left = minX、right = 1 - maxX、bottom = minY、top = 1 - maxY（都要換成 %）\n\n  // 放進螢幕裡\n  document.getElementById('screen').appendChild(d);\n  // 把做好的面板交回去\n  return d;\n// 到這裡結束\n}\n\n// 擺一塊面板：左下 (0.1, 0.2)、右上 (0.5, 0.9)\nmakePanel(0.1, 0.2, 0.5, 0.9);\n", "checks": [{"d": "left 和 right 用百分比算對", "t": "const d = makePanel(0.1, 0.2, 0.5, 0.9); const ok = d.style.left === '10%' && d.style.right === '50%'; d.remove(); return ok;", "h": "d.style.left = (minX * 100) + '%';　d.style.right = ((1 - maxX) * 100) + '%';"}, {"d": "bottom 和 top 用百分比算對（y 從下往上）", "t": "const d = makePanel(0.1, 0.2, 0.5, 0.9); const t = parseFloat(d.style.top), b = parseFloat(d.style.bottom); d.remove(); return Math.abs(b - 20) < 0.01 && Math.abs(t - 10) < 0.01;", "h": "bottom = minY * 100 %；top = (1 - maxY) * 100 %。"}], "answer": "// 函式 makePanel：用 0～1 的比例擺一塊面板\nfunction makePanel(minX, minY, maxX, maxY) {\n  // 做出一個新的 <div>\n  const d = document.createElement('div');\n  // 加上 class=\"panel\"，CSS 會幫它上色\n  d.className = 'panel';\n  // 左邊距離＝minX 換成百分比\n  d.style.left = (minX * 100) + '%';\n  // 右邊距離＝1 減 maxX，換成百分比\n  d.style.right = ((1 - maxX) * 100) + '%';\n  // 下面距離＝minY（Unity 的 y 從下面算）\n  d.style.bottom = (minY * 100) + '%';\n  // 上面距離＝1 減 maxY\n  d.style.top = ((1 - maxY) * 100) + '%';\n  // 放進螢幕裡\n  document.getElementById('screen').appendChild(d);\n  // 把做好的面板交回去\n  return d;\n// 到這裡結束\n}\n\n// 擺一塊面板：左下 (0.1, 0.2)、右上 (0.5, 0.9)\nmakePanel(0.1, 0.2, 0.5, 0.9);\n", "answer_k": "js", "id": "t17", "step": "挑戰"}, {"title": "填空：等待", "goal": "協程用 yield return 等待，JavaScript 用 await。把 ___ 換成 await，讓 3、2、1 一個一個出現。", "html": "<!-- 顯示文字的地方，id 是 t -->\n<p id=\"t\"><\/p>", "css": "/* 整頁：字型、四周留白、字的大小 */\nbody { font-family: sans-serif; padding: 20px; font-size: 20px; }\n/* 倒數數字：很大、很粗、紅色 */\n#t { font-size: 48px; font-weight: 900; color: #d32b2b; }", "js": "// 工具函式 wait：等 ms 毫秒（配合 await 使用）\nfunction wait(ms) {\n  // 交回一個「時間到才完成」的承諾（Promise）\n  return new Promise(function (r) { setTimeout(r, ms); });\n// 到這裡結束\n}\n\n// async 函式 countdown：裡面可以用 await 等待\nasync function countdown() {\n  // 找到顯示文字的地方\n  const t = document.getElementById('t');\n  // 顯示 3，再等 0.4 秒（把 ___ 換成 await）\n  t.textContent = 3; ___ wait(400);\n  // 顯示 2，再等 0.4 秒（把 ___ 換成 await）\n  t.textContent = 2; ___ wait(400);\n  // 顯示 1\n  t.textContent = 1;\n// 到這裡結束\n}\n\n// 開始倒數\ncountdown();\n", "checks": [{"d": "一開始顯示 3", "h": "兩個 ___ 都換成 await。", "t": "countdown(); await wait(150); return txt('#t') === '3';"}, {"d": "最後顯示 1", "h": "", "t": "await countdown(); return txt('#t') === '1';"}], "answer": "// 工具函式 wait：等 ms 毫秒（配合 await 使用）\nfunction wait(ms) {\n  // 交回一個「時間到才完成」的承諾（Promise）\n  return new Promise(function (r) { setTimeout(r, ms); });\n// 到這裡結束\n}\n\n// async 函式 countdown：裡面可以用 await 等待\nasync function countdown() {\n  // 找到顯示文字的地方\n  const t = document.getElementById('t');\n  // 顯示 3，等 0.4 秒\n  t.textContent = 3; await wait(400);\n  // 顯示 2，等 0.4 秒\n  t.textContent = 2; await wait(400);\n  // 顯示 1\n  t.textContent = 1;\n// 到這裡結束\n}\n\n// 開始倒數\ncountdown();\n", "answer_k": "js", "n": 18, "id": "t18a", "step": "小練習 1"}, {"title": "等 1 秒後說 Hello", "goal": "寫完 hello()：先等 1 秒，再把 #out 改成「Hello」。wait 已經寫好了。", "html": "<!-- 顯示結果的地方，id 是 out -->\n<p id=\"out\">……<\/p>", "css": "/* 整頁：字型、四周留白、字的大小 */\nbody { font-family: sans-serif; padding: 20px; font-size: 20px; }", "js": "// 工具函式 wait：等 ms 毫秒（配合 await 使用）\nfunction wait(ms) {\n  // 交回一個「時間到才完成」的承諾（Promise）\n  return new Promise(function (r) { setTimeout(r, ms); });\n// 到這裡結束\n}\n\n// async 函式 hello：裡面可以用 await 等待\nasync function hello() {\n  // 第一行：等 1000 毫秒\n  // 第二行：把 #out 改成 Hello\n// 到這裡結束\n}\n\n// 執行 hello\nhello();\n", "checks": [{"d": "0.5 秒時還沒出現", "h": "一定要先 await wait(1000); 再改文字。", "t": "hello(); await wait(500); return txt('#out') !== 'Hello';"}, {"d": "1 秒後出現 Hello", "h": "document.getElementById('out').textContent = 'Hello';", "t": "hello(); await wait(1300); return txt('#out') === 'Hello';"}], "answer": "// 工具函式 wait：等 ms 毫秒（配合 await 使用）\nfunction wait(ms) {\n  // 交回一個「時間到才完成」的承諾（Promise）\n  return new Promise(function (r) { setTimeout(r, ms); });\n// 到這裡結束\n}\n\n// async 函式 hello：裡面可以用 await 等待\nasync function hello() {\n  // 等 1 秒，等完才往下\n  await wait(1000);\n  // 把 #out 改成 Hello\n  document.getElementById('out').textContent = 'Hello';\n// 到這裡結束\n}\n\n// 執行 hello\nhello();\n", "answer_k": "js", "n": 18, "id": "t18b", "step": "小練習 2"}, {"n": 18, "title": "像協程一樣倒數", "goal": "Unity 的協程用 yield return 等待；JS 用 async／await。寫 async function countdown()：#t 依序顯示 3、2、1、開始，每個之間等 300 毫秒。", "html": "<!-- 顯示文字的地方，id 是 t -->\n<p id=\"t\"><\/p>\n<!-- 開始按鈕，id 是 go -->\n<button id=\"go\">開始<\/button>", "css": "/* 整頁：字型、四周留白 */\nbody { font-family: sans-serif; padding: 20px; }\n/* 倒數數字：很大、很粗、紅色 */\n#t { font-size: 56px; font-weight: 900; color: #d32b2b; margin: 0; }", "js": "// 工具函式 wait：等 ms 毫秒（配合 await 使用）\nfunction wait(ms) {\n  // 交回一個「時間到才完成」的承諾（Promise）\n  return new Promise(function (r) { setTimeout(r, ms); });\n// 到這裡結束\n}\n\n// async 函式 countdown：裡面可以用 await 等待\nasync function countdown() {\n  // 找到顯示文字的地方\n  const t = document.getElementById('t');\n  // t.textContent = 3; await wait(300); …\n// 到這裡結束\n}\n\n// 按下按鈕時執行 countdown\ndocument.getElementById('go').addEventListener('click', countdown);\n", "checks": [{"d": "有用 await", "s": ["js", "await\\s+wait\\("], "h": "await wait(300); 就像 C# 的 yield return new WaitForSeconds(0.3f);"}, {"d": "中途會顯示 2", "t": "countdown(); await wait(450); return txt('#t') === '2';", "h": "順序是 3 → 等 → 2 → 等 → 1 → 等 → 開始。"}, {"d": "最後顯示「開始」", "t": "await countdown(); return txt('#t') === '開始';", "h": ""}], "answer": "// 工具函式 wait：等 ms 毫秒（配合 await 使用）\nfunction wait(ms) {\n  // 交回一個「時間到才完成」的承諾（Promise）\n  return new Promise(function (r) { setTimeout(r, ms); });\n// 到這裡結束\n}\n\n// async 函式 countdown：裡面可以用 await 等待\nasync function countdown() {\n  // 找到顯示文字的地方\n  const t = document.getElementById('t');\n  // 顯示 3，等 0.3 秒\n  t.textContent = 3; await wait(300);\n  // 顯示 2，等 0.3 秒\n  t.textContent = 2; await wait(300);\n  // 顯示 1，等 0.3 秒\n  t.textContent = 1; await wait(300);\n  // 最後顯示「開始」\n  t.textContent = '開始';\n// 到這裡結束\n}\n\n// 按下按鈕時執行 countdown\ndocument.getElementById('go').addEventListener('click', countdown);\n", "answer_k": "js", "id": "t18", "step": "挑戰"}, {"title": "大家共用的計數", "goal": "static 是「全班共用一個」。在 ___ 填上讓 Counter.count 加一的寫法。", "html": "<!-- 「+1」按鈕，id 是 b -->\n<button id=\"b\">+1<\/button>\n<!-- 顯示數字的地方，id 是 n -->\n<p id=\"n\">0<\/p>", "css": "/* 整頁：字型、四周留白、字的大小 */\nbody { font-family: sans-serif; padding: 20px; font-size: 20px; }", "js": "// 類別 Counter（像一張設計圖）\nclass Counter {\n  // static：整個類別共用一個 count，一開始是 0\n  static count = 0;\n// 到這裡結束\n}\n\n// 登記：按鈕被點的時候……\ndocument.getElementById('b').addEventListener('click', function () {\n  // 讓 count 加 1（把 ___ 換成加一的寫法）\n  ___;\n  // 把共用的 count 放進 #n\n  document.getElementById('n').textContent = Counter.count;\n// 到這裡結束\n});\n", "checks": [{"d": "按兩次會顯示 2", "h": "Counter.count++;", "t": "click('#b'); click('#b'); await wait(30); return txt('#n') === '2';"}], "answer": "// 類別 Counter（像一張設計圖）\nclass Counter {\n  // static：整個類別共用一個 count，一開始是 0\n  static count = 0;\n// 到這裡結束\n}\n\n// 登記：按鈕被點的時候……\ndocument.getElementById('b').addEventListener('click', function () {\n  // 共用的 count 加 1\n  Counter.count++;\n  // 把共用的 count 放進 #n\n  document.getElementById('n').textContent = Counter.count;\n// 到這裡結束\n});\n", "answer_k": "js", "n": 19, "id": "t19a", "step": "小練習 1"}, {"title": "是不是同一個？", "goal": "GameManager.get() 已經寫成單例了。把 ___ 換成比較「是不是同一個」的符號，畫面應該顯示 true。", "html": "<!-- 顯示結果的地方，id 是 out -->\n<p id=\"out\"><\/p>", "css": "/* 整頁：字型、四周留白、字的大小 */\nbody { font-family: sans-serif; padding: 20px; font-size: 20px; }", "js": "// 類別 GameManager：管理整個遊戲\nclass GameManager {\n  // static：存「唯一的那一個」，一開始還沒有（null）\n  static instance = null;\n  // static 方法 get：拿到唯一的 GameManager\n  static get() {\n    // 如果還沒有，就 new 一個存起來\n    if (!GameManager.instance) GameManager.instance = new GameManager();\n    // 交回唯一的那一個\n    return GameManager.instance;\n  // 到這裡結束\n  }\n// 到這裡結束\n}\n\n// 拿一次，叫 a\nconst a = GameManager.get();\n// 再拿一次，叫 b\nconst b = GameManager.get();\n// 比較 a 和 b 是不是同一個（把 ___ 換成比較符號）\ndocument.getElementById('out').textContent = (a ___ b);\n", "checks": [{"d": "畫面顯示 true", "h": "比較是不是一樣用三個等號 ===。", "t": "return txt('#out') === 'true';"}], "answer": "// 類別 GameManager：管理整個遊戲\nclass GameManager {\n  // static：存「唯一的那一個」，一開始還沒有（null）\n  static instance = null;\n  // static 方法 get：拿到唯一的 GameManager\n  static get() {\n    // 如果還沒有，就 new 一個存起來\n    if (!GameManager.instance) GameManager.instance = new GameManager();\n    // 交回唯一的那一個\n    return GameManager.instance;\n  // 到這裡結束\n  }\n// 到這裡結束\n}\n\n// 拿一次，叫 a\nconst a = GameManager.get();\n// 再拿一次，叫 b\nconst b = GameManager.get();\n// === 比較是不是同一個，結果是 true\ndocument.getElementById('out').textContent = (a === b);\n", "answer_k": "js", "n": 19, "id": "t19b", "step": "小練習 2"}, {"n": 19, "title": "只有一個 GameManager", "goal": "寫 GameManager 類別：static get() 第一次會建立，之後永遠回傳同一個（單例）。它有 score，addScore(n) 會加分。", "html": "<!-- 顯示分數，數字放在 id=\"s\" 的 <b> 裡 -->\n<p>分數：<b id=\"s\">0<\/b><\/p>\n<!-- 「+10」按鈕，id 是 plus -->\n<button id=\"plus\">+10<\/button>", "css": "/* 整頁：字型、四周留白 */\nbody { font-family: sans-serif; padding: 20px; }", "js": "// 類別 GameManager：管理整個遊戲\nclass GameManager {\n  // static：存「唯一的那一個」，一開始還沒有（null）\n  static instance = null;\n\n  // static 方法 get：拿到唯一的 GameManager\n  static get() {\n    // 沒有 instance 就 new 一個；有就直接回傳\n  // 到這裡結束\n  }\n\n  // constructor：new 的時候會跑一次，設定初始值\n  constructor() {\n    // 這個 GameManager 的分數，一開始是 0\n    this.score = 0;\n  // 到這裡結束\n  }\n\n  // 方法 addScore：加 n 分\n  addScore(n) {\n    // 加分\n  // 到這裡結束\n  }\n// 到這裡結束\n}\n\n// 登記：「+10」被點的時候……\ndocument.getElementById('plus').addEventListener('click', function () {\n  // ……拿到唯一的 GameManager，加 10 分\n  GameManager.get().addScore(10);\n  // 把分數放進 #s\n  document.getElementById('s').textContent = GameManager.get().score;\n// 到這裡結束\n});\n", "checks": [{"d": "每次 get() 拿到同一個", "t": "return !!GameManager.get() && GameManager.get() === GameManager.get();", "h": "if (!GameManager.instance) GameManager.instance = new GameManager(); return GameManager.instance;"}, {"d": "分數會累加，不會被歸零", "t": "const a = GameManager.get().score; GameManager.get().addScore(10); GameManager.get().addScore(5); return GameManager.get().score === a + 15;", "h": "addScore 裡寫 this.score += n;"}], "answer": "// 類別 GameManager：管理整個遊戲\nclass GameManager {\n  // static：存「唯一的那一個」，一開始還沒有（null）\n  static instance = null;\n\n  // static 方法 get：拿到唯一的 GameManager\n  static get() {\n    // 如果還沒有 instance……\n    if (!GameManager.instance) {\n      // ……就 new 一個存起來\n      GameManager.instance = new GameManager();\n    // 到這裡結束\n    }\n    // 交回唯一的那一個\n    return GameManager.instance;\n  // 到這裡結束\n  }\n\n  // constructor：new 的時候會跑一次，設定初始值\n  constructor() {\n    // 這個 GameManager 的分數，一開始是 0\n    this.score = 0;\n  // 到這裡結束\n  }\n\n  // 方法 addScore：加 n 分\n  addScore(n) {\n    // 分數加上 n（等於 this.score = this.score + n）\n    this.score += n;\n  // 到這裡結束\n  }\n// 到這裡結束\n}\n\n// 登記：「+10」被點的時候……\ndocument.getElementById('plus').addEventListener('click', function () {\n  // ……拿到唯一的 GameManager，加 10 分\n  GameManager.get().addScore(10);\n  // 把分數放進 #s\n  document.getElementById('s').textContent = GameManager.get().score;\n// 到這裡結束\n});\n", "answer_k": "js", "id": "t19", "step": "挑戰"}, {"title": "按過就不能再按", "goal": "把 ___ 換成 true，按下「發布」後按鈕就不能再按。", "html": "<!-- 發布按鈕，id 是 publish -->\n<button id=\"publish\">發布<\/button>", "css": "/* 整頁：字型、四周留白、字的大小 */\nbody { font-family: sans-serif; padding: 20px; font-size: 20px; }", "js": "// 找到發布按鈕，取名叫 btn\nconst btn = document.getElementById('publish');\n\n// 登記：發布按鈕被點的時候……\nbtn.addEventListener('click', function () {\n  // 讓按鈕不能再按（把 ___ 換成 true）\n  btn.disabled = ___;\n  // 按鈕上的字改成「已發布」\n  btn.textContent = '已發布';\n// 到這裡結束\n});\n", "checks": [{"d": "按下後按鈕不能按", "h": "btn.disabled = true;", "t": "click('#publish'); await wait(30); return $('#publish').disabled === true;"}], "answer": "// 找到發布按鈕，取名叫 btn\nconst btn = document.getElementById('publish');\n\n// 登記：發布按鈕被點的時候……\nbtn.addEventListener('click', function () {\n  // disabled = true：按鈕不能再按\n  btn.disabled = true;\n  // 按鈕上的字改成「已發布」\n  btn.textContent = '已發布';\n// 到這裡結束\n});\n", "answer_k": "js", "n": 20, "id": "t20a", "step": "小練習 1"}, {"title": "超過就加標籤", "goal": "點閱數是 800。把 ___ 換成條件「views 大於 500」，讓「熱門」標籤出現。", "html": "<!-- 點閱數和「熱門」標籤（id=\"badge\"，一開始看不到） -->\n<p>點閱數 800 <span id=\"badge\">熱門<\/span><\/p>", "css": "/* 整頁：字型、四周留白、字的大小 */\nbody { font-family: sans-serif; padding: 20px; font-size: 20px; }\n/* 熱門標籤：一開始透明（看不到）、紅色粗體；出現時用 0.3 秒淡入 */\n#badge { opacity: 0; color: #d32b2b; font-weight: bold; transition: opacity .3s ease-out; }\n/* 有 hot 時：完全看得到 */\n#badge.hot { opacity: 1; }", "js": "// 點閱數是 800\nconst views = 800;\n\n// 如果……（把 ___ 換成條件）\nif (___) {\n  // 幫標籤加上 hot，CSS 讓它出現\n  document.getElementById('badge').classList.add('hot');\n// 到這裡結束\n}\n", "checks": [{"d": "標籤有 hot", "h": "if (views > 500) { … }", "t": "return $('#badge').classList.contains('hot');"}], "answer": "// 點閱數是 800\nconst views = 800;\n\n// 如果點閱數大於 500……\nif (views > 500) {\n  // 幫標籤加上 hot，CSS 讓它出現\n  document.getElementById('badge').classList.add('hot');\n// 到這裡結束\n}\n", "answer_k": "js", "n": 20, "id": "t20b", "step": "小練習 2"}, {"n": 20, "title": "期末：發布按鈕全流程", "goal": "把前面學的合起來：按下 #publish 後，按鈕不能再按；#views 用 ease-out 在 1 秒內從 0 數到 1000；超過 500 時 #badge 加上 class「hot」。", "html": "<!-- 發布按鈕，id 是 publish -->\n<button id=\"publish\">發布<\/button>\n<!-- 點閱數放在 id=\"views\"；「熱門」標籤 id 是 badge，一開始看不到 -->\n<p>點閱數：<b id=\"views\">0<\/b> <span id=\"badge\">熱門<\/span><\/p>", "css": "/* 整頁：字型、四周留白 */\nbody { font-family: sans-serif; padding: 20px; }\n/* 熱門標籤：一開始透明（看不到）；出現時用 0.3 秒淡入；紅色粗體 */\n#badge { opacity: 0; transition: opacity .3s ease-out; color: #d32b2b; font-weight: bold; }\n/* 有 hot 時：完全看得到 */\n#badge.hot { opacity: 1; }", "js": "// 找到發布按鈕，取名叫 btn\nconst btn = document.getElementById('publish');\n// 找到顯示點閱數的地方\nconst views = document.getElementById('views');\n// 找到熱門標籤\nconst badge = document.getElementById('badge');\n\n// 緩動函式 easeOut：一開始快、後面慢\nfunction easeOut(t) { return 1 - (1 - t) * (1 - t); }\n\n// 登記：發布按鈕被點的時候……\nbtn.addEventListener('click', function () {\n  // 1. 讓按鈕不能再按\n\n  // 記下動畫開始的時間（毫秒）\n  const start = performance.now();\n  // 每一幀都會跑一次的函式，now 是現在的時間\n  function frame(now) {\n    // 算出進度 t（0 到 1），1 秒跑完\n    const t = Math.min((now - start) / 1000, 1);\n    // 現在的點閱數：1000 × 緩動進度，四捨五入\n    const n = Math.round(1000 * easeOut(t));\n    // 2. 把 n 顯示在 views\n    // 3. n 超過 500 就幫 badge 加上 hot\n    // 還沒跑完，就請瀏覽器下一幀再叫 frame\n    if (t < 1) requestAnimationFrame(frame);\n  // 到這裡結束\n  }\n  // 開始：請瀏覽器下一幀叫 frame\n  requestAnimationFrame(frame);\n// 到這裡結束\n});\n", "checks": [{"d": "按下後按鈕變成不能按", "t": "click('#publish'); await wait(50); return $('#publish').disabled === true;", "h": "btn.disabled = true;"}, {"d": "一半時數字還在跑（有動畫，不是一下跳到 1000）", "t": "click('#publish'); await wait(300); const v = parseInt(txt('#views').replace(/\\D/g,'')); return v > 0 && v < 1000;", "h": "每一幀寫 views.textContent = Math.round(1000 * easeOut(t));"}, {"d": "最後停在 1000，而且有 hot", "t": "click('#publish'); await wait(1300); return txt('#views').replace(/\\D/g,'') === '1000' && $('#badge').classList.contains('hot');", "h": "if (n > 500) badge.classList.add('hot');"}], "answer": "// 找到發布按鈕，取名叫 btn\nconst btn = document.getElementById('publish');\n// 找到顯示點閱數的地方\nconst views = document.getElementById('views');\n// 找到熱門標籤\nconst badge = document.getElementById('badge');\n\n// 緩動函式 easeOut：一開始快、後面慢\nfunction easeOut(t) { return 1 - (1 - t) * (1 - t); }\n\n// 登記：發布按鈕被點的時候……\nbtn.addEventListener('click', function () {\n  // disabled = true：按鈕不能再按\n  btn.disabled = true;\n  // 記下動畫開始的時間（毫秒）\n  const start = performance.now();\n  // 每一幀都會跑一次的函式，now 是現在的時間\n  function frame(now) {\n    // 算出進度 t（0 到 1），1 秒跑完\n    const t = Math.min((now - start) / 1000, 1);\n    // 現在的點閱數：1000 × 緩動進度，四捨五入\n    const n = Math.round(1000 * easeOut(t));\n    // 把數字顯示出來\n    views.textContent = n;\n    // 超過 500 就幫標籤加上 hot\n    if (n > 500) badge.classList.add('hot');\n    // 還沒跑完，就請瀏覽器下一幀再叫 frame\n    if (t < 1) requestAnimationFrame(frame);\n  // 到這裡結束\n  }\n  // 開始：請瀏覽器下一幀叫 frame\n  requestAnimationFrame(frame);\n// 到這裡結束\n});\n", "answer_k": "js", "id": "t20", "step": "挑戰"}, {"title": "轉 45 度", "goal": "只改 CSS：卡片現在沒有轉。把 rotateY(0deg) 改成 rotateY(45deg)，看它斜斜的。", "html": "<!-- 外面是舞台（class=\"scene\"），裡面是卡片（class=\"card\"、id=\"c\"） -->\n<div class=\"scene\"><div class=\"card\" id=\"c\">卡片<\/div><\/div>", "css": "/* 整頁：用格線把東西放在正中間 */\nbody { display: grid; place-items: center; height: 90vh; margin: 0; }\n/* 舞台：透視距離 600px（有遠近感） */\n.scene { perspective: 600px; }\n/* 卡片：大小、紅底白字、字置中、圓角 */\n.card { width: 140px; height: 190px; background: #d32b2b; color: white; display: grid; place-items: center; border-radius: 12px;\n  /* 繞 Y 軸（直的那根）轉幾度：現在 0 度（改這裡） */\n  transform: rotateY(0deg);\n/* 到這裡結束 */\n}", "js": "// 這題只改 CSS\n", "checks": [{"d": "卡片繞 Y 軸轉了 45 度", "h": "transform: rotateY(45deg);", "t": "const m = st('#c','transform'); if (m === 'none') return false; const v = m.slice(m.indexOf('(') + 1).split(',').map(Number); return Math.abs(v[0] - Math.SQRT1_2) < 0.01;"}], "answer": "/* 整頁：用格線把東西放在正中間 */\nbody { display: grid; place-items: center; height: 90vh; margin: 0; }\n/* 舞台：透視距離 600px（有遠近感） */\n.scene { perspective: 600px; }\n/* 卡片：大小、紅底白字、字置中、圓角 */\n.card { width: 140px; height: 190px; background: #d32b2b; color: white; display: grid; place-items: center; border-radius: 12px;\n  /* 繞 Y 軸（直的那根）轉 45 度 */\n  transform: rotateY(45deg);\n/* 到這裡結束 */\n}", "answer_k": "css", "n": 21, "id": "t21a", "step": "小練習 1"}, {"title": "加上透視", "goal": "只改 CSS：卡片轉了但看起來扁扁的。在 .scene 加上 perspective: 600px，就會有遠近感。", "html": "<!-- 外面是舞台（class=\"scene\"），裡面是卡片（class=\"card\"） -->\n<div class=\"scene\"><div class=\"card\">卡片<\/div><\/div>", "css": "/* 整頁：用格線把東西放在正中間 */\nbody { display: grid; place-items: center; height: 90vh; margin: 0; }\n/* 舞台（卡片外面那層） */\n.scene {\n\n/* 到這裡結束 */\n}\n/* 卡片：大小、藍底白字、字置中、圓角、繞 Y 軸轉 50 度 */\n.card { width: 140px; height: 190px; background: #2457c5; color: white; display: grid; place-items: center; border-radius: 12px; transform: rotateY(50deg); }", "js": "// 這題只改 CSS\n", "checks": [{"d": ".scene 有 perspective", "h": ".scene { perspective: 600px; }", "t": "return st('.scene','perspective') !== 'none';"}], "answer": "/* 整頁：用格線把東西放在正中間 */\nbody { display: grid; place-items: center; height: 90vh; margin: 0; }\n/* 舞台（卡片外面那層） */\n.scene {\n  /* 透視距離 600px：數字越小，遠近感越強 */\n  perspective: 600px;\n/* 到這裡結束 */\n}\n/* 卡片：大小、藍底白字、字置中、圓角、繞 Y 軸轉 50 度 */\n.card { width: 140px; height: 190px; background: #2457c5; color: white; display: grid; place-items: center; border-radius: 12px; transform: rotateY(50deg); }", "answer_k": "css", "n": 21, "id": "t21b", "step": "小練習 2"}, {"n": 21, "title": "用 CSS 做出 3D 翻轉", "goal": "只寫 CSS：讓 .scene 有透視（perspective），.card 加上 .flipped 時繞 Y 軸轉 180 度，並且有 transition。", "html": "<!-- 外面是舞台（class=\"scene\"），裡面是可以點的卡片（id=\"c\"） -->\n<div class=\"scene\"><div class=\"card\" id=\"c\">點我<\/div><\/div>", "css": "/* 整頁：用格線把東西放在正中間 */\nbody { display: grid; place-items: center; height: 90vh; margin: 0; }\n/* 舞台（卡片外面那層） */\n.scene {\n  /* 加 perspective */\n/* 到這裡結束 */\n}\n/* 卡片 */\n.card {\n  /* 大小、紅底白字 */\n  width: 160px; height: 220px; background: #d32b2b; color: white;\n  /* 字置中、圓角、字的大小 */\n  display: grid; place-items: center; border-radius: 14px; font-size: 22px;\n  /* 加 transition */\n/* 到這裡結束 */\n}\n/* 寫 .card.flipped */\n", "js": "// 找到卡片，取名叫 c\nconst c = document.getElementById('c');\n// 卡片被點時，切換 flipped（CSS 負責翻轉）\nc.addEventListener('click', function () { c.classList.toggle('flipped'); });\n", "checks": [{"d": ".scene 有 perspective（看起來有遠近）", "t": "return st('.scene','perspective') !== 'none';", "h": ".scene { perspective: 800px; }"}, {"d": ".flipped 繞 Y 軸轉 180 度", "t": "const c=$('#c'); c.style.transition='none'; c.classList.add('flipped'); const m=getComputedStyle(c).transform; c.classList.remove('flipped'); c.style.transition=''; if (m === 'none') return false; const v = m.slice(m.indexOf('(') + 1).split(',').map(Number); return Math.abs(v[0] + 1) < 0.01;", "h": ".card.flipped { transform: rotateY(180deg); }"}, {"d": ".card 有 transition", "t": "return st('#c','transitionDuration') !== '0s';", "h": "transition: transform .6s ease-out;"}], "answer_k": "css", "answer": "/* 整頁：用格線把東西放在正中間 */\nbody { display: grid; place-items: center; height: 90vh; margin: 0; }\n/* 舞台（卡片外面那層） */\n.scene {\n  /* 透視距離 800px，看起來有遠近 */\n  perspective: 800px;\n/* 到這裡結束 */\n}\n/* 卡片 */\n.card {\n  /* 大小、紅底白字 */\n  width: 160px; height: 220px; background: #d32b2b; color: white;\n  /* 字置中、圓角、字的大小 */\n  display: grid; place-items: center; border-radius: 14px; font-size: 22px;\n  /* 轉動時用 0.6 秒慢慢轉（一開始快、後面慢） */\n  transition: transform .6s ease-out;\n/* 到這裡結束 */\n}\n/* 有 flipped 時（翻面） */\n.card.flipped {\n  /* 繞 Y 軸轉 180 度，翻到背面 */\n  transform: rotateY(180deg);\n/* 到這裡結束 */\n}\n", "id": "t21", "step": "挑戰"}, {"title": "出現／消失", "goal": "把 ___ 換成一個方法名稱，讓每按一次按鈕，角色就在「出現」和「消失」之間切換。", "html": "<!-- 模擬按鈕：按一下假裝手機看到／看不到名片 -->\n<button id=\"sim\">模擬：對準／移開<\/button>\n<!-- 角色（AR 裡會浮出來的東西），id 是 model -->\n<div id=\"model\">角色<\/div>", "css": "/* 整頁：字型、四周留白、字的大小 */\nbody { font-family: sans-serif; padding: 20px; font-size: 20px; }\n/* 角色：一開始透明；出現時用 0.4 秒淡入；大小、藍底白字、圓角 */\n#model { margin-top: 12px; opacity: 0; transition: opacity .4s ease-out; width: 120px; padding: 30px 0; text-align: center; background: #2457c5; color: white; border-radius: 12px; }\n/* 有 show 時：完全看得到 */\n#model.show { opacity: 1; }", "js": "// 登記：模擬按鈕被點的時候……\ndocument.getElementById('sim').addEventListener('click', function () {\n  // 切換 show（把 ___ 換成「切換」的方法）\n  document.getElementById('model').classList.___('show');\n// 到這裡結束\n});\n", "checks": [{"d": "按一次出現", "h": "「有就拿掉、沒有就加上」的方法叫 toggle。", "t": "click('#sim'); await wait(30); return $('#model').classList.contains('show');"}, {"d": "再按一次消失", "h": "", "t": "click('#sim'); click('#sim'); await wait(30); return !$('#model').classList.contains('show');"}], "answer": "// 登記：模擬按鈕被點的時候……\ndocument.getElementById('sim').addEventListener('click', function () {\n  // toggle：沒有 show 就加上，有就拿掉\n  document.getElementById('model').classList.toggle('show');\n// 到這裡結束\n});\n", "answer_k": "js", "n": 22, "id": "t22a", "step": "小練習 1"}, {"title": "改提示文字", "goal": "找到名片時，把提示改成「找到名片了」。在 ___ 填上正確的文字。", "html": "<!-- 提示文字，id 是 tip -->\n<p id=\"tip\">把鏡頭對準名片<\/p>", "css": "/* 整頁：字型、四周留白、字的大小 */\nbody { font-family: sans-serif; padding: 20px; font-size: 20px; }", "js": "// 函式 onFound：找到名片時要做的事\nfunction onFound() {\n  // 改提示文字（把 ___ 換成正確的字）\n  document.getElementById('tip').textContent = '___';\n// 到這裡結束\n}\n\n// 執行一次 onFound\nonFound();\n", "checks": [{"d": "提示是「找到名片了」", "h": "", "t": "return txt('#tip') === '找到名片了';"}], "answer": "// 函式 onFound：找到名片時要做的事\nfunction onFound() {\n  // 提示改成「找到名片了」\n  document.getElementById('tip').textContent = '找到名片了';\n// 到這裡結束\n}\n\n// 執行一次 onFound\nonFound();\n", "answer_k": "js", "n": 22, "id": "t22b", "step": "小練習 2"}, {"n": 22, "title": "認出名片，角色才出現", "goal": "模擬 AR：onMarker(found) 會在手機「看到／看不到」名片時被呼叫。看到時 #model 加 class「show」、#tip 顯示「找到名片了」；看不到時拿掉 show、#tip 顯示「把鏡頭對準名片」。", "html": "<!-- 角色（AR 裡會浮出來的東西），id 是 model -->\n<div id=\"model\">角色<\/div>\n<!-- 提示文字，id 是 tip -->\n<p id=\"tip\">把鏡頭對準名片<\/p>\n<!-- 模擬按鈕：按一下假裝手機看到／看不到名片 -->\n<button id=\"sim\">模擬：對準／移開<\/button>", "css": "/* 整頁：字型、四周留白 */\nbody { font-family: sans-serif; padding: 20px; }\n/* 角色：一開始透明又縮小；變化用 0.4 秒；大小、藍底白字、圓角 */\n#model { opacity: 0; transform: scale(.8); transition: .4s ease-out; width: 120px; padding: 30px 0; text-align: center; background: #2457c5; color: white; border-radius: 12px; }\n/* 有 show 時：看得到、恢復原本大小 */\n#model.show { opacity: 1; transform: scale(1); }", "js": "// 函式 onMarker：found 是 true（看到名片）或 false（看不到）\nfunction onMarker(found) {\n  // found 是 true 或 false\n// 到這裡結束\n}\n\n// 現在有沒有看到名片，一開始沒有\nlet seen = false;\n// 登記：模擬按鈕被點的時候……\ndocument.getElementById('sim').addEventListener('click', function () {\n  // ! 是「相反」：true 變 false、false 變 true\n  seen = !seen;\n  // 把現在的狀態交給 onMarker\n  onMarker(seen);\n// 到這裡結束\n});\n", "checks": [{"d": "看到名片：角色出現、提示改變", "t": "onMarker(true); return $('#model').classList.contains('show') && txt('#tip') === '找到名片了';", "h": "if (found) { model.classList.add('show'); tip.textContent = '找到名片了'; }"}, {"d": "名片移開：角色消失、提示改回", "t": "onMarker(true); onMarker(false); return !$('#model').classList.contains('show') && txt('#tip') === '把鏡頭對準名片';", "h": "else 裡面 remove('show')，文字改回來。"}], "answer": "// 函式 onMarker：found 是 true（看到名片）或 false（看不到）\nfunction onMarker(found) {\n  // 找到角色\n  const model = document.getElementById('model');\n  // 找到提示文字\n  const tip = document.getElementById('tip');\n  // 如果看到名片……\n  if (found) {\n    // ……角色出現\n    model.classList.add('show');\n    // ……提示改成「找到名片了」\n    tip.textContent = '找到名片了';\n  // 否則（看不到名片）……\n  } else {\n    // ……角色消失\n    model.classList.remove('show');\n    // ……提示改回「把鏡頭對準名片」\n    tip.textContent = '把鏡頭對準名片';\n  // 到這裡結束\n  }\n// 到這裡結束\n}\n\n// 現在有沒有看到名片，一開始沒有\nlet seen = false;\n// 登記：模擬按鈕被點的時候……\ndocument.getElementById('sim').addEventListener('click', function () {\n  // ! 是「相反」：true 變 false、false 變 true\n  seen = !seen;\n  // 把現在的狀態交給 onMarker\n  onMarker(seen);\n// 到這裡結束\n});\n", "answer_k": "js", "id": "t22", "step": "挑戰"}, {"title": "弧度換成度數", "goal": "電腦算角度用「弧度」，180 度 = π 弧度。把 ___ 換成正確的名字，讓 toDeg(Math.PI) 等於 180。", "html": "<!-- 這題的結果會印在下面的主控台（console） -->\n<p>結果印在 console<\/p>", "css": "/* 整頁：字型、四周留白、字的大小 */\nbody { font-family: sans-serif; padding: 20px; font-size: 20px; }", "js": "// 函式 toDeg：把弧度換成度數\nfunction toDeg(rad) {\n  // 乘 180 再除以圓周率（把 ___ 換成圓周率的名字）\n  return rad * 180 / Math.___;\n// 到這裡結束\n}\n\n// 印出 π 弧度是幾度\nconsole.log(toDeg(Math.PI));\n", "checks": [{"d": "toDeg(Math.PI) 是 180", "h": "圓周率在 JavaScript 是 Math.PI。", "t": "return Math.abs(toDeg(Math.PI) - 180) < 1e-9;"}], "answer": "// 函式 toDeg：把弧度換成度數\nfunction toDeg(rad) {\n  // 乘 180 再除以圓周率 Math.PI\n  return rad * 180 / Math.PI;\n// 到這裡結束\n}\n\n// 印出 π 弧度是幾度\nconsole.log(toDeg(Math.PI));\n", "answer_k": "js", "n": 23, "id": "t23a", "step": "小練習 1"}, {"title": "慢慢轉過去", "goal": "turn(cur, target) 每次轉一部分。把 ___ 換成 0.5，代表每次轉剩下的一半。", "html": "<!-- 這題的結果會印在下面的主控台（console） -->\n<p>結果印在 console<\/p>", "css": "/* 整頁：字型、四周留白、字的大小 */\nbody { font-family: sans-serif; padding: 20px; font-size: 20px; }", "js": "// 函式 turn：從現在角度 cur 往目標 target 轉一部分\nfunction turn(cur, target) {\n  // 每次轉「剩下的距離 × ___」（把 ___ 換成 0.5）\n  return cur + (target - cur) * ___;\n// 到這裡結束\n}\n\n// 印出從 0 往 100 轉一次的結果\nconsole.log(turn(0, 100));\n", "checks": [{"d": "turn(0, 100) 是 50", "h": "return cur + (target - cur) * 0.5;", "t": "return Math.abs(turn(0, 100) - 50) < 1e-9;"}], "answer": "// 函式 turn：從現在角度 cur 往目標 target 轉一部分\nfunction turn(cur, target) {\n  // 每次轉剩下的一半\n  return cur + (target - cur) * 0.5;\n// 到這裡結束\n}\n\n// 印出從 0 往 100 轉一次的結果\nconsole.log(turn(0, 100));\n", "answer_k": "js", "n": 23, "id": "t23b", "step": "小練習 2"}, {"n": 23, "title": "讓角色一直看著滑鼠", "goal": "寫 lookAt(from, to)：回傳從 from 看向 to 的角度（度數）。往右是 0、往下是 90、往左是 180（或 -180）。寫好後，箭頭會跟著滑鼠轉。", "html": "<!-- 外面是舞台（id=\"stage\"），裡面是會轉的箭頭（id=\"arrow\"） -->\n<div id=\"stage\"><div id=\"arrow\"><\/div><\/div>", "css": "/* 整頁：去掉預設外距 */\nbody { margin: 0; }\n/* 舞台：幾乎整個畫面高，箭頭以它為基準定位 */\n#stage { position: relative; height: 90vh; }\n/* 箭頭：放在正中間、一條 80px 的紅線；以左端為中心旋轉 */\n#arrow { position: absolute; left: 50%; top: 50%; width: 80px; height: 0; border-top: 6px solid #d32b2b; transform-origin: 0 50%; }", "js": "// 函式 lookAt：算出從 from 看向 to 的角度\nfunction lookAt(from, to) {\n  // 提示：Math.atan2(dy, dx) 得到弧度，再 * 180 / Math.PI 換成度數\n// 到這裡結束\n}\n\n// 找到箭頭\nconst arrow = document.getElementById('arrow');\n// 登記：滑鼠在舞台上移動時，e 帶著滑鼠的位置\ndocument.getElementById('stage').addEventListener('mousemove', function (e) {\n  // 量出箭頭在畫面上的位置\n  const r = arrow.getBoundingClientRect();\n  // 算出從箭頭看向滑鼠的角度\n  const deg = lookAt({ x: r.left, y: r.top }, { x: e.clientX, y: e.clientY });\n  // 把箭頭轉到那個角度\n  arrow.style.transform = 'rotate(' + deg + 'deg)';\n// 到這裡結束\n});\n", "checks": [{"d": "往右是 0 度", "t": "return Math.abs(lookAt({x:0,y:0},{x:5,y:0})) < 0.01;", "h": "dx = to.x - from.x、dy = to.y - from.y。"}, {"d": "往下是 90 度（螢幕的 y 往下變大）", "t": "return Math.abs(lookAt({x:0,y:0},{x:0,y:5}) - 90) < 0.01;", "h": "return Math.atan2(dy, dx) * 180 / Math.PI;"}, {"d": "往左是 180 度", "t": "return Math.abs(Math.abs(lookAt({x:3,y:3},{x:-2,y:3})) - 180) < 0.01;", "h": "記得用 to 減 from，不是 from 減 to。"}], "answer": "// 函式 lookAt：算出從 from 看向 to 的角度\nfunction lookAt(from, to) {\n  // 左右差多少（目標減起點）\n  const dx = to.x - from.x;\n  // 上下差多少（螢幕的 y 往下變大）\n  const dy = to.y - from.y;\n  // atan2 算出角度（弧度），再換成度數\n  return Math.atan2(dy, dx) * 180 / Math.PI;\n// 到這裡結束\n}\n\n// 找到箭頭\nconst arrow = document.getElementById('arrow');\n// 登記：滑鼠在舞台上移動時，e 帶著滑鼠的位置\ndocument.getElementById('stage').addEventListener('mousemove', function (e) {\n  // 量出箭頭在畫面上的位置\n  const r = arrow.getBoundingClientRect();\n  // 算出從箭頭看向滑鼠的角度\n  const deg = lookAt({ x: r.left, y: r.top }, { x: e.clientX, y: e.clientY });\n  // 把箭頭轉到那個角度\n  arrow.style.transform = 'rotate(' + deg + 'deg)';\n// 到這裡結束\n});\n", "answer_k": "js", "id": "t23", "step": "挑戰"}, {"title": "全部塗藍", "goal": "shade 會被每一個像素呼叫一次。把回傳的 [255, 0, 0]（紅）改成 [0, 0, 255]（藍）。", "html": "<!-- 一塊 160×80 的畫布，id 是 cv -->\n<canvas id=\"cv\" width=\"160\" height=\"80\"><\/canvas>", "css": "/* 整頁：去掉預設外距、四周留白 */\nbody { margin: 0; padding: 20px; }", "js": "// shade：每個像素都會問一次，u 是左右位置、v 是上下位置（0～1）\nfunction shade(u, v) {\n  // 交回 [紅, 綠, 藍]：現在是紅色（改這裡）\n  return [255, 0, 0];\n// 到這裡結束\n}\n\n// ---- 每個像素跑一次（不用改）----\n// 找到畫布和 2D 畫筆\nconst cv = document.getElementById('cv'), ctx = cv.getContext('2d');\n// 準備一張跟畫布一樣大的空白圖片\nconst img = ctx.createImageData(cv.width, cv.height);\n// 一列一列（由上到下）\nfor (let y = 0; y < cv.height; y++) {\n  // 一格一格（由左到右）\n  for (let x = 0; x < cv.width; x++) {\n    // 把位置換成 0～1，問 shade 這格該是什麼顏色\n    const c = shade(x / (cv.width - 1), y / (cv.height - 1));\n    // 算出這格在圖片資料裡的位置（每格 4 個數：紅綠藍透明）\n    const i = (y * cv.width + x) * 4;\n    // 填上紅、綠、藍，透明度 255（不透明）\n    img.data[i] = c[0]; img.data[i + 1] = c[1]; img.data[i + 2] = c[2]; img.data[i + 3] = 255;\n  // 到這裡結束\n  }\n// 到這裡結束\n}\n// 把整張圖片畫到畫布上\nctx.putImageData(img, 0, 0);\n", "checks": [{"d": "畫面是藍色", "h": "return [0, 0, 255];", "t": "const d = $('#cv').getContext('2d').getImageData(80,40,1,1).data; return d[0] < 30 && d[2] > 220;"}], "answer": "// shade：每個像素都會問一次，u 是左右位置、v 是上下位置（0～1）\nfunction shade(u, v) {\n  // 交回 [紅, 綠, 藍]：藍色\n  return [0, 0, 255];\n// 到這裡結束\n}\n\n// ---- 每個像素跑一次（不用改）----\n// 找到畫布和 2D 畫筆\nconst cv = document.getElementById('cv'), ctx = cv.getContext('2d');\n// 準備一張跟畫布一樣大的空白圖片\nconst img = ctx.createImageData(cv.width, cv.height);\n// 一列一列（由上到下）\nfor (let y = 0; y < cv.height; y++) {\n  // 一格一格（由左到右）\n  for (let x = 0; x < cv.width; x++) {\n    // 把位置換成 0～1，問 shade 這格該是什麼顏色\n    const c = shade(x / (cv.width - 1), y / (cv.height - 1));\n    // 算出這格在圖片資料裡的位置（每格 4 個數：紅綠藍透明）\n    const i = (y * cv.width + x) * 4;\n    // 填上紅、綠、藍，透明度 255（不透明）\n    img.data[i] = c[0]; img.data[i + 1] = c[1]; img.data[i + 2] = c[2]; img.data[i + 3] = 255;\n  // 到這裡結束\n  }\n// 到這裡結束\n}\n// 把整張圖片畫到畫布上\nctx.putImageData(img, 0, 0);\n", "answer_k": "js", "n": 24, "id": "t24a", "step": "小練習 1"}, {"title": "由暗到亮", "goal": "u 從左邊的 0 變到右邊的 1。把 ___ 換成 u，紅色就會從左邊的黑慢慢變亮。", "html": "<!-- 一塊 160×80 的畫布，id 是 cv -->\n<canvas id=\"cv\" width=\"160\" height=\"80\"><\/canvas>", "css": "/* 整頁：去掉預設外距、四周留白 */\nbody { margin: 0; padding: 20px; }", "js": "// shade：每個像素都會問一次，u 是左右位置、v 是上下位置（0～1）\nfunction shade(u, v) {\n  // 紅色的亮度 ＝ ___ × 255（把 ___ 換成 u）\n  return [___ * 255, 0, 0];\n// 到這裡結束\n}\n\n// ---- 每個像素跑一次（不用改）----\n// 找到畫布和 2D 畫筆\nconst cv = document.getElementById('cv'), ctx = cv.getContext('2d');\n// 準備一張跟畫布一樣大的空白圖片\nconst img = ctx.createImageData(cv.width, cv.height);\n// 一列一列（由上到下）\nfor (let y = 0; y < cv.height; y++) {\n  // 一格一格（由左到右）\n  for (let x = 0; x < cv.width; x++) {\n    // 把位置換成 0～1，問 shade 這格該是什麼顏色\n    const c = shade(x / (cv.width - 1), y / (cv.height - 1));\n    // 算出這格在圖片資料裡的位置（每格 4 個數：紅綠藍透明）\n    const i = (y * cv.width + x) * 4;\n    // 填上紅、綠、藍，透明度 255（不透明）\n    img.data[i] = c[0]; img.data[i + 1] = c[1]; img.data[i + 2] = c[2]; img.data[i + 3] = 255;\n  // 到這裡結束\n  }\n// 到這裡結束\n}\n// 把整張圖片畫到畫布上\nctx.putImageData(img, 0, 0);\n", "checks": [{"d": "中間的紅色大約是一半亮", "h": "return [u * 255, 0, 0];", "t": "return Math.abs(shade(0.5, 0.5)[0] - 127.5) < 1;"}], "answer": "// shade：每個像素都會問一次，u 是左右位置、v 是上下位置（0～1）\nfunction shade(u, v) {\n  // 紅色的亮度跟著 u 從 0 變到 255\n  return [u * 255, 0, 0];\n// 到這裡結束\n}\n\n// ---- 每個像素跑一次（不用改）----\n// 找到畫布和 2D 畫筆\nconst cv = document.getElementById('cv'), ctx = cv.getContext('2d');\n// 準備一張跟畫布一樣大的空白圖片\nconst img = ctx.createImageData(cv.width, cv.height);\n// 一列一列（由上到下）\nfor (let y = 0; y < cv.height; y++) {\n  // 一格一格（由左到右）\n  for (let x = 0; x < cv.width; x++) {\n    // 把位置換成 0～1，問 shade 這格該是什麼顏色\n    const c = shade(x / (cv.width - 1), y / (cv.height - 1));\n    // 算出這格在圖片資料裡的位置（每格 4 個數：紅綠藍透明）\n    const i = (y * cv.width + x) * 4;\n    // 填上紅、綠、藍，透明度 255（不透明）\n    img.data[i] = c[0]; img.data[i + 1] = c[1]; img.data[i + 2] = c[2]; img.data[i + 3] = 255;\n  // 到這裡結束\n  }\n// 到這裡結束\n}\n// 把整張圖片畫到畫布上\nctx.putImageData(img, 0, 0);\n", "answer_k": "js", "n": 24, "id": "t24b", "step": "小練習 2"}, {"n": 24, "title": "每個像素自己算顏色", "goal": "Shader 的想法：每一個像素都問同一個函式「我該是什麼顏色？」。寫 shade(u, v)：u 從 0（左）到 1（右），回傳 [r, g, b]，左邊紅色 [211, 43, 43]、右邊藍色 [36, 87, 197]，中間慢慢混合。", "html": "<!-- 一塊 240×120 的畫布，id 是 cv -->\n<canvas id=\"cv\" width=\"240\" height=\"120\"><\/canvas>", "css": "/* 整頁：去掉預設外距、四周留白 */\nbody { margin: 0; padding: 20px; }", "js": "// mix：t 是 0 時得到 a，1 時得到 b，中間慢慢混\nfunction mix(a, b, t) { return a + (b - a) * t; }\n\n// shade：每個像素都會問一次，u 是左右位置、v 是上下位置（0～1）\nfunction shade(u, v) {\n  // 用 mix 把紅色混到藍色，回傳 [r, g, b]\n  // 現在交回黑色（改這行）\n  return [0, 0, 0];\n// 到這裡結束\n}\n\n// ---- 把每個像素都跑一次 shade（不用改）----\n// 找到畫布和 2D 畫筆\nconst cv = document.getElementById('cv'), ctx = cv.getContext('2d');\n// 準備一張跟畫布一樣大的空白圖片\nconst img = ctx.createImageData(cv.width, cv.height);\n// 一列一列（由上到下）\nfor (let y = 0; y < cv.height; y++) {\n  // 一格一格（由左到右）\n  for (let x = 0; x < cv.width; x++) {\n    // 把位置換成 0～1，問 shade 這格該是什麼顏色\n    const c = shade(x / (cv.width - 1), y / (cv.height - 1));\n    // 算出這格在圖片資料裡的位置（每格 4 個數：紅綠藍透明）\n    const i = (y * cv.width + x) * 4;\n    // 填上紅、綠、藍，透明度 255（不透明）\n    img.data[i] = c[0]; img.data[i + 1] = c[1]; img.data[i + 2] = c[2]; img.data[i + 3] = 255;\n  // 到這裡結束\n  }\n// 到這裡結束\n}\n// 把整張圖片畫到畫布上\nctx.putImageData(img, 0, 0);\n", "checks": [{"d": "最左邊是紅色", "t": "const c = shade(0, 0.5); return Math.abs(c[0]-211)<2 && Math.abs(c[1]-43)<2 && Math.abs(c[2]-43)<2;", "h": "u = 0 時 mix(211, 36, 0) 就是 211。"}, {"d": "最右邊是藍色", "t": "const c = shade(1, 0.5); return Math.abs(c[0]-36)<2 && Math.abs(c[1]-87)<2 && Math.abs(c[2]-197)<2;", "h": ""}, {"d": "中間是混合色", "t": "const c = shade(0.5, 0.5); return Math.abs(c[0]-123.5)<3 && Math.abs(c[2]-120)<3;", "h": "return [mix(211, 36, u), mix(43, 87, u), mix(43, 197, u)];"}], "answer": "// mix：t 是 0 時得到 a，1 時得到 b，中間慢慢混\nfunction mix(a, b, t) { return a + (b - a) * t; }\n\n// shade：每個像素都會問一次，u 是左右位置、v 是上下位置（0～1）\nfunction shade(u, v) {\n  // 紅、綠、藍各自從紅色混到藍色\n  return [mix(211, 36, u), mix(43, 87, u), mix(43, 197, u)];\n// 到這裡結束\n}\n\n// ---- 把每個像素都跑一次 shade（不用改）----\n// 找到畫布和 2D 畫筆\nconst cv = document.getElementById('cv'), ctx = cv.getContext('2d');\n// 準備一張跟畫布一樣大的空白圖片\nconst img = ctx.createImageData(cv.width, cv.height);\n// 一列一列（由上到下）\nfor (let y = 0; y < cv.height; y++) {\n  // 一格一格（由左到右）\n  for (let x = 0; x < cv.width; x++) {\n    // 把位置換成 0～1，問 shade 這格該是什麼顏色\n    const c = shade(x / (cv.width - 1), y / (cv.height - 1));\n    // 算出這格在圖片資料裡的位置（每格 4 個數：紅綠藍透明）\n    const i = (y * cv.width + x) * 4;\n    // 填上紅、綠、藍，透明度 255（不透明）\n    img.data[i] = c[0]; img.data[i + 1] = c[1]; img.data[i + 2] = c[2]; img.data[i + 3] = 255;\n  // 到這裡結束\n  }\n// 到這裡結束\n}\n// 把整張圖片畫到畫布上\nctx.putImageData(img, 0, 0);\n", "answer_k": "js", "id": "t24", "step": "挑戰"}, {"title": "左右並排", "goal": "只改 CSS：在 #vr 加上 display: flex，左眼和右眼就會並排。", "html": "<!-- VR 畫面（id=\"vr\"），裡面是左眼和右眼兩塊 -->\n<div id=\"vr\"><div id=\"left\">左眼<\/div><div id=\"right\">右眼<\/div><\/div>", "css": "/* 整頁：去掉預設外距 */\nbody { margin: 0; }\n/* VR 畫面（左右眼外面那層） */\n#vr {\n  /* 高度 160px */\n  height: 160px;\n/* 到這裡結束 */\n}\n/* 左右眼：平分寬度（flex: 1）、深色、字置中、細框 */\n#left, #right { flex: 1; background: #1d1b20; color: white; display: grid; place-items: center; border: 1px solid #555; }", "js": "// 這題只改 CSS\n", "checks": [{"d": "左右眼在同一列", "h": "#vr { height: 160px; display: flex; }", "t": "const a=$('#left').getBoundingClientRect(), b=$('#right').getBoundingClientRect(); return Math.abs(a.top-b.top)<2 && b.left >= a.right - 2;"}], "answer": "/* 整頁：去掉預設外距 */\nbody { margin: 0; }\n/* VR 畫面（左右眼外面那層） */\n#vr {\n  /* 高度 160px */\n  height: 160px;\n  /* 讓裡面的東西左右並排 */\n  display: flex;\n/* 到這裡結束 */\n}\n/* 左右眼：平分寬度（flex: 1）、深色、字置中、細框 */\n#left, #right { flex: 1; background: #1d1b20; color: white; display: grid; place-items: center; border: 1px solid #555; }", "answer_k": "css", "n": 25, "id": "t25a", "step": "小練習 1"}, {"title": "兩眼距離的一半", "goal": "兩眼距離 ipd 是 6.4 公分。右眼在中間往右一半。把 ___ 換成 2，算出右眼的位置。", "html": "<!-- 顯示結果的地方，id 是 out -->\n<p id=\"out\"><\/p>", "css": "/* 整頁：字型、四周留白、字的大小 */\nbody { font-family: sans-serif; padding: 20px; font-size: 20px; }", "js": "// 兩眼距離 6.4 公分\nconst ipd = 6.4;\n// 右眼的位置＝兩眼距離的一半（把 ___ 換成 2）\nconst rightEye = ipd / ___;\n\n// 把結果顯示出來\ndocument.getElementById('out').textContent = '右眼往右 ' + rightEye + ' 公分';\n", "checks": [{"d": "rightEye 是 3.2", "h": "一半就是除以 2：ipd / 2", "t": "return Math.abs(rightEye - 3.2) < 1e-9;"}], "answer": "// 兩眼距離 6.4 公分\nconst ipd = 6.4;\n// 右眼的位置＝兩眼距離的一半\nconst rightEye = ipd / 2;\n\n// 把結果顯示出來\ndocument.getElementById('out').textContent = '右眼往右 ' + rightEye + ' 公分';\n", "answer_k": "js", "n": 25, "id": "t25b", "step": "小練習 2"}, {"n": 25, "title": "VR 的左右兩眼", "goal": "VR 頭盔給左右眼各看一張稍微錯開的畫面。寫 eyeOffsets(ipd)：ipd 是兩眼距離，回傳 { left: -ipd/2, right: ipd/2 }。再用 CSS 讓 #left、#right 各佔畫面一半、並排。", "html": "<!-- VR 畫面（id=\"vr\"），裡面是左眼和右眼兩塊 -->\n<div id=\"vr\"><div id=\"left\">左眼<\/div><div id=\"right\">右眼<\/div><\/div>", "css": "/* 整頁：去掉預設外距 */\nbody { margin: 0; }\n/* VR 畫面：高 200px（還沒並排） */\n#vr { height: 200px; }\n/* 左右眼：深色、白字、字置中、細框 */\n#left, #right { background: #1d1b20; color: white; display: grid; place-items: center; border: 1px solid #555; }\n/* 讓 #vr 左右並排、各一半 */\n", "js": "// 函式 eyeOffsets：算出左右眼各偏多少\nfunction eyeOffsets(ipd) {\n  // 回傳 { left: …, right: … }\n// 到這裡結束\n}\n\n// 兩眼距離 0.064 公尺，印出結果\nconsole.log(eyeOffsets(0.064));\n", "checks": [{"d": "eyeOffsets(0.064) 是 { left: -0.032, right: 0.032 }", "t": "const o = eyeOffsets(0.064); return !!o && Math.abs(o.left + 0.032) < 1e-9 && Math.abs(o.right - 0.032) < 1e-9;", "h": "return { left: -ipd / 2, right: ipd / 2 };"}, {"d": "左右眼並排（在同一列）", "t": "const a=$('#left').getBoundingClientRect(), b=$('#right').getBoundingClientRect(); return Math.abs(a.top-b.top)<2 && b.left >= a.right - 2;", "h": "#vr { display: flex; } 或 display: grid; grid-template-columns: 1fr 1fr;"}, {"d": "各佔一半寬", "t": "const w=$('#vr').getBoundingClientRect().width, a=$('#left').getBoundingClientRect().width; return Math.abs(a - w/2) < 3;", "h": "#left, #right { flex: 1; }"}], "answer": "// 函式 eyeOffsets：算出左右眼各偏多少\nfunction eyeOffsets(ipd) {\n  // 左眼往左一半（負的）、右眼往右一半\n  return { left: -ipd / 2, right: ipd / 2 };\n// 到這裡結束\n}\n\n// 兩眼距離 0.064 公尺，印出結果\nconsole.log(eyeOffsets(0.064));\n", "answer_extra": {"css": "/* 整頁：去掉預設外距 */\nbody { margin: 0; }\n/* VR 畫面：高 200px，裡面左右並排 */\n#vr { height: 200px; display: flex; }\n/* 左右眼：平分寬度（flex: 1）、深色、字置中、細框 */\n#left, #right { flex: 1; background: #1d1b20; color: white; display: grid; place-items: center; border: 1px solid #555; }\n"}, "answer_k": "js", "id": "t25", "step": "挑戰"}];
+const LESSON = ['', '從 HTML、CSS 到 JavaScript', '變數與型別', '條件判斷', '迴圈', '函式', '陣列與物件', 'HTML 複習：留給程式抓的把手', 'CSS 複習：換 class 做動畫', 'DOM：用程式改網頁', '事件：按下去會怎樣', '動畫原理與緩動', 'Canvas 畫圖', '非同步：等一下再做', 'fetch 與 localStorage', '從 JavaScript 到 C#', 'Unity 的生命週期', '用程式蓋 UI', '協程：會等待的函式', 'static 與單例', '讀懂整個遊戲＋期末總練習', '3D 的基本', 'AR：手機怎麼認出名片', '座標轉換', 'Shader：每個像素的顏色', 'VR 入門'];
+const stepsOf = n => TRY.filter(t => t.n === n);
+
+const $ = i => document.getElementById(i);
+const KEY = 'rbpg-v1';
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+saved._done = saved._done || {};
+let cur = 'p1', tab = 'html', checking = false, armed = false;
+const code = {};
+
+const isTry = id => id[0] === 't';
+const exOf = id => EX.find(e => e.id === id) || TRY.find(e => e.id === id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function fillSelect() {
+  const curN = isTry(cur) ? exOf(cur).n : 0;
+  $('ex').innerHTML = '<optgroup label="動手試試（每課：小練習 1、2，再挑戰）">' +
+    LESSON.slice(1).map((name, i) => { const n = i + 1, st = stepsOf(n), d = st.filter(x => saved._done[x.id]).length;
+      return '<option value="L' + n + '">第 ' + n + ' 課：' + esc(name) + '（' + (d === st.length ? '完成' : d + ' / ' + st.length) + '）</option>'; }).join('') +
+    '</optgroup><optgroup label="範例（看著改）">' +
+    EX.map(e => '<option value="' + e.id + '">' + esc(e.name) + '</option>').join('') + '</optgroup>';
+  $('ex').value = isTry(cur) ? 'L' + curN : cur;
+  const n = TRY.filter(t => saved._done[t.id]).length, L = LESSON.length - 1, ln = LESSON.slice(1).filter((_, i) => stepsOf(i + 1).every(s => saved._done[s.id])).length;
+  $('prog').style.width = (n / TRY.length * 100) + '%';
+  $('progT').textContent = '完成 ' + ln + ' / ' + L + ' 課（' + n + ' / ' + TRY.length + ' 步）';
+}
+
+function load(id) {
+  cur = id; armed = false;
+  const ex = exOf(id), s = saved[id];
+  code.html = s ? s.html : ex.html; code.css = s ? s.css : ex.css; code.js = s ? s.js : ex.js;
+  if (isTry(id)) {
+    $('task').innerHTML =
+      '<div class="steps">' + stepsOf(ex.n).map(s => '<button class="stp' + (s.id === id ? ' cur' : '') + (saved._done[s.id] ? ' done' : '') + '" data-id="' + s.id + '"><i></i>' + s.step + '</button>').join('<span class="arr"></span>') + '<span class="lesson">第 ' + ex.n + ' 課：' + esc(LESSON[ex.n]) + '</span></div>' +
+      '<div class="tt"><span class="tn">' + ex.step + '</span><b>' + esc(ex.title) + '</b></div>' +
+      '<p class="goal">' + esc(ex.goal) + '</p>' +
+      '<ol class="checks" id="checks">' + ex.checks.map((c, i) => '<li id="ck' + i + '"><span class="st"></span><span class="d">' + esc(c.d) + '</span></li>').join('') + '</ol>' +
+      '<div class="acts"><button id="chk" class="pri">檢查答案</button><button id="hint">給我一點提示</button><button id="ans">看參考答案</button><button id="next" hidden>下一題</button><span id="verdict"></span></div>';
+    $('chk').onclick = check;
+    $('hint').onclick = () => { const c = ex.checks.find((c, i) => c.h && !$('ck' + i).querySelector('.h')); if (!c) { toast('提示都打開了，試著按「檢查答案」'); return; } const i = ex.checks.indexOf(c), h = document.createElement('span'); h.className = 'h tip0'; h.textContent = '提示：' + c.h; $('ck' + i).appendChild(h); };
+    document.querySelectorAll('.stp').forEach(b => b.onclick = () => go(b.dataset.id));
+    $('ans').onclick = showAnswer;
+    $('next').onclick = () => { const i = TRY.findIndex(t => t.id === cur); go(TRY[(i + 1) % TRY.length].id); };
+    if (saved._done[id]) verdict(true, true);
+  } else {
+    $('task').innerHTML = '<p><b>這個範例在做什麼：</b>' + esc(ex.task[0]) + '</p><p><b>動手改改看：</b>' + esc(ex.task[1]) + '</p>';
+  }
+  const first = isTry(id) ? (ex.answer_k === 'js' ? 'js' : ex.answer_k) : (id === 'p11' || id === 'p12' ? 'js' : 'html');
+  fillSelect(); showTab(first); run();
+}
+function go(id) {
+  if (id[0] === 'L') { const st = stepsOf(+id.slice(1)); id = (st.find(s => !saved._done[s.id]) || st[0]).id; } if (location.hash !== '#' + id) location.hash = id; else load(id); }
+
+function store() {
+  saved[cur] = { html: code.html, css: code.css, js: code.js }; saved._cur = cur;
+  try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+  window.claude?.hot?.snapshot?.(() => ({ cur, tab, saved }));
+}
+function showTab(k) {
+  tab = k;
+  document.querySelectorAll('.tab').forEach(b => { const on = b.dataset.k === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  $('code').value = code[k]; $('code').scrollTop = 0; nums();
+}
+function nums() {
+  const n = $('code').value.split('\n').length;
+  $('nums').textContent = Array.from({ length: n }, (_, i) => i + 1).join('\n');
+  $('nums').scrollTop = $('code').scrollTop;
+  paint();
+}
+// 註解行塗成綠色：textarea 本身字是透明的，看到的是後面這層 #hl
+function paint() {
+  const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  $('hl').innerHTML = $('code').value.split('\n').map(l => {
+    const m = l.match(/^(\s*)((?:\/\/|<!--|\/\*).*)$/);
+    return m ? esc(m[1]) + '<span class="cm">' + esc(m[2]) + '</span>' : esc(l);
+  }).join('\n') + '\n';
+  syncHl();
+}
+function syncHl() { $('hl').scrollTop = $('code').scrollTop; $('hl').scrollLeft = $('code').scrollLeft; }
+
+// 練習場用的假 localStorage（結果畫面是隔離的，真的 localStorage 不能用）
+const STORE = `try{window.localStorage.getItem('x')}catch(e){var M={},F={getItem:function(k){return k in M?M[k]:null},setItem:function(k,v){M[k]=String(v)},removeItem:function(k){delete M[k]},clear:function(){M={}},key:function(i){return Object.keys(M)[i]||null},get length(){return Object.keys(M).length}};try{Object.defineProperty(window,'localStorage',{configurable:true,get:function(){return F}})}catch(e2){}}`;
+const SHIM = `<script>(function(){${STORE};var OFF=__OFF__;function s(t,a){var m=[].map.call(a,function(x){if(x&&typeof x==='object'){try{return JSON.stringify(x)}catch(e){}}return String(x)}).join(' ');parent.postMessage({rbpg:1,t:t,m:m},'*')}['log','info','warn','error'].forEach(function(k){var o=console[k];console[k]=function(){s(k,arguments);o.apply(console,arguments)}});addEventListener('error',function(e){var n=e.lineno?e.lineno-OFF:0;s('error',[e.message+(n>0?'（JavaScript 第 '+n+' 行）':'')])});})()<\/script>`;
+
+function build(test) {
+  const js = code.js.replace(/<\/script/gi, '<\\/script');
+  const pre = '<!DOCTYPE html><html><body>\n<style>\n' + code.css + '\n</style>\n' + SHIM + '\n' + code.html + '\n<script>\n';
+  const off = pre.split('\n').length - 1;
+  let doc = pre.replace('__OFF__', off) + js + '\n<\/script>\n';
+  if (test) doc += '<script>addEventListener("load",async function(){const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],txt=s=>{const e=$(s);return e?e.textContent.trim():null},st=(s,p)=>getComputedStyle($(s))[p],click=s=>$(s).click(),wait=ms=>new Promise(r=>setTimeout(r,ms));let ok=false,err="";try{ok=!!(await (async()=>{' + test.replace(/<\/script/gi, '<\\/script') + '\n})())}catch(e){err=String(e&&e.message||e)}parent.postMessage({rbpg:1,chk:1,ok:ok,err:err},"*")})<\/script>\n';
+  return doc + '</body></html>';
+}
+
+function run() {
+  $('logs').innerHTML = '';
+  $('dot').classList.add('busy');
+  $('out').srcdoc = build();
+  setTimeout(() => { $('dot').classList.remove('busy'); if (!$('logs').children.length) $('logs').innerHTML = '<div class="empty">沒有訊息，程式跑完了。</div>'; }, 400);
+}
+
+const strip = s => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1').replace(/<!--[\s\S]*?-->/g, '');
+let pending = null;
+function runTest(t) {
+  return new Promise(res => {
+    const to = setTimeout(() => { pending = null; res({ ok: false, err: '等太久了（超過 5 秒），可能有無限迴圈' }); }, 5000);
+    pending = r => { clearTimeout(to); pending = null; res(r); };
+    $('out').srcdoc = build(t);
+  });
+}
+async function check() {
+  if (checking) return;
+  checking = true;
+  const ex = exOf(cur);
+  $('chk').disabled = true; $('chk').textContent = '檢查中…'; $('dot').classList.add('busy');
+  $('verdict').textContent = ''; $('next').hidden = true;
+  ex.checks.forEach((c, i) => { const li = $('ck' + i); li.className = ''; li.querySelector('.h')?.remove(); });
+  let all = true;
+  for (let i = 0; i < ex.checks.length; i++) {
+    const c = ex.checks[i], li = $('ck' + i);
+    li.className = 'run';
+    let r;
+    if (c.s) r = { ok: new RegExp(c.s[1]).test(strip(code[c.s[0]])) };
+    else r = await runTest(c.t);
+    li.className = r.ok ? 'pass' : 'fail';
+    if (!r.ok) {
+      all = false;
+      const h = document.createElement('span'); h.className = 'h';
+      h.textContent = (c.h ? '提示：' + c.h : '再檢查一次這一項。') + (r.err ? '（程式出錯：' + r.err + '）' : '');
+      li.appendChild(h);
+    }
+  }
+  checking = false;
+  $('chk').disabled = false; $('chk').textContent = '再檢查一次';
+  run();
+  if (all) { saved._done[cur] = true; store(); fillSelect(); }
+  verdict(all);
+}
+function verdict(all, before) {
+  const v = $('verdict');
+  v.className = all ? 'ok' : 'no';
+  const ex = exOf(cur), last = ex.step === '挑戰';
+  v.textContent = all ? (before ? '這一步你已經完成過了' : (last ? '挑戰成功！這一課的觀念你學會了' : '答對了！')) : '還有沒過的，看看紅色那幾項的提示';
+  $('next').hidden = !all;
+  $('next').textContent = last ? '下一課' : '下一步';
+}
+function showAnswer() {
+  const ex = exOf(cur);
+  if (!armed) { armed = true; $('ans').textContent = '再按一次會換成答案（你寫的會被蓋掉）'; return; }
+  armed = false; $('ans').textContent = '看參考答案';
+  code[ex.answer_k] = ex.answer;
+  if (ex.answer_extra) Object.assign(code, ex.answer_extra);
+  store(); showTab(ex.answer_k); run();
+  toast('已換成參考答案。看懂之後，試著自己重寫一次');
+}
+
+const TIPS = [
+  [/is not defined/, '找不到這個名字：可能拼錯了（大小寫也算），或是還沒用 let／const 宣告。'],
+  [/properties of null|is null/, '抓不到東西：getElementById 或 querySelector 回傳 null，檢查 HTML 裡的 id、class 有沒有拼對。'],
+  [/Unexpected token|Unexpected end|missing \) |Unterminated|Invalid or unexpected/, '語法錯誤：括號 ( ) { }、引號 \' " 可能沒有成對，或少了一個逗號。'],
+  [/is not a function/, '這個東西不能用 ( ) 呼叫：可能名字拼錯，例如 addEventListner。'],
+  [/Assignment to constant/, '用 const 宣告的變數不能再改，要改的話用 let。'],
+  [/has already been declared/, '同一個名字宣告了兩次：把其中一個 let／const 拿掉。']
+];
+addEventListener('message', e => {
+  if (e.source !== $('out').contentWindow || !e.data || !e.data.rbpg) return;
+  if (e.data.chk) { if (pending) pending(e.data); return; }
+  if (checking) return;
+  const em = $('logs').querySelector('.empty'); if (em) em.remove();
+  const d = document.createElement('div');
+  d.className = 'ln ' + e.data.t;
+  d.textContent = (e.data.t === 'error' ? '錯誤：' : e.data.t === 'warn' ? '注意：' : '› ') + e.data.m;
+  if (e.data.t === 'error') {
+    const hit = TIPS.find(t => t[0].test(e.data.m));
+    if (hit) { const tip = document.createElement('span'); tip.className = 'tip'; tip.textContent = '可能的原因：' + hit[1]; d.appendChild(tip); }
+  }
+  $('logs').appendChild(d);
+  $('con').scrollTop = $('con').scrollHeight;
+});
+
+let timer;
+$('code').addEventListener('input', () => {
+  code[tab] = $('code').value; nums(); store();
+  if ($('auto').checked && !checking) { clearTimeout(timer); timer = setTimeout(run, 600); }
+});
+$('code').addEventListener('scroll', () => { $('nums').scrollTop = $('code').scrollTop; syncHl(); });
+$('code').addEventListener('keydown', e => {
+  if (e.key === 'Tab' && !e.shiftKey) {
+    e.preventDefault();
+    e.target.setRangeText('  ', e.target.selectionStart, e.target.selectionEnd, 'end');
+    e.target.dispatchEvent(new Event('input'));
+  }
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); }
+});
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => showTab(b.dataset.k)));
+$('ex').addEventListener('change', () => go($('ex').value));
+$('run').addEventListener('click', run);
+$('clr').addEventListener('click', () => { $('logs').innerHTML = '<div class="empty">已清空。</div>'; });
+$('reset').addEventListener('click', () => {
+  delete saved[cur];
+  try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+  const t = tab; load(cur); showTab(t); toast('已還原成一開始的程式');
+});
+$('copy').addEventListener('click', () => {
+  const all = '<!-- HTML -->\n' + code.html + '\n\n<style>\n' + code.css + '\n</style>\n\n<script>\n' + code.js + '\n<\/script>\n';
+  navigator.clipboard.writeText(all).then(() => toast('已複製，可以貼到你的 .html 檔裡'), () => toast('這裡不能複製，請手動選取程式碼'));
+});
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2200); }
+
+addEventListener('hashchange', () => { const h = location.hash.slice(1); if (/^L\d+$/.test(h)) { go(h); return; } if (exOf(h) && h !== cur) load(h); });
+function start(d) {
+  if (d && d.saved) { saved = d.saved; saved._done = saved._done || {}; }
+  const h = location.hash.slice(1);
+  if (/^L\d+$/.test(h)) { const st = stepsOf(+h.slice(1)); if (st.length) { load((st.find(s => !saved._done[s.id]) || st[0]).id); return; } }
+  load(exOf(h) ? h : (d && d.cur && exOf(d.cur) ? d.cur : (saved._cur && exOf(saved._cur) ? saved._cur : 't1a')));
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
