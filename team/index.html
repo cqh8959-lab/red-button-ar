@@ -15,6 +15,8 @@
     "three/addons/": "../vendor/three/addons/"
 } }
 </script>
+<!-- 比賽模式（開關在 ../contest.js）：開著的話，這一頁不顯示任何成員資料 -->
+<script>document.write('<script src="../contest.js?t=' + Date.now() + '"><\/script>');</script>
 </head>
 <body>
   <a id="backToSite" href="../site/"><i aria-hidden="true"></i>回到網頁</a>
@@ -58,7 +60,14 @@
   </button>
 
   <!-- 每次都抓最新的 members.js 和 team.js（網址後面加上現在的時間）：在 GitHub 改了資料，重新整理就看得到，不會卡在舊版本 -->
-  <script>document.write('<script src="members.js?t=' + Date.now() + '"><\/script>');</script>
-  <script type="module">import('./team.js?t=' + Date.now());</script>
+  <script>
+    if (window.CONTEST_MODE) {
+      // 比賽模式：整頁換成一行說明，不載入成員資料和 AR 程式
+      document.body.innerHTML = '<p style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font:18px/1.7 sans-serif;color:#fff;background:#0d0d1a">比賽評審期間，製作團隊資料暫不公開。</p>';
+    } else {
+      document.write('<script src="members.js?t=' + Date.now() + '"><\/script>');
+    }
+  </script>
+  <script type="module">if (!window.CONTEST_MODE) import('./team.js?t=' + Date.now());</script>
 </body>
 </html>

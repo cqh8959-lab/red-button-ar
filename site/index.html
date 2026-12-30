@@ -18,6 +18,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css?v=20261220i">
+<!-- 比賽模式（開關在 ../contest.js）：先讀開關；開著就在 <html> 加上 class="contest"，CSS 會把製作團隊藏起來（CSS 對照：.contest #team { display: none }） -->
+<script>document.write('<script src="../contest.js?t=' + Date.now() + '"><\/script>');</script>
+<script>if (window.CONTEST_MODE) document.documentElement.classList.add('contest');</script>
+<style>.contest #team, .contest a[href="#team"] { display: none !important; }</style>
 </head>
 <body>
 
@@ -447,7 +451,8 @@
 <script src="quiz.js?v=20261208"></script>
 <script src="gacha.js?v=20261209c"></script>
 <script src="transition.js?v=20261208b"></script>
-<script>document.write('<script src="../team/members.js?t=' + Date.now() + '"><\/script>');</script>
+<!-- 比賽模式時不載入成員資料：網頁原始碼裡也不會出現名字 -->
+<script>if (!window.CONTEST_MODE) document.write('<script src="../team/members.js?t=' + Date.now() + '"><\/script>');</script>
 <script src="team.js?v=20261202"></script>
 <script src="cues.js?v=20261220i"></script>
 </body>
